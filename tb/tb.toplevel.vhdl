@@ -4,7 +4,6 @@
 -- Description	:	Toplevel testbench
 ----------------------------------------------------------------------------
 
--- vhdl_ls offd
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -56,9 +55,25 @@ architecture sim of tb_topl is
     signal dut_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal dut_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
-
-    --signal sim_inst_i : inst_rec_t;
-
+    constant program : program_arr_t(0 to 16) := (
+            x"01" & newinst(0, 0, lda, x"0000"),-- 0  | 01; lda  0x0
+            x"02" & newinst(0, 0, atr, 0, 0),   -- 1  | 02; atr  0
+            x"08" & newinst(0, 0, lda, x"0001"),-- 2  | 08; lda  0x1
+            x"06" & newinst(0, 0, atr, 1, 0),   -- 3  | 06; atr  1
+            x"05" & newinst(0, 0, lda, x"0002"),-- 4  | 05; lda  0x2
+            x"00" & newinst(0, 0, atr, 2, 0),   -- 5  | 00; atr  2
+            x"00" & newinst(0, 0, lda, x"0003"),-- 6  | 00; lda  0x3
+            x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | 00; atr  4
+            x"00" & newinst(0, 0, lda, x"0004"),-- 8  | 00; lda  0x4
+            x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | 00; atr  6
+            x"00" & inst2v(INSTNULL(idl)),      -- 10 | 00; idl
+            x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | 00; isz >0  0
+            x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | 00; jmp  0xE
+            x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | 00; stp
+            x"00" & newinst(1, 0, dec, 0, 1),   -- 14 | 00; dec >0  1
+            x"00" & newinst(1, 0, inc, 4, 1),   -- 15 | 00; inc >4  1
+            x"00" & newinst(0, 0, jmp, x"000B") -- 16 | 00; jmp  0xB
+        );
 
 
 begin
@@ -111,7 +126,6 @@ begin
             ram_1_din  => dut_ram_din,
             ram_1_dout => dut_ram_dout
     );
-
     
     i_ext_sram : entity work.ext_sram
         generic map(
@@ -140,81 +154,31 @@ begin
         man_ram_wren <= '0';
         man_ram_mask <= (others => '0');
         man_ram_addr <= to_unsigned(0, INSTD);  
-        man_ram_din <= x"0" & newinst(0, 0, nop, 0, 0);
+        man_ram_din <= x"00" & newinst(0, 0, nop, 0, 0);
 
         sel_ram <= '0';
-
-        -- Program:
-        -- isz >>0   0
-        -- jmp   3
-        -- stp 
-        -- dec >>0   0
-        -- inc >>4   0
-        -- jmp   0   0
-
-        -- Write instructions
         wait for 10 ns;
+
+        -- Write program
+        for line in 0 to program'length - 1 loop
+            --report "wrote line " & to_string(line);
             man_ram_en <= '1';
             man_ram_wren <= '1';
             man_ram_mask <= (others => '1');
-
-            man_ram_addr <= to_unsigned(0, INSTD);  
-            man_ram_din <= x"0" & newinst(2, 0, isz, 0, 0);
+            man_ram_addr <= to_unsigned(line, INSTD);  
+            man_ram_din <= program(line);
+            wait for 10 ns;
+        end loop;
+        
+        man_ram_en <= '0';
+        man_ram_wren <= '0';
+        man_ram_mask <= (others => '0');
+        man_ram_addr <= to_unsigned(0, INSTD);  
+        man_ram_din <= x"00" & newinst(0, 0, nop, 0, 0);
         wait for 10 ns;
-            man_ram_addr <= to_unsigned(1, INSTD);  
-            man_ram_din <= x"0" & newinst(0, 0, jmp, 0, 3);
-        wait for 10 ns;
-            man_ram_addr <= to_unsigned(2, INSTD);  
-            man_ram_din <= x"0" & newinst(0, 0, stp, 0, 0);
-        wait for 10 ns;
-            man_ram_addr <= to_unsigned(3, INSTD);  
-            man_ram_din <= x"0" & newinst(2, 0, dec, 0, 0);
-        wait for 10 ns;
-            man_ram_addr <= to_unsigned(4, INSTD);  
-            man_ram_din <= x"0" & newinst(2, 0, inc, 4, 0);
-        wait for 10 ns;
-            man_ram_addr <= to_unsigned(5, INSTD);  
-            man_ram_din <= x"0" & newinst(0, 0, jmp, 0, 0);
-        wait for 10 ns;
-            man_ram_en <= '0';
-            man_ram_wren <= '0';
-            man_ram_mask <= (others => '0');
-            man_ram_addr <= (others => '0');
-            man_ram_din <=  (others => '0');
-        wait for 10 ns;
-        -- Mux SRAM to DUT      
         sel_ram <= '1';
 
-        -- Write registers
-        wait for 10 ns;
-                re_cmd <= "01";
-            re_addr <= to_unsigned(0, REGD);  
-            re_i <= (x"01"); --0 ptr
-        wait for 10 ns;
-            re_addr <= to_unsigned(1, REGD);  
-            re_i <= (x"02"); --1 ptr
-        wait for 10 ns;
-            re_addr <= to_unsigned(2, REGD);  
-            re_i <= (x"08"); --2 lit
-        wait for 10 ns;
-            re_addr <= to_unsigned(3, REGD);  
-            re_i <= (x"00"); --3 u
-        wait for 10 ns;
-            re_addr <= to_unsigned(4, REGD);  
-            re_i <= (x"06"); --4 ptr
-        wait for 10 ns;
-            re_addr <= to_unsigned(5, REGD);  
-            re_i <= (x"00"); --5 lit
-        wait for 10 ns;
-            re_addr <= to_unsigned(6, REGD);  
-            re_i <= (x"05"); --6 ptr
-        wait for 10 ns;
-                --re_cmd <= "000";
-                re_cmd <= "00";
-                re_addr <= to_unsigned(0, REGD);  
-                re_i <= (x"00");
-        wait for 10 ns;
-        
+
         -- Execute
         wait for 10 ns;
         en <= '1';

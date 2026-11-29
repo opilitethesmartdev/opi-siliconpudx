@@ -1,10 +1,16 @@
 # OPI-SiliconPUdx
 
+<<<<<<< HEAD
 > **8-bit Microcontroller architecture based on the simple WDR matchstick PC, expanded with pointer indirection**
 
 **Author:** [@opilitethesmartdev](https://github.com/opilitethesmartdev)
 
 ---
+=======
+Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, extended with pointer indirection and MMIO interfaces 
+
+**Author: opilitethesmartdev**
+>>>>>>> dev
 
 ## Features: 
 - Simplified ISA: 5 base commands + 6 additions 
@@ -13,9 +19,9 @@
 - Pointer indirection:
   - Integrated address resolution interface
   - up to two levels of indirection (pointer to pointer to value)
-- 256 internal registers
+- 64 internal registers
   - Mirrored SRAM for parallel indirection of both parameters
-- up to 512 instructions (to be confirmed) 
+- up to 512 instructions 
 - embedded data in instruction storage
 - External program loading from host (to be tested)
 
@@ -24,6 +30,7 @@
   - Interfacing with free pins (GPIO)
   - Parallel 4-bit duplex protocol
   - Specialized ISA extensions
+  - Boolean & arithmetic operations
   - Possibly some cool extension modules (Interrupts, MAC, ReLU)
 - External (persistent) storage
 - Adjustment to ASIC constraints
@@ -31,15 +38,15 @@
 ## ISA
 **Base commands:**
 ```
-inc A, (B) // increase register A by one (by B)
-dec A, (B) // decrease register A by one (by B)
+inc A, B   // increase register A by B
+dec A, B   // decrease register A by B
 
-isz A, (B) // check if A is equal 0 (equal B)
+isz A, B   // check if A is equal equal B
            // if false: continue
            // if true: skip next instruction
 
-jmp A, A   // jump to instruction A
-           // (A is 20-bit, composed from [param0][param1])
+jmp AA     // jump to instruction A
+           // (A is 16-bit, composed from [param0][param1])
 
 stp        // stop program
 ```
@@ -52,12 +59,13 @@ idl        // do nothing (idle)
 ```
 wrr A, B   // override register A to value B
 
-ldd A, B   // load embedded data from location A to register B
-           // (4 bits from A and 4 bits from A + 1)
+lda A, B   // load embedded data from location [A][B] (16 bit) to accumulator
+atr A      // move embedded data from accumulator to register A
 
 iot A, B   // toggle bit(s) B on MMIO register A
+iop A, B   // pulse  bit(s) B on MMIO register A
 
-izb A, (B) // check if (bit B) of MMIO register A equals 0
+izb A, B   // check if bit B of MMIO register A equals 0
            // (same behavior as isz)
 
 mtr A, B   // move MMIO register A to register B
@@ -65,14 +73,12 @@ rtm A, B   // move register A to MMIO register B
 ```
 
 ## Instruction
-Instructions are 28-bit long, and split into multiple parts:
+Instructions are 24-bit long, and split into multiple parts:
 ```
-[27-26][25-24][23-20][19-10][9-0]
-   |      |      |      |     |____ parameter B (10 bit)
-   |      |      |      |           (usable as [2][8] metadata;value depending on command)
+[23-22][21-20][19-16][15-8][7-0]
+   |      |      |      |     |____ parameter B (8 bit)
    |      |      |      |     
-   |      |      |      |__________ parameter A (10 bit) 
-   |      |      |                  (usable as [2][8] metadata;value depending on command)
+   |      |      |      |__________ parameter A (8 bit) 
    |      |      |      
    |      |      |_________________ command (4 bit)
    |      |     
@@ -82,15 +88,14 @@ Instructions are 28-bit long, and split into multiple parts:
 ```
 
 ## Embedded data
-The (to be confirmed) instruction storage has the size of 512x32 bits. As such, each instruction leaves 4 bits of data unused. This can be used to have embedded data:
+The (to be confirmed) instruction storage has the size of 512x32 bits. As such, each instruction leaves 8 bits of data unused. This can be used to have embedded data:
 ```
-0x00 [28-bit instruction][4-bit data]
-0x01 [28-bit instruction][4-bit data]
-0x02 [28-bit instruction][4-bit data]
-0x03 [28-bit instruction][4-bit data]
+0x00 [8-bit data][24-bit instruction]
+0x01 [8-bit data][24-bit instruction]
+0x02 [8-bit data][24-bit instruction]
+0x03 [8-bit data][24-bit instruction]
 ```
-These chunks of 4 bit data can be merged into 8 bit values that can be loaded into registers
-using the `ldd` command.
+These chunks of 8 bits can be loaded into an accumulator using the `lda` command, then transferred into a register using the `atr` command.
 
 ## Pointer indirection
 Each instruction has a pointer depth per parameter, currently two bits, which allows for up to 4 levels of indirection:
@@ -140,9 +145,90 @@ stp  ---   ---
 nop  ---   ---
 idl  ---   ---
 wrr  reg   lit
-ldd  lit   lit
-iot  reg   lit
+lda  lit   lit
+atr  lit   lit
+iot  lit   lit
+iop  lit   lit
 izb  reg   lit
 mtr  reg   reg
 rtm  reg   reg
+```
+
+## Host Serial Interface
+A simple serial interface is provided for the host to interface with the internal memories.
+The protocol is formatted as following:
+```
+[42][41][40 - 0]
+ |   |      |_______________ Payload 
+ |   |
+ |   |______________________ Selection bit (0 for register sram, 1 for instruction sram)
+ | 
+ |__________________________ Operation bit (0 for read, 1 for write)
+```
+Given the fact that the two target SRAMs are of different layouts, the payload format differs:
+```
+Inst SRAM: [40 - 32][31 - 0]
+               |        |_____________ Payload (32 bit) (ignored when read)
+               |
+               |______________________ Address (9 bit)
+
+Reg SRAM:  [40][39 - 32][31 - 24][33 - 0]
+            |      |        |        |______ Ignored
+            |      |        |
+            |      |        |_______________ Payload (8 bit) (ignored when read)
+            |      |                                      
+            |      |________________________ Address (8 bit)
+            |                                                        
+            |_______________________________ MMIO selection bit (read/write from/to MMIO registers)
+```
+The response is formatted like this:
+```
+[42][41][40 - 32][31 - 0]
+  |   |     |        |____ Response
+  |   |     |
+  |   |     |_____________ Mirror of input address
+  |   |                    (9 bit when instruction, 8+1 when register)
+  |   |
+  |   |__________________ Status bit (1 when error)
+  |
+  |______________________ Mirror of input operation bit
+```
+
+## Host UART Interface
+Originally meant only for usage on the FPGA, the interface supports standard 115200 baud 8N1 UART, with the following protocol spec:
+```
+[LEN][B1][B2]...[Bn]
+```
+where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
+
+In Host Communication Mode, it can be used as following:
+```
+[02][FA][XX]
+[03][FB][XX][YY]
+[03][FC][XX][XX]
+[07][FD][XX][XX][YY][YY][YY][YY]
+```
+where `[XX]` represents an address byte and `[YY]` represents a data byte.
+
+## Command representations
+The instruction formal allows us up to 16 different instructions, of which 15 are usable (`nop` is reserved).
+The commands are represented in binary as following:
+```
+code   cmd 
+-----------
+ 0x0   nop 
+ 0x1   idl 
+ 0x2   inc 
+ 0x3   dec 
+ 0x4   isz 
+ 0x5   jmp 
+ 0x6   stp 
+ 0x7   wrr 
+ 0x8   lda 
+ 0x9   atr 
+ 0xA   iot 
+ 0xB   iop 
+ 0xC   izb 
+ 0xD   mtr 
+ 0xE   rtm 
 ```
