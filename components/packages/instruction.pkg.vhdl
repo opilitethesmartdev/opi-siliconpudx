@@ -36,9 +36,7 @@ package instruction_pkg is
         atr,          
         iot,         
         iop,  
-        izb,         
-        mtr,
-        rtm 
+        izb
         );
 
     type inst_rec_t is record
