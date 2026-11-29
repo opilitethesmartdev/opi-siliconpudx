@@ -8,7 +8,7 @@ project:
   clock_hz:     25000000 # Clock frequency in Hz (or 0 if not applicable):  25 MHz
 
   # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "4x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "2x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
 
   top_module: "tt_um_opi_siliconpudx"
 
@@ -25,6 +25,10 @@ project:
     - "components/packages/register.pkg.vhdl"
     - "components/sram/dp.sram.macro.vhdl"
     - "components/sram/sram.macro.vhdl"
+    - "components/uart/UartClkIf.vhdl"
+    - "components/uart/UartIf.vhdl"
+    - "components/uart/UartRxIf.vhdl"
+    - "components/uart/UartTxIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"
     - "modules/addr/AddressResolutionEngine.vhdl"
@@ -36,6 +40,12 @@ project:
     - "modules/bank/AccumulatorIf.vhdl"
     - "modules/bank/InstructionBankIf.vhdl"
     - "modules/bank/RegisterBank.vhdl"
+    - "modules/uartif/HostUARTIf.vhdl"
+    #- "modules/uartif/CmdBufferUARTrxIf.vhdl"
+    - "modules/uartif/SimpleCmdUARTrxIf.vhdl"
+    - "modules/uartif/StreamUARTtxIf.vhdl"
+    - "modules/uartif/TimeoutIf.vhdl"
+    #- "modules/uartif/TransientStateIf.vhdl"
     - "toplevel/toplevel.vhdl"
     - "toplevel/asic.harness.vhdl"
     - "toplevel/tt_um_opi_siliconpudx.vhdl"
