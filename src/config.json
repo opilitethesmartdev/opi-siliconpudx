@@ -91,8 +91,8 @@
   "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
   "PDN_CFG": "dir::../src/pdn_cfg.tcl",
   "MAGIC_DRC_MAGLEFS": [
-    "dir::../components/sram/macros/256x8_3v3/magic/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag",
-    "dir::../components/sram/macros/64x8_3v3/magic/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag"
+    "dir::../components/sram/macros/256x8_3v3/magic/gf180mcu_ocd_ip_sram_sram256x8m8wm1.mag",
+    "dir::../components/sram/macros/64x8_3v3/magic/gf180mcu_ocd_ip_sram_sram64x8m8wm1.mag"
   ],
   "MAGIC_EXT_ABSTRACT": true,
   "MAGIC_EXT_ABSTRACT_CELLS": [
