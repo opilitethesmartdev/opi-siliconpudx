@@ -18,7 +18,7 @@
   "DEFAULT_CORNER": "nom_tt_025C_3v30",
   "STA_CORNERS": [
     "nom_tt_025C_3v30", "nom_ss_125C_3v00", "nom_ff_n40C_3v60",
-    "min_tt_025C_3v30", "min_ss_125C_3v30", "min_ff_n40C_3v60",
+    "min_tt_025C_3v30", "min_ss_125C_3v00", "min_ff_n40C_3v60",
     "max_tt_025C_3v30", "max_ss_125C_3v00", "max_ff_n40C_3v60"
   ],
   "LIB": {
