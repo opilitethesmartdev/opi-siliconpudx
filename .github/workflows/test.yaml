@@ -1,6 +1,5 @@
 name: test
-#on: [push, workflow_dispatch]
-on: [workflow_dispatch]
+on: [push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -9,41 +8,41 @@ jobs:
         uses: actions/checkout@v6
         with:
           submodules: recursive
-
-      - name: Install iverilog
-        shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
-
-      # Set Python up and install cocotb
-      - name: Setup python
+      - name: Install simulators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog ghdl-llvm
+      - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
-
-      - name: Install Python packages
-        shell: bash
-        run: pip install -r test/requirements.txt
-
-      - name: Run tests
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -r test/requirements.txt pyyaml
+      - name: Combine VHDL sources
+        run: python3 .github/scripts/combine_vhdl.py
+      - name: Synthesize asic_harness
+        run: python3 .github/scripts/build_vhdl.py
+      - name: Fetch GF180 SRAM simulation model
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/gf180mcu_ocd_ip_sram/efdbf734d806c2ac3b858d281a5b832625a8e928/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram__sram64x8m8wm1.v -o test/sram64_macro.v
+          sed -i 's/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram_sram64x8m8wm1/g' test/sram64_macro.v
+      - name: Run RTL simulation
         run: |
           cd test
           make clean
           make
-          # make will return success even if the tests fail, so check results.xml for failed tests
           python -m cocotb_tools.check_results results.xml
-
       - name: Test Summary
+        if: always()
         uses: test-summary/action@v2.4
         with:
-          paths: "test/results.xml"
+          paths: test/results.xml
+      - name: Upload waveform and test results
         if: always()
-
-      - name: upload waveform and test results
-        if: success() || failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: |
             test/tb.fst
             test/results.xml
-            test/output/*

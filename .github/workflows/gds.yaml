@@ -1,199 +1,146 @@
 name: gds
+# The normal TT action cannot make a tile with the 79 extra shared-SRAM pins.
 
 on:
   push:
   workflow_dispatch:
 
+env:
+  PDK: gf180mcuD
+  PDK_ROOT: ${{ github.workspace }}/.ciel
+  PDK_VERSION: 1689ac3f2dc763876eaf967227c7dfe831b031ae
+  SRAM_SOURCE_COMMIT: efdbf734d806c2ac3b858d281a5b832625a8e928
+
 jobs:
   gds:
     runs-on: ubuntu-24.04
-
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
         with:
-          submodules: recursive
+          fetch-depth: 0
 
-      - name: Install PyYAML
-        run: python3 -m pip install pyyaml --break-system-packages
+      - name: Install Nix and configure FOSSi cache
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nix-cache.fossi-foundation.org
+            extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
+
+      - name: Install GF180 PDK
+        run: |
+          pip install ciel==2.5.0
+          ciel enable --pdk gf180mcu $PDK_VERSION -l default
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghdl-llvm iverilog
+          python3 -m pip install pyyaml gdstk --break-system-packages
+          python3 -m pip install -r test/requirements.txt --break-system-packages
 
       - name: Combine VHDL sources
         run: python3 .github/scripts/combine_vhdl.py
 
-      - name: Debug generated VHDL
-        run: |
-          echo "=== info.yaml ==="
-          cat info.yaml
+      - name: Synthesize the existing ASIC harness
+        run: python3 .github/scripts/build_vhdl.py
 
-          echo "=== generated.vhdl ==="
-          cat src/generated.vhdl
-
-          echo "=== top entity ==="
-          grep -n "entity tt_um_opi_siliconpudx" src/generated.vhdl
-          
-      - name: Install GHDL
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ghdl-llvm
-
-      - name: Test GHDL synthesis
-        run: |
-          echo "=== GHDL version ==="
-          ghdl --version
-
-          echo "=== GHDL synthesis ==="
-          ghdl synth \
-            --std=08 \
-            --out=verilog \
-            src/generated.vhdl \
-            -e tt_um_opi_siliconpudx \
-            > /tmp/siliconpudx.v
-
-          echo "=== generated Verilog ==="
-          wc -l /tmp/siliconpudx.v
-          head -n 30 /tmp/siliconpudx.v
-
-      - name: Debug tt-support-tools
-        run: |
-          git clone --depth 1 https://github.com/TinyTapeout/tt-support-tools.git /tmp/tt-support-tools
-
-          echo "=== commit ==="
-          git -C /tmp/tt-support-tools rev-parse HEAD
-
-          echo "=== transpile_vhdl ==="
-          grep -n -A60 -B10 "def transpile_vhdl" /tmp/tt-support-tools/project.py
-
-          echo "=== GHDL references ==="
-          grep -R -n "ghdl" /tmp/tt-support-tools --include="*.py"
-
-      - name: Install GF180 PDK
-        uses: TinyTapeout/ciel-action@v1
-        with:
-          pdk_name: gf180mcu
-          pdk_version: e8daeda73ca8f5814dbc0b11d1d05802251a3750
-          pdk_root: /home/runner/pdk
-
-      - name: Fetch community SRAM Magic hierarchy
+      - name: Fetch community GF180 SRAM physical views
         run: |
           git clone https://github.com/RTimothyEdwards/gf180mcu_ocd_ip_sram.git /tmp/gf180mcu_ocd_ip_sram
-          git -C /tmp/gf180mcu_ocd_ip_sram checkout efdbf734d806c2ac3b858d281a5b832625a8e928
+          git -C /tmp/gf180mcu_ocd_ip_sram checkout $SRAM_SOURCE_COMMIT
 
           MAGIC_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram256x8m8wm1/magic
           MAGIC_DST=components/sram/macros/256x8_3v3/magic
           test -f "$MAGIC_SRC/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag"
-
-          # Keep the complete hierarchy inside the project so LibreLane does not
-          # depend on which CIEL PDK version it resolves at runtime.
           mkdir -p "$MAGIC_DST"
           cp "$MAGIC_SRC"/*.mag "$MAGIC_DST/"
-          test -f "$MAGIC_DST/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag"
 
           MAGIC64_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/magic
           MAGIC64_DST=components/sram/macros/64x8_3v3/magic
           test -f "$MAGIC64_SRC/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag"
           mkdir -p "$MAGIC64_DST"
           cp "$MAGIC64_SRC"/*.mag "$MAGIC64_DST/"
-          test -f "$MAGIC64_DST/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag"
 
-          echo "=== project-local SRAM Magic hierarchies ==="
-          echo "Source commit: $(git -C /tmp/gf180mcu_ocd_ip_sram rev-parse HEAD)"
-          echo "256x8 destination: $MAGIC_DST"
-          echo "Copied $(find "$MAGIC_DST" -maxdepth 1 -type f -name '*.mag' | wc -l) 256x8 .mag files"
-          echo "64x8 destination: $MAGIC64_DST"
-          echo "Copied $(find "$MAGIC64_DST" -maxdepth 1 -type f -name '*.mag' | wc -l) 64x8 .mag files"
-      - name: Fetch community SRAM timing libraries
-        run: |
           LIB_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram256x8m8wm1
           LIB_DST=components/sram/macros/256x8_3v3/timing
           test -f "$LIB_SRC/gf180mcu_ocd_ip_sram__sram256x8m8wm1__tt_025C_3v30.lib"
-
           mkdir -p "$LIB_DST"
           cp "$LIB_SRC"/*_3v*.lib "$LIB_DST/"
-
-          # The Liberty cell must match the synthesized wrapper type used by
-          # the LEF and MACROS entry. Keep the source corner names unchanged.
           for lib in "$LIB_DST"/*.lib; do
             sed -i 's/gf180mcu_ocd_ip_sram__sram256x8m8wm1/gf180mcu_ocd_ip_sram_sram256x8m8wm1/g' "$lib"
           done
 
-          echo "=== project-local SRAM timing libraries ==="
-          echo "Source commit: $(git -C /tmp/gf180mcu_ocd_ip_sram rev-parse HEAD)"
-          echo "Destination: $LIB_DST"
-          echo "Copied $(find "$LIB_DST" -maxdepth 1 -type f -name '*.lib' | wc -l) 3.3V .lib files"
-
           LIB64_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1
           LIB64_DST=components/sram/macros/64x8_3v3/timing
           test -f "$LIB64_SRC/gf180mcu_ocd_ip_sram__sram64x8m8wm1__tt_025C_3v30.lib"
-
           mkdir -p "$LIB64_DST"
           cp "$LIB64_SRC"/*_3v*.lib "$LIB64_DST/"
           for lib in "$LIB64_DST"/*.lib; do
             sed -i 's/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram_sram64x8m8wm1/g' "$lib"
           done
 
-          echo "=== project-local 64x8 SRAM timing libraries ==="
-          echo "Copied $(find "$LIB64_DST" -maxdepth 1 -type f -name '*.lib' | wc -l) 3.3V .lib files"
-
-      - name: Install GDS editing dependency
-        run: python3 -m pip install gdstk --break-system-packages
-
-      - name: Fix SRAM GDS cell name and PR boundary
+      - name: Normalize SRAM GDS
         run: python3 .github/scripts/fix_sram_gds.py
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttgf26c
-        with:
-          pdk: gf180mcuD
-          tools-repo: opilitethesmartdev/tt-support-tools-gds-vhdl-patch
-          tools-ref: fix/skip-postcts-odb-0445
+      - name: Generate the 4x4 shared-SRAM tile
+        run: python3 tile/gen_sram_tile.py
 
-  precheck:
-    needs: gds
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - name: Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttgf26c
-
-  gl_test:
-    needs: gds
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Prepare VHDL sources
+      - name: Harden with LibreLane
         run: |
-          python3 -m pip install pyyaml
-          python3 .github/scripts/combine_vhdl.py
+          nix develop . --command python -m librelane --manual-pdk --pdk-root "$PDK_ROOT" \
+            --pdk "$PDK" --run-tag sram src/config.json tile/sram_tile.json
 
-      - name: Prepare SRAM model for gate-level simulation
+      - name: Check physical sign-off
         run: |
-          curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/gf180mcu_ocd_ip_sram/efdbf734d806c2ac3b858d281a5b832625a8e928/cells/gf180mcu_ocd_ip_sram__sram256x8m8wm1/gf180mcu_ocd_ip_sram__sram256x8m8wm1.v -o test/sram_macro.v
-          sed -i 's/gf180mcu_ocd_ip_sram__sram256x8m8wm1/gf180mcu_ocd_ip_sram_sram256x8m8wm1/g' test/sram_macro.v
-          curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/gf180mcu_ocd_ip_sram/efdbf734d806c2ac3b858d281a5b832625a8e928/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram__sram64x8m8wm1.v -o test/sram64_macro.v
+          python3 - <<'PY'
+          import json, sys
+          metrics = json.load(open("tile/runs/sram/final/metrics.json"))
+          checks = {
+              "magic__drc_error__count": 0,
+              "design__lvs_error__count": 0,
+              "route__drc_errors": 0,
+              "route__antenna_violation__count": 0,
+          }
+          failures = {key: metrics.get(key) for key in checks if metrics.get(key) != 0}
+          for key in checks:
+              print(f"{key}: {metrics.get(key)}")
+          setup = metrics.get("timing__setup__ws")
+          hold = metrics.get("timing__hold__ws")
+          print(f"setup WNS: {setup}; hold WNS: {hold}")
+          if failures or setup is None or hold is None or setup < 0 or hold < 0:
+              sys.exit(f"physical sign-off failed: {failures}")
+          PY
+
+      - name: Upload GDS, LEF, netlist and metrics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: siliconpudx-sram-tile
+          path: |
+            tile/runs/sram/final/gds/*
+            tile/runs/sram/final/lef/*
+            tile/runs/sram/final/pnl/*
+            tile/runs/sram/final/metrics.json
+
+      - name: Prepare local GF180 SRAM model for gate-level simulation
+        run: |
+          cp /tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram__sram64x8m8wm1.v test/sram64_macro.v
           sed -i 's/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram_sram64x8m8wm1/g' test/sram64_macro.v
-          if ! grep -Fq 'VERILOG_SOURCES += $(PWD)/sram_macro.v' test/Makefile; then
-            printf '%s\n' 'VERILOG_SOURCES += $(PWD)/sram_macro.v' >> test/Makefile
-          fi
-          if ! grep -Fq 'VERILOG_SOURCES += $(PWD)/sram64_macro.v' test/Makefile; then
-            printf '%s\n' 'VERILOG_SOURCES += $(PWD)/sram64_macro.v' >> test/Makefile
-          fi
+          cp tile/runs/sram/final/pnl/*.pnl.v test/gate_level_netlist.v
 
-      - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
+      - name: Run gate-level tests
+        run: |
+          cd test
+          make clean
+          GATES=yes make
+          python -m cocotb_tools.check_results results.xml
 
-  viewer:
-    needs: gds
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Viewer
-        uses: TinyTapeout/tt-gds-action/viewer@ttgf26c
+      - name: Upload simulation artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: siliconpudx-gate-level-test
+          path: |
+            test/tb.fst
+            test/results.xml

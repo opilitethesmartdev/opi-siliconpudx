@@ -1,0 +1,29 @@
+{
+  "//": "4x4 GF180 tile with the TinyTapeout shared-SRAM pins. Use with src/config.json.",
+  "DESIGN_NAME": "tt_um_opi_siliconpudx",
+  "VERILOG_FILES": [
+    "dir::../src/project.v",
+    "dir::../src/generated/asic_harness.v"
+  ],
+  "DIE_AREA": [0, 0, 1440.32, 736.96],
+  "FP_DEF_TEMPLATE": "dir::tt_block_4x4_pgvdd_sram.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4",
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 1,
+  "VDD_PIN_VOLTAGE": 3.3,
+  "LIB_SYNTH": "pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib",
+  "LIB_FASTEST": "pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib",
+  "LIB_SLOWEST": "pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib",
+  "DEFAULT_CORNER": "nom_tt_025C_3v30",
+  "STA_CORNERS": [
+    "nom_tt_025C_3v30", "nom_ss_125C_3v00", "nom_ff_n40C_3v60",
+    "min_tt_025C_3v30", "min_ss_125C_3v30", "min_ff_n40C_3v60",
+    "max_tt_025C_3v30", "max_ss_125C_3v00", "max_ff_n40C_3v60"
+  ],
+  "LIB": {
+    "*_tt_025C_3v30": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib"],
+    "*_ss_125C_3v00": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib"],
+    "*_ff_n40C_3v60": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib"]
+  }
+}
