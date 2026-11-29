@@ -227,25 +227,33 @@ code   cmd
 
 ## Shared TinyTapeout SRAM interface
 
-The Verilog project wrapper exposes the instruction-memory port expected by
-`tt-multiplexer-common-sram`:
+The Verilog wrapper exposes the SRAM sideband interface used by the
+`tt-multiplexer-sram-v2` submodule:
 
 | Signal | Direction | Meaning |
 | --- | --- | --- |
-| `sram_cs_n` | output | Active-low chip select |
-| `sram_we_n` | output | Active-low write enable; high selects reads |
+| `sram_cs` | output | Active-high chip select |
+| `sram_we` | output | Active-high write enable |
 | `sram_wmask[3:0]` | output | Active-high byte write enables |
 | `sram_addr[8:0]` | output | 512-word address |
 | `sram_wdata[31:0]` | output | Write data |
-| `sram_rdata[31:0]` | input | Synchronous read data |
+| `sram_rdata[31:0]` | input | Read data from the selected bank |
 
-The adapter translates the existing VHDL `ram_en` and `ram_wren` signals to
-the active-low control convention and compresses the 32-bit per-bit mask into
-four byte enables. The shared multiplexer owns the 512x32 SRAM macro; the
-local simulation wrapper instantiates the same behavioural model for tests.
+The OPI wrapper maps the existing VHDL signals directly:
+`sram_cs = ram_en` and `sram_we = ram_wren`. It compresses the VHDL
+32-bit per-bit mask into four byte enables. No SRAM controller, bank logic,
+or extra pipeline is added to the OPI design.
+
+The multiplexer owns the physical 512x32 memory: it implements it as two
+`SP6TSRAM256x32` banks and registers the bank select, chip select, byte write
+enables, and write data in its `tt_top.v` front end. The local simulation
+wrapper mirrors that front end and uses the same behavioural 256x32 SRAM
+model from the multiplexer repository.
 
 The existing register-bank SRAM macros remain part of the processor and are
-not replaced by this shared instruction-memory interface. For compatibility
-with the multiplexer wrapper, builds with `USE_POWER_PINS` also expose
-`VDPWR`, `VAPWR`, and `VGND`; the tile hardening configuration enables the same
-power-pin interface.
+not replaced by this shared instruction-memory interface. Builds with
+`USE_POWER_PINS` also expose `VDPWR`, `VAPWR`, and `VGND` to match the
+multiplexer user-module wrapper. The standalone tile flow only builds the
+digital `VDPWR`/`VGND` grid because this design has no analog power load.
+The enclosing multiplexer placement must mark this project `uses_sram: true`
+and place it on an SRAM-enabled branch; that placement is outside this repo.

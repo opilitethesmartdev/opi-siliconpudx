@@ -10,7 +10,7 @@ DST = os.path.join(HERE, "tt_block_4x4_pgvdd_sram.def")
 MUX = os.path.join(HERE, "mux_pin_x.json")
 
 SRAM_PINS = (
-    [("sram_cs_n", "OUTPUT"), ("sram_we_n", "OUTPUT")]
+    [("sram_cs", "OUTPUT"), ("sram_we", "OUTPUT")]
     + [(f"sram_wmask[{i}]", "OUTPUT") for i in range(4)]
     + [(f"sram_addr[{i}]", "OUTPUT") for i in range(9)]
     + [(f"sram_wdata[{i}]", "OUTPUT") for i in range(32)]

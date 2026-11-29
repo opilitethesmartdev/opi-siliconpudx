@@ -2,8 +2,8 @@
   "_comment": "x (um, tile frame) of the tt_mux pin each tile pin connects to, for tiles on the right half of the chip (R180/MY). Left-half tiles (R0/MX) see the same pattern shifted +1.68 um. Measured from a placed tt_top of tt-multiplexer fix/sram-power-shorts 6053a99.",
   "left_half_shift_um": 1.68,
   "pins": {
-    "sram_cs_n": 46.76,
-    "sram_we_n": 49,
+    "sram_cs": 46.76,
+    "sram_we": 49,
     "sram_wmask[3]": 51.24,
     "sram_wmask[2]": 53.48,
     "sram_wmask[1]": 55.72,

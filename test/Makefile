@@ -22,7 +22,7 @@ endif
 
 VERILOG_SOURCES += $(PWD)/tb.v
 VERILOG_SOURCES += $(PWD)/shared_sram.v
-VERILOG_SOURCES += $(PWD)/c4m_arrakeen_sram_512x32.v
+VERILOG_SOURCES += $(PWD)/SP6TSRAM256x32.v
 VERILOG_SOURCES += $(PWD)/sram64_macro.v
 
 COMPILE_ARGS += -I$(SRC_DIR)
