@@ -191,7 +191,7 @@ begin
     -- Address Resolution
         arif : entity work.AddressResolutionIf
             port map(
-                clk    => s.i_n,
+                clk    => clk,
                 rst    => arif_rst,
                 en     => arif_en,
                 rd_a   => rs_rd_a,
