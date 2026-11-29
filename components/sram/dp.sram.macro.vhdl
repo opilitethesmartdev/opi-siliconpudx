@@ -41,16 +41,16 @@ architecture macro of dpsram is
 
     component DP8TRBlock_128x8 is
         port(
-            a1 : std_ulogic_vector(6 downto 0);
-            a2 : std_ulogic_vector(6 downto 0);
-            d1 : std_ulogic_vector(7 downto 0);
-            d2 : std_ulogic_vector(7 downto 0);
-            we1 : std_ulogic;
-            we2 : std_ulogic;
-            clk1 : std_ulogic;
-            clk2 : std_ulogic;
-            q1 : std_ulogic_vector(7 downto 0);
-            q2 : std_ulogic_vector(7 downto 0)
+            a1   : in std_ulogic_vector(6 downto 0);
+            a2   : in std_ulogic_vector(6 downto 0);
+            d1   : in std_ulogic_vector(7 downto 0);
+            d2   : in std_ulogic_vector(7 downto 0);
+            we1  : in std_ulogic;
+            we2  : in std_ulogic;
+            clk1 : in std_ulogic;
+            clk2 : in std_ulogic;
+            q1  : out std_ulogic_vector(7 downto 0);
+            q2  : out std_ulogic_vector(7 downto 0)
         );
     end component;
 begin
@@ -72,12 +72,12 @@ begin
     we1  <= wren0;
     a1 <= std_ulogic_vector(addr0);
     d1 <= di0;
-    q1 <= do0;
+    do0 <= q1;
     
     clk2 <= clk;
     we2  <= wren1;
     a2 <= std_ulogic_vector(addr1);
     d2 <= di1;
-    q2 <= do1;
+    do0 <= q2;
     
 end architecture macro;
