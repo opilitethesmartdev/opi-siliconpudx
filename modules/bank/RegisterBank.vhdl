@@ -116,7 +116,7 @@ begin
             dout_b <= do1 when rdb_dl = '1' else (others => '0');
 
             addr0 <= addr_a                     when rd_a = '1' 
-                else addr(WORDWIDTH-1 downto 0) when (xor cmd) = '1' and mmio_mode = '0'
+                else addr(REGD-1 downto 0) when (xor cmd) = '1' and mmio_mode = '0'
                 else (others => '0');
         
             dout_a <= do0 when rda_dl = '1'                 else (others => '0');
@@ -150,6 +150,6 @@ begin
                 end if;
             end process mmio_seq;
 
-        -- MMIO assignments
+        -- MMIO Assignments
             mmio_mode <= '1' when addr(WORDWIDTH-1) = '1' and (xor cmd) = '1' else '0';
 end architecture;

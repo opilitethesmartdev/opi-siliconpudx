@@ -23,6 +23,7 @@ project:
     - "components/packages/core.pkg.vhdl"
     - "components/packages/instruction.pkg.vhdl"
     - "components/packages/register.pkg.vhdl"
+    - "components/sram/dp.sram.macro.vhdl"
     - "components/sram/sram.macro.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"

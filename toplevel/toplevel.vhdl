@@ -49,7 +49,7 @@ architecture rtl of toplevel is
     -- Register bank source
         signal reg_err    :  std_ulogic;
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
-        signal reg_addr   :  unsigned(REGD-1 downto 0);
+        signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal reg_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
