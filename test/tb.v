@@ -47,5 +47,30 @@ module tb;
     .sram_wmask(sram_wmask), .sram_addr(sram_addr),
     .sram_wdata(sram_wdata), .sram_rdata(sram_rdata)
   );
+
+  // Independent instance for checking the shared SRAM's synchronous protocol.
+  reg test_sram_cs_n;
+  reg test_sram_we_n;
+  reg [3:0] test_sram_wmask;
+  reg [8:0] test_sram_addr;
+  reg [31:0] test_sram_wdata;
+  wire [31:0] test_sram_rdata;
+
+  shared_sram test_memory (
+`ifdef GL_TEST
+    .VDPWR(VPWR), .VGND(VGND),
+`endif
+    .clk(clk), .sram_cs_n(test_sram_cs_n), .sram_we_n(test_sram_we_n),
+    .sram_wmask(test_sram_wmask), .sram_addr(test_sram_addr),
+    .sram_wdata(test_sram_wdata), .sram_rdata(test_sram_rdata)
+  );
+
+  initial begin
+    test_sram_cs_n = 1'b1;
+    test_sram_we_n = 1'b1;
+    test_sram_wmask = 4'b0000;
+    test_sram_addr = 9'd0;
+    test_sram_wdata = 32'd0;
+  end
 endmodule
 `default_nettype wire
