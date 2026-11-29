@@ -57,7 +57,7 @@
     }
   },
   "PDN_MACRO_CONNECTIONS": [
-    ".*dp_sram VPWR VGND VDD VSS"
+    ".dp_sram VPWR VGND VDD VSS"
   ],
   "RUN_KLAYOUT_XOR": 0,
   "RUN_KLAYOUT_DRC": 0,
