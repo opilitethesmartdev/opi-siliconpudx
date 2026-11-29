@@ -138,6 +138,8 @@ jobs:
           if-no-files-found: warn
           path: |
             tile/runs/sram/62-magic-drc/**
+            tile/runs/sram/66-netgen-lvs/**
+            tile/runs/sram/67-checker-lvs/**
             tile/runs/sram/68-checker-setupviolations/**
             tile/runs/sram/55-openroad-stapostpnr/**
 
