@@ -56,23 +56,23 @@ architecture sim of tb_topl is
     signal dut_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
     constant program : program_arr_t(0 to 16) := (
-            x"01" & newinst(0, 0, lda, x"0000"),-- 0  | lda  0x0
-            x"02" & newinst(0, 0, atr, 0, 0),   -- 1  | atr  0
-            x"08" & newinst(0, 0, lda, x"0001"),-- 2  | lda  0x1
-            x"06" & newinst(0, 0, atr, 1, 0),   -- 3  | atr  1
-            x"05" & newinst(0, 0, lda, x"0002"),-- 4  | lda  0x2
-            x"00" & newinst(0, 0, atr, 2, 0),   -- 5  | atr  2
-            x"00" & newinst(0, 0, lda, x"0003"),-- 6  | lda  0x3
-            x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | atr  4
-            x"00" & newinst(0, 0, lda, x"0004"),-- 8  | lda  0x4
-            x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | atr  6
-            x"00" & inst2v(INSTNULL(idl)),      -- 10 | idl
-            x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | isz >0  0
-            x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | jmp  0xE
-            x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | stp
-            x"00" & newinst(1, 0, dec, 0, 1),   -- 14 | dec >0  1
-            x"00" & newinst(1, 0, inc, 4, 1),   -- 15 | inc >4  1
-            x"00" & newinst(0, 0, jmp, x"000B") -- 16 | jmp  0xB
+            x"01" & newinst(0, 0, lda, x"0000"),-- 0  | 01; lda  0x0
+            x"02" & newinst(0, 0, atr, 0, 0),   -- 1  | 02; atr  0
+            x"08" & newinst(0, 0, lda, x"0001"),-- 2  | 08; lda  0x1
+            x"06" & newinst(0, 0, atr, 1, 0),   -- 3  | 06; atr  1
+            x"05" & newinst(0, 0, lda, x"0002"),-- 4  | 05; lda  0x2
+            x"00" & newinst(0, 0, atr, 2, 0),   -- 5  | 00; atr  2
+            x"00" & newinst(0, 0, lda, x"0003"),-- 6  | 00; lda  0x3
+            x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | 00; atr  4
+            x"00" & newinst(0, 0, lda, x"0004"),-- 8  | 00; lda  0x4
+            x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | 00; atr  6
+            x"00" & inst2v(INSTNULL(idl)),      -- 10 | 00; idl
+            x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | 00; isz >0  0
+            x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | 00; jmp  0xE
+            x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | 00; stp
+            x"00" & newinst(1, 0, dec, 0, 1),   -- 14 | 00; dec >0  1
+            x"00" & newinst(1, 0, inc, 4, 1),   -- 15 | 00; inc >4  1
+            x"00" & newinst(0, 0, jmp, x"000B") -- 16 | 00; jmp  0xB
         );
 
 
