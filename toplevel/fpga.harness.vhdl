@@ -65,7 +65,7 @@ begin
             ram_addr    => ram_addr,
             ram_din     => ram_din,
             ram_dout    => ram_dout,
-            pin_o       => pin_o,
+            pin_o       => pin_on,
             pin_i       => pin_in
     );
     
@@ -115,5 +115,6 @@ begin
 
     eni <= '0' & ena;
     pin_in <= not pin_i;
+    pin_o <= not pin_on;
 
 end architecture rtl;

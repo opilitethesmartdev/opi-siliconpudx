@@ -95,7 +95,7 @@ architecture rtl of toplevel is
         signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- MMIO        
-        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"8000";
+        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
 
 begin
     -- Low level entities
