@@ -123,6 +123,17 @@ jobs:
             tile/runs/sram/final/pnl/*
             tile/runs/sram/final/metrics.json
 
+      - name: Upload DRC and timing diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: siliconpudx-physical-diagnostics
+          if-no-files-found: warn
+          path: |
+            tile/runs/sram/62-magic-drc/**
+            tile/runs/sram/68-checker-setupviolations/**
+            tile/runs/sram/55-openroad-stapostpnr/**
+
       - name: Prepare local GF180 SRAM model for gate-level simulation
         run: |
           cp /tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram__sram64x8m8wm1.v test/sram64_macro.v
