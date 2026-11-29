@@ -28,21 +28,19 @@ end entity tt_um_opi_siliconpudx;
 architecture rtl of tt_um_opi_siliconpudx is
 signal instruction, mock_out  :  std_ulogic;
 
-signal rst  :  std_ulogic;
-signal o    :  std_ulogic_vector(1 downto 0);
-signal en   :  std_ulogic_vector(1 downto 0);
+signal rst :  std_ulogic;
+signal o   :  std_ulogic_vector(1 downto 0);
+signal en  :  std_ulogic_vector(1 downto 0);
 
-signal ram_en      :  std_ulogic;
-signal ram_wren    :  std_ulogic;
-signal ram_mask    :  std_ulogic_vector(IBWIDTH-1 downto 0);
-signal ram_addr    :  unsigned(INSTD-1 downto 0);
-signal ram_din     :  std_ulogic_vector(IBWIDTH-1 downto 0);
-signal ram_dout    :  std_ulogic_vector(IBWIDTH-1 downto 0);
+signal ram_en   :  std_ulogic;
+signal ram_wren :  std_ulogic;
+signal ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
+signal ram_addr :  unsigned(INSTD-1 downto 0);
+signal ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+signal ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
-signal mosi        :  std_ulogic;
-signal t_si        :  std_ulogic;
-signal miso        :  std_ulogic;
-signal t_so        :  std_ulogic;
+signal tx : std_ulogic;
+signal rx : std_ulogic;
 
 
 begin
@@ -52,10 +50,8 @@ i_asic_harness : entity work.asic_harness
         rst         => rst,
         en          => en,
         o           => o,
-        mosi        => mosi,
-        t_si        => t_si,
-        miso        => miso,
-        t_so        => t_so,
+        tx          => tx,
+        rx          => rx,
         ram_en      => ram_en,
         ram_wren    => ram_wren,
         ram_mask    => ram_mask,
@@ -78,9 +74,8 @@ mock_shift : entity work.n_shift1b
 
 rst <= not rst_n;
 
-uo_out <= mock_out & mosi & t_si & "000" & o;
-miso <= ui_in(7);
-t_so <= ui_in(6);
+uo_out <= mock_out & tx & "0000" & o;
+rx <= ui_in(7);
 en <= '0' & ena;
 
 uio_out <= (others => '0');

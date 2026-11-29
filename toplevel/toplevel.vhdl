@@ -28,7 +28,7 @@ entity toplevel is
         
         -- Register bank external access
             re_cmd  : in std_ulogic_vector(1 downto 0);
-            re_addr : in unsigned(REGD-1 downto 0);
+            re_addr : in unsigned(WORDWIDTH-1 downto 0);
             re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
             re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         

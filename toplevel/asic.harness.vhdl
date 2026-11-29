@@ -19,11 +19,9 @@ entity asic_harness is
         en : in  std_ulogic_vector(1 downto 0);
         o  : out std_ulogic_vector(1 downto 0);
 
-        -- Serial Interface        
-        mosi : out std_ulogic;
-        t_si : out std_ulogic;
-        miso : in std_ulogic;
-        t_so : in std_ulogic;
+        -- UART Interface       
+        tx : out std_ulogic;
+        rx : in std_ulogic;
 
         -- SRAM Interface
         ram_en   : out std_ulogic;
@@ -52,15 +50,15 @@ architecture rtl of asic_harness is
     signal ram_a_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
     -- Host Serial Converter SRAM Access
-    signal  hsc_ram_en   :  std_ulogic;
-    signal  hsc_ram_wren :  std_ulogic;
-    signal  hsc_ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal  hsc_ram_addr :  unsigned(INSTD-1 downto 0);
-    signal  hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal  hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_en   :  std_ulogic;
+    signal hsc_ram_wren :  std_ulogic;
+    signal hsc_ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_addr :  unsigned(INSTD-1 downto 0);
+    signal hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
     signal re_cmd      :  std_ulogic_vector(1 downto 0);
-    signal re_addr     :  unsigned(REGD-1 downto 0);
+    signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
@@ -108,25 +106,28 @@ begin
             instruction => instruction
         );
 
-    hscif : entity work.HostSerialIf
-        port map(
-            clk      => clk,
-            rst      => rst,
-            mosi     => mosi,
-            t_si     => t_si,
-            miso     => miso,
-            t_so     => t_so,
-            ram_en   => hsc_ram_en,
-            ram_wren => hsc_ram_wren,
-            ram_mask => hsc_ram_mask,
-            ram_addr => hsc_ram_addr,
-            ram_din  => hsc_ram_din,
-            ram_dout => hsc_ram_dout,
-            re_cmd   => re_cmd,
-            re_addr  => re_addr,
-            re_i     => re_i,
-            re_o     => re_o
-        );
+i_HostUARTIf : entity work.HostUARTIf
+    generic map(
+        CLK_HZ => 25_000_000,
+        BAUD   => 115200
+    )
+    port map(
+        clk      => clk,
+        rst      => rst,
+        rx       => rx,
+        tx       => tx,
+        ram_en   => hsc_ram_en,
+        ram_wren => hsc_ram_wren,
+        ram_mask => hsc_ram_mask,
+        ram_addr => hsc_ram_addr,
+        ram_din  => hsc_ram_din,
+        ram_dout => hsc_ram_dout,
+        re_cmd   => re_cmd,
+        re_addr  => re_addr,
+        re_i     => re_i,
+        re_o     => re_o
+);
+
 
 
 end architecture rtl;
