@@ -104,6 +104,10 @@ jobs:
               "design__lvs_error__count": 0,
               "route__drc_errors": 0,
               "route__antenna_violation__count": 0,
+              "design__max_slew_violation__count": 0,
+              "design__max_cap_violation__count": 0,
+              "design__max_fanout_violation__count": 0,
+              "design__critical_disconnected_pin__count": 0,
           }
           failures = {key: metrics.get(key) for key in checks if metrics.get(key) != 0}
           for key in checks:
