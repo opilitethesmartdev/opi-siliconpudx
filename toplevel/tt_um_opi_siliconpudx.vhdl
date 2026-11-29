@@ -82,7 +82,7 @@ uo_out <= mock_out & tx & pin_o(3 downto 0) & o;
 rx <= ui_in(7);
 en <= '0' & ena;
 
-pin_i <= ui_in(6 downto 1);
+pin_i <= ui_in(6 downto 3);
 
 uio_out <= (others => '0');
 uio_oe <= (others => '0');
