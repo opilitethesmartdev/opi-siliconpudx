@@ -190,10 +190,10 @@ where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
 
 In Host Communication Mode, it can be used as following:
 ```
-[02][FA][XX]
-[03][FB][XX][YY]
-[03][FC][XX][XX]
-[07][FD][XX][XX][YY][YY][YY][YY]
+[02][FA][XX]                        read register
+[03][FB][XX][YY]                    write register
+[03][FC][XX][XX]                    read instruction
+[07][FD][XX][XX][YY][YY][YY][YY]    write instruction
 ```
 where `[XX]` represents an address byte and `[YY]` represents a data byte.
 
