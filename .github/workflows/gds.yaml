@@ -55,12 +55,14 @@ jobs:
           test -f "$MAGIC_SRC/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag"
           mkdir -p "$MAGIC_DST"
           cp "$MAGIC_SRC"/*.mag "$MAGIC_DST/"
+          cp "$MAGIC_DST/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag" "$MAGIC_DST/gf180mcu_ocd_ip_sram_sram256x8m8wm1.mag"
 
           MAGIC64_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/magic
           MAGIC64_DST=components/sram/macros/64x8_3v3/magic
           test -f "$MAGIC64_SRC/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag"
           mkdir -p "$MAGIC64_DST"
           cp "$MAGIC64_SRC"/*.mag "$MAGIC64_DST/"
+          cp "$MAGIC64_DST/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag" "$MAGIC64_DST/gf180mcu_ocd_ip_sram_sram64x8m8wm1.mag"
 
           LIB_SRC=/tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram256x8m8wm1
           LIB_DST=components/sram/macros/256x8_3v3/timing
