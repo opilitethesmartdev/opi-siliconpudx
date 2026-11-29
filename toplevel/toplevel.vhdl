@@ -93,6 +93,10 @@ architecture rtl of toplevel is
         signal acc_di  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
+    -- MMIO        
+        signal mm_i : reg_array_t(0 to 2**MMIOD-1);
+        signal mm_o : reg_array_t(0 to 2**MMIOD-1);
+        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0);
 
 begin
     -- Low level entities
@@ -129,7 +133,7 @@ begin
         regb : entity work.RegisterBank
             port map(
                 clk    => clk,
-                err    => reg_err,
+                rst    => rst,
                 cmd    => reg_cmd,
                 addr   => reg_addr,
                 din    => reg_i,
@@ -139,7 +143,10 @@ begin
                 addr_a => rs_addr_a,
                 addr_b => rs_addr_b,
                 dout_a => rs_dout_a,
-                dout_b => rs_dout_b
+                dout_b => rs_dout_b,
+                mm_i   => mm_i,
+                mm_o   => mm_o,
+                mm_d   => mm_d
         );
 
         instb : entity work.InstructionBankIf

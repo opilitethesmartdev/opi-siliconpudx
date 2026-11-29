@@ -81,7 +81,7 @@ package instruction_pkg is
     function newinst (  depth0 : natural;
                         depth1 : natural;
                         cmd  : command_t;
-                        params : std_ulogic_vector ) 
+                        param  : std_ulogic_vector ) 
             return std_ulogic_vector;
 
             
@@ -182,9 +182,9 @@ package body instruction_pkg is
     function newinst (  depth0 : natural;
                         depth1 : natural;
                         cmd  : command_t;
-                        params : std_ulogic_vector)
+                        param : std_ulogic_vector)
         return std_ulogic_vector is
-            variable param : std_ulogic_vector(params'length - 1 downto 0) := params;
+            variable parami : std_ulogic_vector(param'length - 1 downto 0) := param;
 
             variable odpt0 : std_ulogic_vector(IPTRW - 1 downto 0);
             variable odpt1 : std_ulogic_vector(IPTRW - 1 downto 0);
@@ -195,8 +195,8 @@ package body instruction_pkg is
             odpt0 := std_ulogic_vector(to_unsigned(depth0, IPTRW));
             odpt1 := std_ulogic_vector(to_unsigned(depth1, IPTRW));
             ocmd := cmd2inst(cmd);
-            oprm0 := param(PARAMW * 2 - 1 downto PARAMW);
-            oprm1 := param(PARAMW - 1 downto 0);
+            oprm0 := parami(PARAMW * 2 - 1 downto PARAMW);
+            oprm1 := parami(PARAMW - 1 downto 0);
             return  odpt0 & odpt1 & ocmd & oprm0 & oprm1;
     end function;
 

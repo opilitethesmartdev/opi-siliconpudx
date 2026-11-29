@@ -19,6 +19,7 @@ project:
     - "components/ff.pkg.vhdl"
     - "components/clkif.vhdl"
     - "components/packages/hsc.pkg.vhdl"
+    - "components/packages/uart.pkg.vhdl"
     - "components/packages/core.pkg.vhdl"
     - "components/packages/instruction.pkg.vhdl"
     - "components/packages/register.pkg.vhdl"
