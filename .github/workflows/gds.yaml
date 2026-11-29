@@ -89,6 +89,7 @@ jobs:
         run: python3 tile/gen_sram_tile.py
 
       - name: Harden with LibreLane
+        id: harden
         run: |
           nix develop . --command python -m librelane --manual-pdk --pdk-root "$PDK_ROOT" \
             --pdk "$PDK" --run-tag sram src/config.json tile/sram_tile.json
@@ -137,12 +138,15 @@ jobs:
             tile/runs/sram/55-openroad-stapostpnr/**
 
       - name: Prepare local GF180 SRAM model for gate-level simulation
+        id: prepare_macro_model
+        if: ${{ always() && steps.harden.conclusion == 'success' }}
         run: |
           cp /tmp/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram__sram64x8m8wm1.v test/sram64_macro.v
           sed -i 's/gf180mcu_ocd_ip_sram__sram64x8m8wm1/gf180mcu_ocd_ip_sram_sram64x8m8wm1/g' test/sram64_macro.v
           cp tile/runs/sram/final/pnl/*.pnl.v test/gate_level_netlist.v
 
       - name: Run gate-level tests
+        if: ${{ always() && steps.prepare_macro_model.outcome == 'success' }}
         run: |
           cd test
           make clean
