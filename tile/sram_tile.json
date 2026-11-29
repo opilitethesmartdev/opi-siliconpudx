@@ -44,5 +44,15 @@
     ]
   },
   "MACRO_PLACEMENT_CFG": "dir::../src/macro_placement.cfg",
-  "PDN_CFG": "dir::../src/pdn_cfg.tcl"
+  "PDN_CFG": "dir::../src/pdn_cfg.tcl",
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "SYNTH_USE_PG_PINS_DEFINES": "USE_POWER_PINS",
+  "VDD_NETS": [
+    "VDPWR",
+    "VAPWR"
+  ],
+  "GND_NETS": [
+    "VGND",
+    "VGND"
+  ]
 }

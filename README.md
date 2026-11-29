@@ -245,4 +245,7 @@ four byte enables. The shared multiplexer owns the 512x32 SRAM macro; the
 local simulation wrapper instantiates the same behavioural model for tests.
 
 The existing register-bank SRAM macros remain part of the processor and are
-not replaced by this shared instruction-memory interface.
+not replaced by this shared instruction-memory interface. For compatibility
+with the multiplexer wrapper, builds with `USE_POWER_PINS` also expose
+`VDPWR`, `VAPWR`, and `VGND`; the tile hardening configuration enables the same
+power-pin interface.
