@@ -24,13 +24,14 @@ module tb;
   wire [31:0] sram_rdata;
 
 `ifdef GL_TEST
-  wire VPWR = 1'b1;
+  wire VDPWR = 1'b1;
+  wire VAPWR = 1'b1;
   wire VGND = 1'b0;
 `endif
 
   tt_um_opi_siliconpudx user_project (
 `ifdef GL_TEST
-    .VPWR(VPWR), .VGND(VGND),
+    .VDPWR(VDPWR), .VAPWR(VAPWR), .VGND(VGND),
 `endif
     .ui_in(ui_in), .uo_out(uo_out),
     .uio_in(uio_in), .uio_out(uio_out), .uio_oe(uio_oe),
@@ -41,7 +42,7 @@ module tb;
 
   shared_sram shared_memory (
 `ifdef GL_TEST
-    .VDPWR(VPWR), .VGND(VGND),
+    .VDPWR(VDPWR), .VGND(VGND),
 `endif
     .clk(clk), .sram_cs_n(sram_cs_n), .sram_we_n(sram_we_n),
     .sram_wmask(sram_wmask), .sram_addr(sram_addr),
@@ -58,7 +59,7 @@ module tb;
 
   shared_sram test_memory (
 `ifdef GL_TEST
-    .VDPWR(VPWR), .VGND(VGND),
+    .VDPWR(VDPWR), .VGND(VGND),
 `endif
     .clk(clk), .sram_cs_n(test_sram_cs_n), .sram_we_n(test_sram_we_n),
     .sram_wmask(test_sram_wmask), .sram_addr(test_sram_addr),
