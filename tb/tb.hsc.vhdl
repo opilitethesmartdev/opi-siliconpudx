@@ -31,7 +31,7 @@ architecture sim of tb_hsc is
     signal ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal re_cmd   :  std_ulogic_vector(1 downto 0);
-    signal re_addr  :  unsigned(REGD-1 downto 0);
+    signal re_addr  :  unsigned(WORDWIDTH-1 downto 0);
     signal re_i     :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o     :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
@@ -97,7 +97,7 @@ begin
     i_RegisterBank : entity work.RegisterBank
         port map(
             clk    => clk,
-            err    => open,
+            rst    => rst,
             cmd    => re_cmd,
             addr   => re_addr,
             din    => re_i,
@@ -107,7 +107,10 @@ begin
             addr_a => (others => '0'),
             addr_b => (others => '0'),
             dout_a => open,
-            dout_b => open
+            dout_b => open,
+            mm_i   => (others => (others => '0')),
+            mm_o   => open,
+            mm_d   => (others => '0')
         );
     
 

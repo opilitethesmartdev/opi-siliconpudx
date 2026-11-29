@@ -52,7 +52,7 @@ architecture rtl of RegisterBank is
     signal cmdl   : std_ulogic_vector(1 downto 0);
 
     signal mmio_mode, mmio_mode_dl : std_ulogic;
-
+    signal mmio_dout :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal mmio : reg_array_t(0 to 2**MMIOD-1);
 begin   
     -- Signal primitives
@@ -120,7 +120,9 @@ begin
                 else (others => '0');
         
             dout_a <= do0 when rda_dl = '1'                 else (others => '0');
-            dout   <= do0 when rda_dl = '0' and cmdl = "10" and  mmio_mode_dl = '0' else (others => '0');
+            dout   <= do0 when rda_dl = '0' and cmdl = "10" and  mmio_mode_dl = '0' 
+                 else mmio_dout when mmio_mode_dl = '1'
+                 else (others => '0');
 
             wren0 <= '1' when rd_a = '0' and cmd = "01" else '0'; 
             di0 <= din when cmd = "01" else (others => '0');
@@ -131,6 +133,8 @@ begin
             begin
                 if rst = '1' then
                     mmio <= (others => (others => '0'));
+                    mm_o <= (others => (others => '0'));
+                    mmio_dout <= (others => '0');
                 elsif rising_edge(clk) then
                     for i in 0 to 2**MMIOD-1 loop
                         if mm_d(i) = '1' then
@@ -144,7 +148,7 @@ begin
                         end if;
 
                         if mmio_mode = '1' and cmd = "10" then
-                            dout <= mmio(to_integer(addr(MMIOD-1 downto 0)));
+                            mmio_dout <= mmio(to_integer(addr(MMIOD-1 downto 0)));
                         end if;
                     end loop;
                 end if;

@@ -33,7 +33,7 @@ entity HostSerialIf is
 
         -- Register bank interface
         re_cmd  : out std_ulogic_vector(1 downto 0);
-        re_addr : out unsigned(REGD-1 downto 0);
+        re_addr : out unsigned(WORDWIDTH-1 downto 0);
         re_i : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         re_o : in  std_ulogic_vector(WORDWIDTH-1 downto 0)
     );
@@ -152,7 +152,7 @@ begin
                         ram_din <= cmdiff(HDATAW - INSTD - 1 downto 0);
                     else
                         re_cmd  <= "01";
-                        re_addr <= resize(unsigned(d_mi(HDATAW-1 - 1 downto HDATAW-1 - HWW)), REGD);
+                        re_addr <= resize(unsigned(d_mi(HDATAW-1 - 1 downto HDATAW-1 - HWW)), WORDWIDTH);
                         re_i    <= cmdiff(HDATAW-1 - HWW - 1 downto HDATAW-1 - HWW*2);
                     end if;
                 else
@@ -162,7 +162,7 @@ begin
                         ram_addr <= unsigned(cmdiff(HDATAW - 1 downto HDATAW - INSTD));
                     else
                         re_cmd  <= "10";
-                        re_addr <= resize(unsigned(cmdiff(HDATAW-1 - 1 downto HDATAW - HWW-1)), REGD);
+                        re_addr <= resize(unsigned(cmdiff(HDATAW-1 - 1 downto HDATAW - HWW-1)), WORDWIDTH);
                     end if;
                 end if;
             when sen =>

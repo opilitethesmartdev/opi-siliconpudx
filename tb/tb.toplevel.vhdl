@@ -25,7 +25,7 @@ architecture sim of tb_topl is
     signal o    :  std_ulogic_vector(1 downto 0);
 
     signal re_cmd      :  std_ulogic_vector(1 downto 0);
-    signal re_addr     :  unsigned(REGD-1 downto 0);
+    signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0) := (others => '0');
 
@@ -147,7 +147,7 @@ begin
     begin
         -- Pull defaults
         re_cmd <= "00";
-        re_addr <= to_unsigned(0, REGD);  
+        re_addr <= to_unsigned(0, WORDWIDTH);  
         re_i <= (x"00");
         
         man_ram_en <= '0';

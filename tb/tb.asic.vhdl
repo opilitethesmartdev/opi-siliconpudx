@@ -22,10 +22,8 @@ architecture sim of tb_asic is
     signal rst  :  std_ulogic;
 
     signal o           :  std_ulogic_vector(1 downto 0);
-    signal mosi        :  std_ulogic;
-    signal t_si        :  std_ulogic;
-    signal miso        :  std_ulogic;
-    signal t_so        :  std_ulogic;
+    signal tx          :  std_ulogic;
+    signal rx          :  std_ulogic;
     signal ram_en      :  std_ulogic;
     signal ram_wren    :  std_ulogic;
     signal ram_mask    :  std_ulogic_vector(IBWIDTH-1 downto 0);
@@ -64,10 +62,8 @@ begin
             rst         => rst,
             en          => en,
             o           => o,
-            mosi        => mosi,
-            t_si        => t_si,
-            miso        => miso,
-            t_so        => t_so,
+            tx          => tx,
+            rx          => rx,
             ram_en      => ram_en,
             ram_wren    => ram_wren,
             ram_mask    => ram_mask,

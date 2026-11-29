@@ -55,7 +55,7 @@ architecture rtl of toplevel is
 
     -- Register bank (mirror mode)
         signal rm_cmd  :  std_ulogic_vector(1 downto 0);
-        signal rm_addr :  unsigned(REGD-1 downto 0);
+        signal rm_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal rm_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rm_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     -- Register bank (singular mode)
