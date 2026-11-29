@@ -29,9 +29,6 @@ architecture sim of tb_topl is
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0) := (others => '0');
 
-    signal instruction :  std_ulogic;
-    
-
     signal sel_ram      :  std_ulogic;
 
     signal ram_en      :  std_ulogic;
@@ -105,8 +102,7 @@ begin
             re_i        => re_i,
             re_o        => re_o,
             mm_i        => mm_i,
-            mm_o        => mm_o,
-            instruction => instruction
+            mm_o        => mm_o
     );
 
     i_SRAMMuxIf : entity work.SRAMMuxIf

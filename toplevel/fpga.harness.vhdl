@@ -39,10 +39,6 @@ architecture rtl of fpga_harness is
     signal rst_n, rsts  :  std_ulogic;
     signal ena, enfe :  std_ulogic;
 
-    signal i, inst :  std_ulogic;
-    -- SRAM Access Arbitration
-    signal ram_sel :  std_ulogic;
-
     -- Source SRAM
     signal ram_en   :  std_ulogic;
     signal ram_wren :  std_ulogic;
@@ -70,19 +66,7 @@ begin
             ram_din     => ram_din,
             ram_dout    => ram_dout,
             pin_o       => pin_o,
-            pin_i       => pin_in,
-            instruction => i
-    );
-
-    mock_shift : entity work.n_shift1b
-        generic map(
-            DELAY => 4
-        )
-        port map(
-            clk => clk,
-            rst => rst,
-            i   => i,
-            o   => inst
+            pin_i       => pin_in
     );
     
     i_ext_sram : entity work.ext_sram
@@ -127,8 +111,7 @@ begin
             o   => ena
         );    
 
-    led <= not (ena & rsts & o & inst & "0");
-    ram_sel <= ena;
+    led <= not (ena & rsts & o & "00");
 
     eni <= '0' & ena;
     pin_in <= not pin_i;
