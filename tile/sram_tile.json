@@ -48,11 +48,9 @@
   "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
   "SYNTH_USE_PG_PINS_DEFINES": "USE_POWER_PINS",
   "VDD_NETS": [
-    "VDPWR",
-    "VAPWR"
+    "VDPWR"
   ],
   "GND_NETS": [
-    "VGND",
     "VGND"
   ]
 }
