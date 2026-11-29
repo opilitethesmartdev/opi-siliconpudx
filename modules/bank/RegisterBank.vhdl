@@ -13,12 +13,12 @@ use work.register_pkg.all;
 entity RegisterBank is
     port (
         clk : in std_ulogic;
-        err : out std_ulogic; -- high when mirror sram contents don't match (on reads)
+        rst : in std_ulogic;
         
         cmd  : in  std_ulogic_vector(1 downto 0); --[read][write]; xor = en
         
         -- Mirror mode
-        addr : in  unsigned(REGD - 1 downto 0); 
+        addr : in  unsigned(WORDWIDTH - 1 downto 0); 
         din  : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
         dout : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         
@@ -30,97 +30,126 @@ entity RegisterBank is
         addr_b : in unsigned(REGD - 1 downto 0);
         
         dout_a : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        dout_b : out std_ulogic_vector(WORDWIDTH - 1 downto 0)        
+        dout_b : out std_ulogic_vector(WORDWIDTH - 1 downto 0);   
+        
+        -- MMIO
+        mm_i : in  reg_array_t(0 to 2**MMIOD-1);
+        mm_o : out reg_array_t(0 to 2**MMIOD-1);
+        mm_d : in  std_ulogic_vector(2**MMIOD-1 downto 0) -- 1 = output, 0 = input
     );
 end entity RegisterBank;
 
 architecture rtl of RegisterBank is
-    signal en, mode  : std_ulogic;
-    signal errc : std_ulogic;
+    signal wren0 :  std_ulogic;
+    signal addr0 :  unsigned(REGD-1 downto 0);
+    signal di0   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal do0   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal addr1 :  unsigned(REGD-1 downto 0);
+    signal do1   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-    signal a_en   :  std_ulogic;
-    signal a_wren :  std_ulogic;
-    signal a_addr :  unsigned(REGD - 1 downto 0);
-    signal a_din  :  std_ulogic_vector(7 downto 0);
-    signal a_dout :  std_ulogic_vector(7 downto 0);
+    signal rda_dl : std_ulogic;
+    signal rdb_dl : std_ulogic;
+    signal cmdl   : std_ulogic_vector(1 downto 0);
 
-    signal b_en   :  std_ulogic;
-    signal b_wren :  std_ulogic;
-    signal b_addr :  unsigned(REGD - 1 downto 0);
-    signal b_din  :  std_ulogic_vector(7 downto 0);
-    signal b_dout  :  std_ulogic_vector(7 downto 0);
-    
-    -- Debug statements (optimize away)
-    signal debug_xor_dout :  std_ulogic_vector(7 downto 0);
-    signal debug_diff_dout   :  std_ulogic;
+    signal mmio_mode, mmio_mode_dl : std_ulogic;
 
+    signal mmio : reg_array_t(0 to 2**MMIOD-1);
 begin   
-    -- SRAM Entities
-        sram_a : entity work.sram_macro
-            generic map(
-                CONFIG => "sram64x8m8wm1_3v3"
-            )
-            port map(
-                clk  => clk,
-                en   => a_en,
-                wren => a_wren,
-                mask => (others => a_en),
-                addr => resize(a_addr, 8),
-                din  => a_din,
-                dout => a_dout
-        );
-        sram_b : entity work.sram_macro
-            generic map(
-                CONFIG => "sram64x8m8wm1_3v3"
-            )
-            port map(
-                clk  => clk,
-                en   => b_en,
-                wren => b_wren,
-                mask => (others => b_en),
-                addr => resize(b_addr, 8),
-                din  => b_din,
-                dout => b_dout
-        );
-    
-    -- FFs
-        errenshift : entity work.n_shift1b
+    -- Signal primitives
+        rda_shift : entity work.n_shift1b
             generic map( DELAY => 1 )
             port map(
                 clk => clk,
-                rst => '0',
-                i   => en,
-                o   => errc
-        );
+                rst => rst,
+                i   => rd_a,
+                o   => rda_dl
+            );
+
+        rdb_shift : entity work.n_shift1b
+            generic map( DELAY => 1 )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => rd_b,
+                o   => rdb_dl
+            );
+
+        mm_shift : entity work.n_shift1b
+            generic map( DELAY => 1 )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => mmio_mode,
+                o   => mmio_mode_dl
+            );
+
+        cmd_shift : entity work.n_shift
+            generic map(
+                DELAY => 1,
+                WIDTH => 2
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => cmd,
+                o   => cmdl
+            );
 
 
-        errdetff : process(clk)
-        begin
-            if rising_edge(clk) then
-                debug_xor_dout <= a_dout xor b_dout;
-                debug_diff_dout <= or (a_dout xor b_dout);
+    -- SRAM
+        sram : entity work.dpsram
+            port map(
+                clk   => clk,
+                wren0 => wren0,
+                addr0 => addr0,
+                di0   => di0,
+                do0   => do0,
+                wren1 => '0',
+                addr1 => addr1,
+                di1   => (others => '0'),
+                do1   => do1
+            );
 
-                err <= '1' when (or (a_dout xor b_dout)) = '1' and ((not mode) and errc) = '1' else '0';
-            end if;
-        end process errdetff;
+    -- Logic
+        -- SRAM Assignments
+            addr1 <= addr_b when rd_b = '1' else (others => '0');
+            dout_b <= do1 when rdb_dl = '1' else (others => '0');
 
-    mode <= rd_a or rd_b;
-    en <= (xor cmd);
-    
-    a_en <= rd_a when mode = '1' else en;
-    b_en <= rd_b when mode = '1' else en;
+            addr0 <= addr_a                     when rd_a = '1' 
+                else addr(WORDWIDTH-1 downto 0) when (xor cmd) = '1' and mmio_mode = '0'
+                else (others => '0');
+        
+            dout_a <= do0 when rda_dl = '1'                 else (others => '0');
+            dout   <= do0 when rda_dl = '0' and cmdl = "10" and  mmio_mode_dl = '0' else (others => '0');
 
-    a_wren <= '0' when mode = '1' else cmd(0);
-    b_wren <= '0' when mode = '1' else cmd(0);
+            wren0 <= '1' when rd_a = '0' and cmd = "01" else '0'; 
+            di0 <= din when cmd = "01" else (others => '0');
 
-    a_addr <= addr_a when mode = '1' else addr;
-    b_addr <= addr_b when mode = '1' else addr;
+        -- MMIO Process
 
-    a_din <= (others => '0') when mode = '1' else din;
-    b_din <= (others => '0') when mode = '1' else din;
+            mmio_seq : process(rst, clk)
+            begin
+                if rst = '1' then
+                    mmio <= (others => (others => '0'));
+                elsif rising_edge(clk) then
+                    for i in 0 to 2**MMIOD-1 loop
+                        if mm_d(i) = '1' then
+                            mm_o(i) <= mmio(i);
 
-    dout_a <= a_dout when mode = '1' else (others => '0');
-    dout_b <= b_dout when mode = '1' else (others => '0');
+                            if mmio_mode = '1' and cmd = "01" then
+                                mmio(to_integer(addr(MMIOD-1 downto 0))) <= din;
+                            end if;
+                        else
+                            mmio(i) <= mm_i(i);
+                        end if;
 
-    dout <= a_dout and b_dout when mode = '0' else (others => '0');
+                        if mmio_mode = '1' and cmd = "10" then
+                            dout <= mmio(to_integer(addr(MMIOD-1 downto 0)));
+                        end if;
+                    end loop;
+                end if;
+            end process mmio_seq;
+
+        -- MMIO assignments
+            mmio_mode <= '1' when addr(WORDWIDTH-1) = '1' and (xor cmd) = '1' else '0';
 end architecture;
