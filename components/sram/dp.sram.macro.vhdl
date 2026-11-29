@@ -78,6 +78,6 @@ begin
     we2  <= wren1;
     a2 <= std_ulogic_vector(addr1);
     d2 <= di1;
-    do0 <= q2;
+    do1 <= q2;
     
 end architecture macro;
