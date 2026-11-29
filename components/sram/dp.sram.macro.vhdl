@@ -54,7 +54,7 @@ architecture macro of dpsram is
         );
     end component;
 begin
-    dpsram : DP8TRBlock_128x8
+    dp_sram : DP8TRBlock_128x8
         port map(
             a1   => a1,
             a2   => a2,
