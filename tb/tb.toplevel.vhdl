@@ -54,6 +54,9 @@ architecture sim of tb_topl is
     signal dut_ram_addr :  unsigned(INSTD-1 downto 0);
     signal dut_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal dut_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    
+    signal mm_i : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1);
 
     constant program : program_arr_t(0 to 16) := (
             x"01" & newinst(0, 0, lda, x"0000"),-- 0  | 01; lda  0x0
@@ -101,6 +104,8 @@ begin
             re_addr     => re_addr,
             re_i        => re_i,
             re_o        => re_o,
+            mm_i        => mm_i,
+            mm_o        => mm_o,
             instruction => instruction
     );
 

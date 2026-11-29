@@ -34,7 +34,11 @@ entity toplevel is
         
         -- Debug signals
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
-
+        
+        -- MMIO
+            mm_i : in  reg_array_t(0 to 2**MMIOD-1);
+            mm_o : out reg_array_t(0 to 2**MMIOD-1);
+            
         -- Mock output (prevents instruction architecture from being optimized away at synthesis)
             instruction : out std_ulogic
     );
@@ -94,9 +98,7 @@ architecture rtl of toplevel is
         signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- MMIO        
-        signal mm_i : reg_array_t(0 to 2**MMIOD-1);
-        signal mm_o : reg_array_t(0 to 2**MMIOD-1);
-        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0);
+        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"8000";
 
 begin
     -- Low level entities

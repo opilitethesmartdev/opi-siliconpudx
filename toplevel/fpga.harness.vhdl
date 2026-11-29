@@ -69,6 +69,9 @@ architecture rtl of fpga_harness is
     signal re_addr     :  unsigned(REGD-1 downto 0);
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    
+    signal mm_i : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1);
       
 begin
     sram_muxif : entity work.SRAMMuxIf
@@ -109,6 +112,8 @@ begin
             re_addr     => re_addr,
             re_i        => re_i,
             re_o        => re_o,
+            mm_i        => mm_i,
+            mm_o        => mm_o,
             instruction => i
         );
 

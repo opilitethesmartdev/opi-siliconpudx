@@ -31,6 +31,10 @@ entity asic_harness is
         ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
 
+        -- IOs
+        pin_o : out std_ulogic_vector(3 downto 0);
+        pin_i : out std_ulogic_vector(3 downto 0);
+
         -- Mock output (prevents instruction architecture from being optimized away at synthesis)
         instruction : out std_ulogic
     );
@@ -62,7 +66,8 @@ architecture rtl of asic_harness is
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-
+    signal mm_i : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1);
 
 begin
     sram_muxif : entity work.SRAMMuxIf
@@ -103,31 +108,35 @@ begin
             re_addr     => re_addr,
             re_i        => re_i,
             re_o        => re_o,
+            mm_i        => mm_i,
+            mm_o        => mm_o,
             instruction => instruction
         );
 
-i_HostUARTIf : entity work.HostUARTIf
-    generic map(
-        CLK_HZ => 25_000_000,
-        BAUD   => 115200
-    )
-    port map(
-        clk      => clk,
-        rst      => rst,
-        rx       => rx,
-        tx       => tx,
-        ram_en   => hsc_ram_en,
-        ram_wren => hsc_ram_wren,
-        ram_mask => hsc_ram_mask,
-        ram_addr => hsc_ram_addr,
-        ram_din  => hsc_ram_din,
-        ram_dout => hsc_ram_dout,
-        re_cmd   => re_cmd,
-        re_addr  => re_addr,
-        re_i     => re_i,
-        re_o     => re_o
-);
+    i_HostUARTIf : entity work.HostUARTIf
+        generic map(
+            CLK_HZ => 25_000_000,
+            BAUD   => 115200
+        )
+        port map(
+            clk      => clk,
+            rst      => rst,
+            rx       => rx,
+            tx       => tx,
+            ram_en   => hsc_ram_en,
+            ram_wren => hsc_ram_wren,
+            ram_mask => hsc_ram_mask,
+            ram_addr => hsc_ram_addr,
+            ram_din  => hsc_ram_din,
+            ram_dout => hsc_ram_dout,
+            re_cmd   => re_cmd,
+            re_addr  => re_addr,
+            re_i     => re_i,
+            re_o     => re_o
+        );
 
-
+    -- MMIO
+        pin_o <= mm_o(0)(3 downto 0);
+        mm_i(1) <= pin_i & padding(WORDWIDTH-3-1 downto 0);
 
 end architecture rtl;

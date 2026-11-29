@@ -55,12 +55,12 @@ project:
 pinout:
   # Inputs
   ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
+  ui[1]: "in0"
+  ui[2]: "in1"
+  ui[3]: "in2"
+  ui[4]: "in3"
+  ui[5]: "in4"
+  ui[6]: "in5"
   ui[7]: "rx"
 
   # Outputs

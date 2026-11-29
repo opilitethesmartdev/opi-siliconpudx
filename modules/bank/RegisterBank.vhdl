@@ -53,7 +53,7 @@ architecture rtl of RegisterBank is
 
     signal mmio_mode, mmio_mode_dl : std_ulogic;
     signal mmio_dout :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal mmio : reg_array_t(0 to 2**MMIOD-1);
+    signal mmio      : reg_array_t(0 to 2**MMIOD-1);
 begin   
     -- Signal primitives
         rda_shift : entity work.n_shift1b
