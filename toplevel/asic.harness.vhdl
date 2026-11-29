@@ -33,10 +33,7 @@ entity asic_harness is
 
         -- IOs
         pin_o : out std_ulogic_vector(3 downto 0);
-        pin_i : in  std_ulogic_vector(3 downto 0);
-
-        -- Mock output (prevents instruction architecture from being optimized away at synthesis)
-        instruction : out std_ulogic
+        pin_i : in  std_ulogic_vector(3 downto 0)
     );
 
 end entity asic_harness;
@@ -109,8 +106,7 @@ begin
             re_i        => re_i,
             re_o        => re_o,
             mm_i        => mm_i,
-            mm_o        => mm_o,
-            instruction => instruction
+            mm_o        => mm_o
         );
 
     i_HostUARTIf : entity work.HostUARTIf

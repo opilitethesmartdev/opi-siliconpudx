@@ -70,8 +70,7 @@ begin
             ram_din     => ram_din,
             ram_dout    => ram_dout,
             pin_o       => pin_o,
-            pin_i       => pin_in,
-            instruction => i
+            pin_i       => pin_in
     );
 
     mock_shift : entity work.n_shift1b

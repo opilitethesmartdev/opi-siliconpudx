@@ -30,7 +30,6 @@ architecture sim of tb_asic is
     signal ram_addr    :  unsigned(INSTD-1 downto 0);
     signal ram_din     :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal ram_dout    :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal instruction :  std_ulogic;
     
     signal pin_o : std_ulogic_vector(3 downto 0);
     signal pin_i : std_ulogic_vector(3 downto 0);
@@ -74,8 +73,7 @@ begin
             ram_din     => ram_din,
             ram_dout    => ram_dout,
             pin_o       => pin_o,
-            pin_i       => pin_i,
-            instruction => instruction
+            pin_i       => pin_i
     );
 
     testbench : process

@@ -37,10 +37,7 @@ entity toplevel is
         
         -- MMIO
             mm_i : in  reg_array_t(0 to 2**MMIOD-1);
-            mm_o : out reg_array_t(0 to 2**MMIOD-1);
-            
-        -- Mock output (prevents instruction architecture from being optimized away at synthesis)
-            instruction : out std_ulogic
+            mm_o : out reg_array_t(0 to 2**MMIOD-1)
     );
 
 end entity toplevel;
@@ -255,7 +252,4 @@ begin
     arif_en <= s.advp or s.o;
 
     exu_en <= s.en and (s.o_n or s.advn);
-
-    
-    instruction <=( or inst2v(arif_ins_o)) or (or rm_o);
 end architecture rtl;

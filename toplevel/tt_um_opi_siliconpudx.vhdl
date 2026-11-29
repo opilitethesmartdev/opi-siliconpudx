@@ -61,8 +61,7 @@ i_asic_harness : entity work.asic_harness
         ram_din     => ram_din,
         ram_dout    => ram_dout,
         pin_i       => pin_i,
-        pin_o       => pin_o,
-        instruction => instruction
+        pin_o       => pin_o
 );
 
 mock_shift : entity work.n_shift1b
