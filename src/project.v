@@ -42,16 +42,10 @@ module tt_um_opi_siliconpudx (
     assign sram_wmask[2] = |ram_mask[23:16];
     assign sram_wmask[3] = |ram_mask[31:24];
 
-    // Retain a five-cycle debug path for the instruction marker on uo_out[7].
-    reg [5:0] instruction_debug_delay;
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            instruction_debug_delay <= 6'b0;
-        else
-            instruction_debug_delay <= {instruction_debug_delay[4:0], instruction};
-    end
-
-    assign uo_out = {instruction_debug_delay[5], mosi, t_si, 3'b000, status};
+    // The existing VHDL n_shift1b(DELAY => 5) leaves its final shift stage
+    // unassigned, so its mock_out signal is constant zero. Preserve that
+    // existing top-level pin behavior rather than changing the processor RTL.
+    assign uo_out = {1'b0, mosi, t_si, 3'b000, status};
     assign uio_out = 8'b0;
     assign uio_oe = 8'b0;
     wire _unused = ^uio_in;
