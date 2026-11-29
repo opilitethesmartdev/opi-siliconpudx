@@ -7,7 +7,7 @@
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
-  "MACRO_PLACEMENT_CFG": "dir::macro_placement.cfg",
+  "MACRO_PLACEMENT_CFG": "dir::../src/macro_placement.cfg",
   "MACROS": {
     "gf180mcu_ocd_ip_sram_sram256x8m8wm1": {
       "gds": [
@@ -89,7 +89,7 @@
   "MAGIC_WRITE_LEF_PINONLY": 1,
   "PDN_CONNECT_MACROS_TO_GRID": true,
   "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
-  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_CFG": "dir::../src/pdn_cfg.tcl",
   "MAGIC_DRC_MAGLEFS": [
     "dir::../components/sram/macros/256x8_3v3/magic/gf180mcu_ocd_ip_sram__sram256x8m8wm1.mag",
     "dir::../components/sram/macros/64x8_3v3/magic/gf180mcu_ocd_ip_sram__sram64x8m8wm1.mag"
