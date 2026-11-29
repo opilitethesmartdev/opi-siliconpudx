@@ -7,8 +7,8 @@ module tt_um_opi_siliconpudx (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
 
-    output wire sram_cs,
-    output wire sram_we,
+    output wire sram_cs_n,
+    output wire sram_we_n,
     output wire [3:0] sram_wmask,
     output wire [8:0] sram_addr,
     output wire [31:0] sram_wdata,
@@ -31,8 +31,8 @@ module tt_um_opi_siliconpudx (
         .instruction(instruction)
     );
 
-    assign sram_cs = ram_en;
-    assign sram_we = ram_wren;
+    assign sram_cs_n = ~ram_en;
+    assign sram_we_n = ~ram_wren;
     assign sram_addr = ram_addr;
     assign sram_wdata = ram_din;
 

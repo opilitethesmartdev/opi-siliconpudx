@@ -14,7 +14,7 @@ async def test_top_level_and_shared_sram_wiring(dut):
     dut.uio_in.value = 0
 
     for name in (
-        "sram_cs", "sram_we", "sram_wmask",
+        "sram_cs_n", "sram_we_n", "sram_wmask",
         "sram_addr", "sram_wdata", "sram_rdata",
     ):
         assert getattr(dut, name, None) is not None, f"missing top-level port {name}"

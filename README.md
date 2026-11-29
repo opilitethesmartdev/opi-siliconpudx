@@ -224,3 +224,25 @@ code   cmd
  0xD   mtr 
  0xE   rtm 
 ```
+
+## Shared TinyTapeout SRAM interface
+
+The Verilog project wrapper exposes the instruction-memory port expected by
+`tt-multiplexer-common-sram`:
+
+| Signal | Direction | Meaning |
+| --- | --- | --- |
+| `sram_cs_n` | output | Active-low chip select |
+| `sram_we_n` | output | Active-low write enable; high selects reads |
+| `sram_wmask[3:0]` | output | Active-high byte write enables |
+| `sram_addr[8:0]` | output | 512-word address |
+| `sram_wdata[31:0]` | output | Write data |
+| `sram_rdata[31:0]` | input | Synchronous read data |
+
+The adapter translates the existing VHDL `ram_en` and `ram_wren` signals to
+the active-low control convention and compresses the 32-bit per-bit mask into
+four byte enables. The shared multiplexer owns the 512x32 SRAM macro; the
+local simulation wrapper instantiates the same behavioural model for tests.
+
+The existing register-bank SRAM macros remain part of the processor and are
+not replaced by this shared instruction-memory interface.
