@@ -19,10 +19,20 @@ entity MMioIf is
         clk : in std_ulogic;
         rst : in std_ulogic;
 
-        cmd : in std_ulogic_vector(1 downto 0)
+        en : in std_ulogic;
+        ri : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        ro : out std_ulogic_vector(W - 1 downto 0)
     );
 end MMioIf ;
 
 architecture rtl of MMioIf is
 begin
+    seq: process(rst, clk)
+    begin
+        if rst = '1' then
+            ro <= (others => '0');
+        elsif rising_edge(clk) then
+            ro <= ri(W-1 downto 0) when en = '1';
+        end if;
+    end process seq;
 end architecture ; -- rtl

@@ -83,7 +83,9 @@ begin
                 
                 cdn <= cd + 1;
             when push =>        
-                rd <= '1';         
+                rd <= '1';      
+                addr <= unsigned(din(REGD - 1 downto 0));  
+                 
                 cdn <= cd + 1;
 
                 opn <= din;
