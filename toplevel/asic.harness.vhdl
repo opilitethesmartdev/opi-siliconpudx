@@ -115,7 +115,7 @@ begin
 
     i_HostUARTIf : entity work.HostUARTIf
         generic map(
-            CLK_HZ => 25_000_000,
+            CLK_HZ => 27_000_000,
             BAUD   => 115200
         )
         port map(

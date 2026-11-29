@@ -12,9 +12,6 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity fpga_harness is
-    generic(
-        CLK_HZ : natural := 27_000_000
-    );
     port(
         -- Fundamental signals
         clk : in std_ulogic;
@@ -79,7 +76,7 @@ begin
 
     mock_shift : entity work.n_shift1b
         generic map(
-            DELAY => 5
+            DELAY => 4
         )
         port map(
             clk => clk,
@@ -130,9 +127,10 @@ begin
             o   => ena
         );    
 
-    led <= not (ena & rsts & o & i & "0");
+    led <= not (ena & rsts & o & inst & "0");
     ram_sel <= ena;
 
+    eni <= '0' & ena;
     pin_in <= not pin_i;
 
 end architecture rtl;
