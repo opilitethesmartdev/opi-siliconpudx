@@ -44,8 +44,8 @@ stp        // stop program
 ```
 **Implicit:**
 ```
-nop        // no command (throws error when reached)
-idl        // do nothing (idle)
+ndf        // undefined command (throws error when reached)
+nop        // do nothing
 ```
 **Extensions:**
 ```
@@ -131,8 +131,8 @@ isz  reg  (lit)
 jmp  lit   ---  // Note: indirection not recommended for values over 256. Only apply indirection for param1
                 // (theoretical near-complete indirection is possible, but only 16 bits would be addressable)
 stp  ---   ---
+ndf  ---   ---
 nop  ---   ---
-idl  ---   ---
 wrr  reg   lit
 lda  lit   lit
 atr  lit   lit
@@ -198,13 +198,13 @@ In Host Communication Mode, it can be used as following:
 where `[XX]` represents an address byte and `[YY]` represents a data byte.
 
 ## Command representations
-The instruction formal allows us up to 16 different instructions, of which 15 are usable (`nop` is reserved).
+The instruction formal allows us up to 16 different instructions, of which 15 are usable (`ndf` is reserved).
 The commands are represented in binary as following:
 ```
 code   cmd 
 -----------
- 0x0   nop 
- 0x1   idl 
+ 0x0   ndf 
+ 0x1   nop 
  0x2   inc 
  0x3   dec 
  0x4   isz 

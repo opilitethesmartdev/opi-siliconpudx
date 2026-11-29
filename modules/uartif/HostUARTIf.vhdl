@@ -48,7 +48,7 @@ architecture rtl of HostUARTIf is
         constant TBUFD : natural := 8;
     
     -- FSM Signals
-        type s_t is (res, idl, lda, opf, opr, wb, w4f);
+        type s_t is (res, nop, lda, opf, opr, wb, w4f);
         signal s, sn : s_t;
     
     -- Internal signals
@@ -160,8 +160,8 @@ begin
         fsm: process(all)
         begin
             case s is
-                when res => sn <= idl;
-                when idl => sn <= lda when msg_av = '1' else idl;
+                when res => sn <= nop;
+                when nop => sn <= lda when msg_av = '1' else nop;
                 when lda => sn <= opf when cmdv = '1' else res;
                 when opf => sn <= opr;
                 when opr => sn <= wb;
@@ -203,7 +203,7 @@ begin
                     len <= (others => '0');
                     msgn <= (others => (others => '0'));
                     str_ack <= '1';
-                when idl =>
+                when nop =>
                 when lda =>
                     msg_ack <= '1';
                     len <= msg_len;

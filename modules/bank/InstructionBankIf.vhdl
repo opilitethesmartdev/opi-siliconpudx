@@ -16,7 +16,7 @@ entity InstructionBankIf is
         clk : in std_ulogic;
         rst : in std_ulogic;
         ena : in std_ulogic;
-        o : out std_ulogic_vector(1 downto 0); -- [stp][nop]
+        o : out std_ulogic_vector(1 downto 0); -- [stp][ndf]
         
         cmd  : in  std_ulogic_vector(1 downto 0); --[read inst][read data]; xor = en;
         addr : in  unsigned(INSTD - 1 downto 0); 
@@ -35,7 +35,7 @@ end entity InstructionBankIf;
 architecture rtl of InstructionBankIf is
     signal clk_n : std_ulogic;
     signal en, edr, eni : std_ulogic;
-    signal isstp, isnop : std_ulogic;
+    signal isstp, isndf : std_ulogic;
     signal inst_dl : std_ulogic_vector(INSTW - 1 downto 0);
 begin
     clk_n <= not clk;
@@ -44,10 +44,10 @@ begin
     edr <= '1' when cmd(0) = '1' else '0';
     eni <= en and not edr;
 
-    nopfinff : entity work.sr_ff
+    ndffinff : entity work.sr_ff
         port map(
             clk => clk,
-            s   => isnop,
+            s   => isndf,
             r   => rst,
             o   => o(0)
     );
@@ -73,7 +73,7 @@ begin
             o   => inst_dl
     );    
 
-    isnop <= '1' when v2inst(inst_dl).cmd = nop and ((eni and ena) = '1') else '0';
+    isndf <= '1' when v2inst(inst_dl).cmd = ndf and ((eni and ena) = '1') else '0';
     isstp <= '1' when v2inst(inst_dl).cmd = stp and ((eni and ena) = '1') else '0';
     o(1) <= isstp;
 end architecture rtl;

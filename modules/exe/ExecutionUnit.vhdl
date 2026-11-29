@@ -81,7 +81,7 @@ begin
 
         if en = '1' then
             case ins_i.cmd is
-                when nop =>
+                when ndf =>
                 when stp =>
                 when jmp =>    
                     case phase is

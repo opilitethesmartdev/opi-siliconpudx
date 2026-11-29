@@ -41,7 +41,7 @@ end HostSerialIf ;
 
 architecture rtl of HostSerialIf is
 
-    type s_t is (reset, idl, ldc, eva, opf, opr, wb, sen, await);
+    type s_t is (reset, nop, ldc, eva, opf, opr, wb, sen, await);
     signal s, sn : s_t;
 
     signal cycle : std_ulogic;
@@ -95,8 +95,8 @@ begin
     fsm : process(all)
     begin
         case s is
-            when reset =>  sn <= idl;
-            when idl =>    sn <= ldc when mi_av = '1' else idl;
+            when reset =>  sn <= nop;
+            when nop =>    sn <= ldc when mi_av = '1' else nop;
             when ldc =>    sn <= eva;
             when eva =>    sn <= opf;
             when opf =>    sn <= sen;

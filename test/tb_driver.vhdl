@@ -56,7 +56,7 @@ architecture sim of tb_driver is
             x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | atr  4
             x"00" & newinst(0, 0, lda, x"0004"),-- 8  | lda  0x4
             x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | atr  6
-            x"00" & inst2v(INSTNULL(idl)),      -- 10 | idl
+            x"00" & inst2v(INSTNULL(nop)),      -- 10 | nop
             x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | isz >0  0
             x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | jmp  0xE
             x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | stp

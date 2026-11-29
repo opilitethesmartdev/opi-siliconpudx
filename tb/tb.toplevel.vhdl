@@ -54,7 +54,7 @@ architecture sim of tb_topl is
     signal dut_ram_addr :  unsigned(INSTD-1 downto 0);
     signal dut_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal dut_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    
+
     signal mm_i : reg_array_t(0 to 2**MMIOD-1);
     signal mm_o : reg_array_t(0 to 2**MMIOD-1);
 
@@ -69,7 +69,7 @@ architecture sim of tb_topl is
             x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | 00; atr  4
             x"00" & newinst(0, 0, lda, x"0004"),-- 8  | 00; lda  0x4
             x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | 00; atr  6
-            x"00" & inst2v(INSTNULL(idl)),      -- 10 | 00; idl
+            x"00" & inst2v(INSTNULL(nop)),      -- 10 | 00; nop
             x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | 00; isz >0  0
             x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | 00; jmp  0xE
             x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | 00; stp
@@ -159,7 +159,7 @@ begin
         man_ram_wren <= '0';
         man_ram_mask <= (others => '0');
         man_ram_addr <= to_unsigned(0, INSTD);  
-        man_ram_din <= x"00" & newinst(0, 0, nop, 0, 0);
+        man_ram_din <= x"00" & newinst(0, 0, ndf, 0, 0);
 
         sel_ram <= '0';
         wait for 10 ns;
@@ -179,7 +179,7 @@ begin
         man_ram_wren <= '0';
         man_ram_mask <= (others => '0');
         man_ram_addr <= to_unsigned(0, INSTD);  
-        man_ram_din <= x"00" & newinst(0, 0, nop, 0, 0);
+        man_ram_din <= x"00" & newinst(0, 0, ndf, 0, 0);
         wait for 10 ns;
         sel_ram <= '1';
 

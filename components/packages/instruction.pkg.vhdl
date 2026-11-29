@@ -24,8 +24,8 @@ package instruction_pkg is
 
     -- Command helper types
     type command_t is (
-        nop, 
-        idl,         
+        ndf, 
+        nop,         
         inc, 
         dec,          
         isz, 
@@ -52,7 +52,7 @@ package instruction_pkg is
     type program_arr_t is array(natural range<>) of std_ulogic_vector(IBWIDTH - 1 downto 0);
 
     type cmd_array_t is array (0 to 2**ICMDW-1) of command_t;
-    constant COMMANDS : cmd_array_t := (nop,idl,inc,dec,isz,jmp,stp,wrr,lda,atr,iot,iop,izb,others => nop);
+    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,lda,atr,iot,iop,izb,others => ndf);
 
     function inst2cmd ( i : std_ulogic_vector(INSTW - 1 downto 0) ) 
         return command_t;
@@ -85,7 +85,7 @@ package instruction_pkg is
             return std_ulogic_vector;
 
             
-    function INSTNULL (cmd : command_t := nop) 
+    function INSTNULL (cmd : command_t := ndf) 
             return inst_rec_t;
 end package instruction_pkg;
 
@@ -100,8 +100,8 @@ package body instruction_pkg is
         return std_ulogic_vector is
         begin
             case(i) is
-                when nop => return std_ulogic_vector(to_unsigned(0, ICMDW));
-                when idl => return std_ulogic_vector(to_unsigned(1, ICMDW));
+                when ndf => return std_ulogic_vector(to_unsigned(0, ICMDW));
+                when nop => return std_ulogic_vector(to_unsigned(1, ICMDW));
                 when inc => return std_ulogic_vector(to_unsigned(2, ICMDW));
                 when dec => return std_ulogic_vector(to_unsigned(3, ICMDW));
                 when isz => return std_ulogic_vector(to_unsigned(4, ICMDW));
@@ -199,7 +199,7 @@ package body instruction_pkg is
     end function;
 
     
-    function INSTNULL ( cmd : command_t := nop ) 
+    function INSTNULL ( cmd : command_t := ndf ) 
         return inst_rec_t is
         begin
             return (    depth0 => (others => '0'),

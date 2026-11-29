@@ -33,7 +33,7 @@ entity UartTxIf is
 end entity UartTxIf;
 
 architecture rtl of UartTxIf is
-    type s_t is (res, idl, ld, sb, w4b, w4f, fn);
+    type s_t is (res, nop, ld, sb, w4b, w4f, fn);
     signal s, sn : s_t;
 
     signal cx, txen : std_ulogic;
@@ -90,8 +90,8 @@ begin
         fsm: process(all)
         begin
             case s is
-                when res => sn <= idl;
-                when idl => sn <= ld when en = '1' else idl; 
+                when res => sn <= nop;
+                when nop => sn <= ld when en = '1' else nop; 
                 when ld  => sn <= sb;
                 when sb  => sn <= w4f when cff = (UWW+2)-1 else w4b;
                 when w4b => sn <= sb when cx = '1' else w4b;
@@ -115,7 +115,7 @@ begin
                 when res => 
                     txn <= '1';
                     c <= (others => '0');
-                when idl => 
+                when nop => 
                 when ld  => txen <= '1';
                     id <= '1' & idly & '0'; -- start L | data | stop H; LSB
                 when sb  => txen <= '1';

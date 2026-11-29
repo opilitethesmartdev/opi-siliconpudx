@@ -31,7 +31,7 @@ entity AddressResolutionEngine is
 end entity AddressResolutionEngine;
 
 architecture rtl of AddressResolutionEngine is
-    type s_t is (idl, set, res, push, fin);
+    type s_t is (nop, set, res, push, fin);
     signal s, sn : s_t;
 
     signal cd, cdn : unsigned(IPTRW downto 0);
@@ -41,7 +41,7 @@ begin
     seq : process(rst,clk)
     begin
         if rst = '1' then
-            s <= idl;
+            s <= nop;
             cd <= (others => '0');
             op <= (others => '0');
         elsif rising_edge(clk) then
@@ -55,11 +55,11 @@ begin
     begin
         sn <= s;
         case s is
-            when idl => sn <= set when en = '1' else idl;
+            when nop => sn <= set when en = '1' else nop;
             when set => sn <= res;-- when cd > 0   else set;
             when res => sn <= push when cd = i_d else res;
             when push => sn <= fin;--when cd = i_d + 1 else res;
-            when fin => sn <= idl when en = '0' else fin;
+            when fin => sn <= nop when en = '0' else fin;
         end case;
     end process fsm;
 
@@ -71,7 +71,7 @@ begin
         opn <= op;
 
         case s is
-            when idl => 
+            when nop => 
             when set =>
                 rd <= '1';
                 addr <= unsigned(i_p(REGD - 1 downto 0));
