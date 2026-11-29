@@ -23,7 +23,6 @@ project:
     - "components/packages/core.pkg.vhdl"
     - "components/packages/instruction.pkg.vhdl"
     - "components/packages/register.pkg.vhdl"
-    - "components/sram/macros/128x8dp_3v3r/saad_macros.v"
     - "components/sram/dp.sram.macro.vhdl"
     - "components/sram/sram.macro.vhdl"
     - "components/uart/UartClkIf.vhdl"
