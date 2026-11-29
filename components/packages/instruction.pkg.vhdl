@@ -52,7 +52,7 @@ package instruction_pkg is
     type program_arr_t is array(natural range<>) of std_ulogic_vector(IBWIDTH - 1 downto 0);
 
     type cmd_array_t is array (0 to 2**ICMDW-1) of command_t;
-    constant COMMANDS : cmd_array_t := (nop,idl,inc,dec,isz,jmp,stp,wrr,lda,atr,iot,iop,izb,mtr,rtm,others => nop);
+    constant COMMANDS : cmd_array_t := (nop,idl,inc,dec,isz,jmp,stp,wrr,lda,atr,iot,iop,izb,others => nop);
 
     function inst2cmd ( i : std_ulogic_vector(INSTW - 1 downto 0) ) 
         return command_t;
@@ -113,8 +113,6 @@ package body instruction_pkg is
                 when iot => return std_ulogic_vector(to_unsigned(10, ICMDW));
                 when iop => return std_ulogic_vector(to_unsigned(11, ICMDW));
                 when izb => return std_ulogic_vector(to_unsigned(12, ICMDW));
-                when mtr => return std_ulogic_vector(to_unsigned(13, ICMDW));
-                when rtm => return std_ulogic_vector(to_unsigned(14, ICMDW));
             end case;
     end function;
     

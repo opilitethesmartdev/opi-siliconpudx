@@ -15,7 +15,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
   - Mirrored SRAM for parallel indirection of both parameters
 - up to 512 instructions 
 - embedded data in instruction storage
-- External program loading from host (to be tested)
+- External program loading from host
 
 ## To be implemented (post emulation):
 - MMIO: Memory-mapped IO
@@ -24,7 +24,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
   - Specialized ISA extensions
   - Boolean & arithmetic operations
   - Possibly some cool extension modules (Interrupts, MAC, ReLU)
-- External (persistent) storage
+- External (persistent) storage (replacing the internal storage)
 - Adjustment to ASIC constraints
 
 ## ISA
@@ -54,14 +54,11 @@ wrr A, B   // override register A to value B
 lda A, B   // load embedded data from location [A][B] (16 bit) to accumulator
 atr A      // move embedded data from accumulator to register A
 
-iot A, B   // toggle bit(s) B on MMIO register A
-iop A, B   // pulse  bit(s) B on MMIO register A
+iot A, B   // toggle bit(s) B on register A
+iop A, B   // pulse  bit(s) B on register A
 
-izb A, B   // check if bit B of MMIO register A equals 0
+izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
-
-mtr A, B   // move MMIO register A to register B
-rtm A, B   // move register A to MMIO register B
 ```
 
 ## Instruction
@@ -142,8 +139,6 @@ atr  lit   lit
 iot  lit   lit
 iop  lit   lit
 izb  reg   lit
-mtr  reg   reg
-rtm  reg   reg
 ```
 
 ## Host Serial Interface
@@ -221,6 +216,4 @@ code   cmd
  0xA   iot 
  0xB   iop 
  0xC   izb 
- 0xD   mtr 
- 0xE   rtm 
 ```
