@@ -132,7 +132,6 @@ begin
         );
 
     -- Combinatorial logic
-    
         ram_sel <= en(0);
     -- MMIO
         pin_o <= mm_o(0)(3 downto 0);

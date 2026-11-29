@@ -54,7 +54,7 @@ begin
     i_asic_harness : entity work.asic_harness
         port map(
             clk         => clk,
-            rst         => rst,
+            rst         => rst_n,
             en          => eni,
             o           => o,
             tx          => tx,
