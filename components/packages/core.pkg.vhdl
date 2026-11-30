@@ -26,7 +26,13 @@ package core_pkg is
 
     -- Phase config
         type phase_t is (d, f, a, e);
-        
+
+        type phase_rec_t is record
+            o    : phase_t;
+            advp : phase_t;
+            adv  : std_ulogic;
+        end record;
+
     -- Misc
         constant padding : std_ulogic_vector(63 downto 0) := (others => '0');
 end package core_pkg;
