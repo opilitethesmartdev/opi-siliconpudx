@@ -8,7 +8,7 @@ project:
   clock_hz:     25000000 # Clock frequency in Hz (or 0 if not applicable):  25 MHz
 
   # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "4x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "2x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
 
   top_module: "tt_um_opi_siliconpudx"
 
@@ -19,10 +19,16 @@ project:
     - "components/ff.pkg.vhdl"
     - "components/clkif.vhdl"
     - "components/packages/hsc.pkg.vhdl"
+    - "components/packages/uart.pkg.vhdl"
     - "components/packages/core.pkg.vhdl"
     - "components/packages/instruction.pkg.vhdl"
     - "components/packages/register.pkg.vhdl"
+    - "components/sram/dp.sram.macro.vhdl"
     - "components/sram/sram.macro.vhdl"
+    - "components/uart/UartClkIf.vhdl"
+    - "components/uart/UartIf.vhdl"
+    - "components/uart/UartRxIf.vhdl"
+    - "components/uart/UartTxIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"
     - "modules/addr/AddressResolutionEngine.vhdl"
@@ -34,6 +40,12 @@ project:
     - "modules/bank/AccumulatorIf.vhdl"
     - "modules/bank/InstructionBankIf.vhdl"
     - "modules/bank/RegisterBank.vhdl"
+    - "modules/uartif/HostUARTIf.vhdl"
+    #- "modules/uartif/CmdBufferUARTrxIf.vhdl"
+    - "modules/uartif/SimpleCmdUARTrxIf.vhdl"
+    - "modules/uartif/StreamUARTtxIf.vhdl"
+    - "modules/uartif/TimeoutIf.vhdl"
+    #- "modules/uartif/TransientStateIf.vhdl"
     - "toplevel/toplevel.vhdl"
     - "toplevel/asic.harness.vhdl"
     - "toplevel/tt_um_opi_siliconpudx.vhdl"
@@ -42,34 +54,34 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "r" #
-  ui[1]: "w" # r + w = inst
-  ui[2]: "addr0"
-  ui[3]: "addr1"
-  ui[4]: "addr2"
-  ui[5]: "addr3"
-  ui[6]: "addr4"
-  ui[7]: "tick"
+  ui[0]: ""
+  ui[1]: "in0"
+  ui[2]: "in1"
+  ui[3]: "in2"
+  ui[4]: "in3"
+  ui[5]: "in4"
+  ui[6]: "in5"
+  ui[7]: "rx"
 
   # Outputs
-  uo[0]: "done"
-  uo[1]: "err"
+  uo[0]: "o_err"
+  uo[1]: "o_fin"
   uo[2]: ""
   uo[3]: ""
   uo[4]: ""
   uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[6]: "tx"
+  uo[7]: "mock_out"
 
   # Bidirectional pins
-  uio[0]: "DIO0"
-  uio[1]: "DIO1"
-  uio[2]: "DIO2"
-  uio[3]: "DIO3"
-  uio[4]: "DIO4"
-  uio[5]: "DIO5"
-  uio[6]: "DIO6"
-  uio[7]: "DIO7"
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
 
 # Do not change!
 yaml_version: 6

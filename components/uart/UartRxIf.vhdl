@@ -32,7 +32,7 @@ entity UartRxIf is
 end UartRxIf ;
 
 architecture rtl of UartRxIf is
-    type s_t is (res, idl, w4s, ss, w4b, sb, w4f, sf, fin);
+    type s_t is (res, nop, w4s, ss, w4b, sb, w4f, sf, fin);
     signal s, sn : s_t;
 
     signal rxs, rxf : std_ulogic;
@@ -103,8 +103,8 @@ begin
         fsm: process(all)
         begin
             case s is
-                when res => sn <= idl;
-                when idl => sn <= w4s when rxf = '1' else idl;
+                when res => sn <= nop;
+                when nop => sn <= w4s when rxf = '1' else nop;
                 when w4s => sn <= ss when cd = '1' else w4s;
                 when ss  => sn <= w4b when rxs = '0' else res;
                 when w4b => sn <= sb when cd = '1' else w4b;
@@ -131,7 +131,7 @@ begin
                     cdr <= '1';
                     bc <= (others => '0');
                     d <= (others => '0');
-                when idl =>
+                when nop =>
                 when w4s =>
                 when ss  =>
                 when w4b =>

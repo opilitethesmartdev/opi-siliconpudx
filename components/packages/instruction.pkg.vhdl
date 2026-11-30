@@ -24,8 +24,8 @@ package instruction_pkg is
 
     -- Command helper types
     type command_t is (
-        nop, 
-        idl,         
+        ndf, 
+        nop,         
         inc, 
         dec,          
         isz, 
@@ -34,11 +34,9 @@ package instruction_pkg is
         wrr, 
         lda, 
         atr,          
-        iot,         
-        iop,  
-        izb,         
-        mtr,
-        rtm 
+        tgb,         
+        plb,  
+        izb
         );
 
     type inst_rec_t is record
@@ -52,7 +50,7 @@ package instruction_pkg is
     type program_arr_t is array(natural range<>) of std_ulogic_vector(IBWIDTH - 1 downto 0);
 
     type cmd_array_t is array (0 to 2**ICMDW-1) of command_t;
-    constant COMMANDS : cmd_array_t := (nop,idl,inc,dec,isz,jmp,stp,wrr,lda,atr,iot,iop,izb,mtr,rtm,others => nop);
+    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,lda,atr,tgb,plb,izb,others => ndf);
 
     function inst2cmd ( i : std_ulogic_vector(INSTW - 1 downto 0) ) 
         return command_t;
@@ -81,11 +79,11 @@ package instruction_pkg is
     function newinst (  depth0 : natural;
                         depth1 : natural;
                         cmd  : command_t;
-                        params : std_ulogic_vector ) 
+                        param  : std_ulogic_vector ) 
             return std_ulogic_vector;
 
             
-    function INSTNULL (cmd : command_t := nop) 
+    function INSTNULL (cmd : command_t := ndf) 
             return inst_rec_t;
 end package instruction_pkg;
 
@@ -100,8 +98,8 @@ package body instruction_pkg is
         return std_ulogic_vector is
         begin
             case(i) is
-                when nop => return std_ulogic_vector(to_unsigned(0, ICMDW));
-                when idl => return std_ulogic_vector(to_unsigned(1, ICMDW));
+                when ndf => return std_ulogic_vector(to_unsigned(0, ICMDW));
+                when nop => return std_ulogic_vector(to_unsigned(1, ICMDW));
                 when inc => return std_ulogic_vector(to_unsigned(2, ICMDW));
                 when dec => return std_ulogic_vector(to_unsigned(3, ICMDW));
                 when isz => return std_ulogic_vector(to_unsigned(4, ICMDW));
@@ -110,11 +108,9 @@ package body instruction_pkg is
                 when wrr => return std_ulogic_vector(to_unsigned(7, ICMDW));
                 when lda => return std_ulogic_vector(to_unsigned(8, ICMDW));
                 when atr => return std_ulogic_vector(to_unsigned(9, ICMDW));
-                when iot => return std_ulogic_vector(to_unsigned(10, ICMDW));
-                when iop => return std_ulogic_vector(to_unsigned(11, ICMDW));
+                when tgb => return std_ulogic_vector(to_unsigned(10, ICMDW));
+                when plb => return std_ulogic_vector(to_unsigned(11, ICMDW));
                 when izb => return std_ulogic_vector(to_unsigned(12, ICMDW));
-                when mtr => return std_ulogic_vector(to_unsigned(13, ICMDW));
-                when rtm => return std_ulogic_vector(to_unsigned(14, ICMDW));
             end case;
     end function;
     
@@ -182,9 +178,9 @@ package body instruction_pkg is
     function newinst (  depth0 : natural;
                         depth1 : natural;
                         cmd  : command_t;
-                        params : std_ulogic_vector)
+                        param : std_ulogic_vector)
         return std_ulogic_vector is
-            variable param : std_ulogic_vector(params'length - 1 downto 0) := params;
+            variable parami : std_ulogic_vector(param'length - 1 downto 0) := param;
 
             variable odpt0 : std_ulogic_vector(IPTRW - 1 downto 0);
             variable odpt1 : std_ulogic_vector(IPTRW - 1 downto 0);
@@ -195,13 +191,13 @@ package body instruction_pkg is
             odpt0 := std_ulogic_vector(to_unsigned(depth0, IPTRW));
             odpt1 := std_ulogic_vector(to_unsigned(depth1, IPTRW));
             ocmd := cmd2inst(cmd);
-            oprm0 := param(PARAMW * 2 - 1 downto PARAMW);
-            oprm1 := param(PARAMW - 1 downto 0);
+            oprm0 := parami(PARAMW * 2 - 1 downto PARAMW);
+            oprm1 := parami(PARAMW - 1 downto 0);
             return  odpt0 & odpt1 & ocmd & oprm0 & oprm1;
     end function;
 
     
-    function INSTNULL ( cmd : command_t := nop ) 
+    function INSTNULL ( cmd : command_t := ndf ) 
         return inst_rec_t is
         begin
             return (    depth0 => (others => '0'),

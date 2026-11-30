@@ -19,11 +19,9 @@ entity asic_harness is
         en : in  std_ulogic_vector(1 downto 0);
         o  : out std_ulogic_vector(1 downto 0);
 
-        -- Serial Interface        
-        mosi : out std_ulogic;
-        t_si : out std_ulogic;
-        miso : in std_ulogic;
-        t_so : in std_ulogic;
+        -- UART Interface       
+        tx : out std_ulogic;
+        rx : in std_ulogic;
 
         -- SRAM Interface
         ram_en   : out std_ulogic;
@@ -33,8 +31,9 @@ entity asic_harness is
         ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
 
-        -- Mock output (prevents instruction architecture from being optimized away at synthesis)
-        instruction : out std_ulogic
+        -- IOs
+        pin_o : out std_ulogic_vector(3 downto 0);
+        pin_i : in  std_ulogic_vector(3 downto 0)
     );
 
 end entity asic_harness;
@@ -52,19 +51,20 @@ architecture rtl of asic_harness is
     signal ram_a_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
     -- Host Serial Converter SRAM Access
-    signal  hsc_ram_en   :  std_ulogic;
-    signal  hsc_ram_wren :  std_ulogic;
-    signal  hsc_ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal  hsc_ram_addr :  unsigned(INSTD-1 downto 0);
-    signal  hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal  hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_en   :  std_ulogic;
+    signal hsc_ram_wren :  std_ulogic;
+    signal hsc_ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_addr :  unsigned(INSTD-1 downto 0);
+    signal hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
     signal re_cmd      :  std_ulogic_vector(1 downto 0);
-    signal re_addr     :  unsigned(REGD-1 downto 0);
+    signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
     signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-
+    signal mm_i : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1);
 
 begin
     sram_muxif : entity work.SRAMMuxIf
@@ -105,17 +105,20 @@ begin
             re_addr     => re_addr,
             re_i        => re_i,
             re_o        => re_o,
-            instruction => instruction
+            mm_i        => mm_i,
+            mm_o        => mm_o
         );
 
-    hscif : entity work.HostSerialIf
+    i_HostUARTIf : entity work.HostUARTIf
+        generic map(
+            CLK_HZ => 27_000_000,
+            BAUD   => 115200
+        )
         port map(
             clk      => clk,
             rst      => rst,
-            mosi     => mosi,
-            t_si     => t_si,
-            miso     => miso,
-            t_so     => t_so,
+            rx       => rx,
+            tx       => tx,
             ram_en   => hsc_ram_en,
             ram_wren => hsc_ram_wren,
             ram_mask => hsc_ram_mask,
@@ -128,5 +131,10 @@ begin
             re_o     => re_o
         );
 
+    -- Combinatorial logic
+        ram_sel <= en(0);
+    -- MMIO
+        pin_o <= mm_o(0)(3 downto 0);
+        mm_i(1) <= pin_i & padding(WORDWIDTH-4-1 downto 0);
 
 end architecture rtl;

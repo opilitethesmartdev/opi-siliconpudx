@@ -23,7 +23,7 @@ entity ExecutionUnit is
 
         -- RegisterBank mirrored access
         reg_cmd  : out std_ulogic_vector(1 downto 0); --[read][write]; xor = en
-        reg_addr : out unsigned(REGD - 1 downto 0); 
+        reg_addr : out unsigned(WORDWIDTH - 1 downto 0); 
         reg_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         reg_dout : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
@@ -81,7 +81,7 @@ begin
 
         if en = '1' then
             case ins_i.cmd is
-                when nop =>
+                when ndf =>
                 when stp =>
                 when jmp =>    
                     case phase is
@@ -94,7 +94,7 @@ begin
                     case phase is
                         when x"1" =>
                             reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"3" =>
                             pc_cmd <= "01" when reg_dout = ins_i.param1 else "10";
                         when others =>
@@ -105,13 +105,13 @@ begin
                             pc_cmd <= "10";
 
                             reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"2" =>
                             reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"3" =>
                             reg_cmd  <= "01";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
                         when others =>
                     end case;
@@ -121,13 +121,13 @@ begin
                             pc_cmd <= "10";
 
                             reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"2" =>
                             reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"3" =>
                             reg_cmd  <= "01";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                                 reg_din <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
                         when others =>
                     end case;
@@ -158,7 +158,7 @@ begin
                             acc_rw <= "11";
 
                             reg_cmd  <= "01";
-                            reg_addr <= unsigned(ins_i.param0(REGD - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(acc_do));
                         when others =>
                     end case;

@@ -28,15 +28,16 @@ entity toplevel is
         
         -- Register bank external access
             re_cmd  : in std_ulogic_vector(1 downto 0);
-            re_addr : in unsigned(REGD-1 downto 0);
+            re_addr : in unsigned(WORDWIDTH-1 downto 0);
             re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
             re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         
         -- Debug signals
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
-
-        -- Mock output (prevents instruction architecture from being optimized away at synthesis)
-            instruction : out std_ulogic
+        
+        -- MMIO
+            mm_i : in  reg_array_t(0 to 2**MMIOD-1);
+            mm_o : out reg_array_t(0 to 2**MMIOD-1)
     );
 
 end entity toplevel;
@@ -49,13 +50,13 @@ architecture rtl of toplevel is
     -- Register bank source
         signal reg_err    :  std_ulogic;
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
-        signal reg_addr   :  unsigned(REGD-1 downto 0);
+        signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal reg_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- Register bank (mirror mode)
         signal rm_cmd  :  std_ulogic_vector(1 downto 0);
-        signal rm_addr :  unsigned(REGD-1 downto 0);
+        signal rm_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal rm_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rm_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     -- Register bank (singular mode)
@@ -93,6 +94,8 @@ architecture rtl of toplevel is
         signal acc_di  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
+    -- MMIO        
+        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
 
 begin
     -- Low level entities
@@ -129,7 +132,7 @@ begin
         regb : entity work.RegisterBank
             port map(
                 clk    => clk,
-                err    => reg_err,
+                rst    => rst,
                 cmd    => reg_cmd,
                 addr   => reg_addr,
                 din    => reg_i,
@@ -139,7 +142,10 @@ begin
                 addr_a => rs_addr_a,
                 addr_b => rs_addr_b,
                 dout_a => rs_dout_a,
-                dout_b => rs_dout_b
+                dout_b => rs_dout_b,
+                mm_i   => mm_i,
+                mm_o   => mm_o,
+                mm_d   => mm_d
         );
 
         instb : entity work.InstructionBankIf
@@ -246,7 +252,4 @@ begin
     arif_en <= s.advp or s.o;
 
     exu_en <= s.en and (s.o_n or s.advn);
-
-    
-    instruction <=( or inst2v(arif_ins_o)) or (or rm_o);
 end architecture rtl;
