@@ -45,7 +45,11 @@ end entity toplevel;
 architecture rtl of toplevel is
     -- State control signals
         signal err : std_ulogic;
-        signal s  : clk_rec_t; -- slow clock
+        signal c_n : std_ulogic; -- negative clock
+        signal p  : phase_rec_t;
+
+        signal advf, adva, adve : std_ulogic;
+        signal pf, pa, pe       : std_ulogic;
 
     -- Register bank source
         signal reg_err    :  std_ulogic;
@@ -75,7 +79,6 @@ architecture rtl of toplevel is
         signal ins_o        :  inst_rec_t;
     
     -- Program Counter If
-        signal pcif_en  :  std_ulogic;
         signal pc_cmd   :  std_ulogic_vector(1 downto 0);
         signal pc_ovr   :  unsigned(INSTD-1 downto 0);
         signal pc_out   :  unsigned(INSTD-1 downto 0);
@@ -99,15 +102,6 @@ architecture rtl of toplevel is
 
 begin
     -- Low level entities
-        pcif_shift : entity work.n_shift1b
-            generic map( DELAY => 1 )
-            port map(
-                clk => clk,
-                rst => rst,
-                i   => s.advp,
-                o   => pcif_en
-        );
-
         arif_rstedge : entity work.edgend
             generic map(
                 polarity => "rising"
@@ -120,13 +114,27 @@ begin
 
 
     -- State Entities
-        clkif : entity work.ClockIf
+        phaseif : entity work.FSMPhaseIf
+            generic map(
+                CW    => 3,
+                LEN_F => 5,
+                LEN_A => 5,
+                LEN_E => 5
+            )
             port map(
-                clki => clk,
-                rst  => rst,
-                en   => en,
-                clko => s
-        );
+                clk => clk,
+                rst => rst,
+                en  => en,
+                p   => p
+            );
+        pf <= '1' when p.o = f else '0';
+        pa <= '1' when p.o = a else '0';
+        pe <= '1' when p.o = e else '0';
+        
+        advf <= p.adv and pe;
+        adva <= p.adv and pf;
+        adve <= p.adv and pa;
+
 
     -- Bank Entities
         regb : entity work.RegisterBank
@@ -152,7 +160,7 @@ begin
             port map(
                 clk      => clk,
                 rst      => rst,
-                ena      => s.en,
+                ena      => en,
                 o        => ins_sta,
                 cmd      => ins_cmd,
                 addr     => ins_addr,
@@ -222,7 +230,7 @@ begin
 
         exu : entity work.ExecutionUnit
             port map(
-                clk       => s.i_n,
+                clk       => c_n,
                 rst       => rst,
                 en        => exu_en,
                 pc_cmd    => pc_cmd,
@@ -242,14 +250,16 @@ begin
 
 
     -- Processes
+    c_n <= not clk;
     -- Logic
+
     err <= reg_err or ins_sta(0);
     o <= ins_sta(1) & err;
 
     ins_cmd(1) <= en;
     ins_addr <= pc_out when ins_cmd(0) = '0' else exu_ins_addr;
 
-    arif_en <= s.advp or s.o;
+    arif_en <= adva or pa;
 
-    exu_en <= s.en and (s.o_n or s.advn);
+    exu_en <= (pe or adve);
 end architecture rtl;
