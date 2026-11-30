@@ -228,7 +228,7 @@ begin
 
         exu : entity work.ExecutionUnit
             port map(
-                clk       => c_n,
+                clk       => clk,
                 rst       => rst,
                 en        => exu_en,
                 pc_cmd    => pc_cmd,
