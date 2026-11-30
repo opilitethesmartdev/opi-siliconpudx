@@ -54,8 +54,8 @@ wrr A, B   // override register A to value B
 lda A, B   // load embedded data from location [A][B] (16 bit) to accumulator
 atr A      // move embedded data from accumulator to register A
 
-iot A, B   // toggle bit(s) B on register A
-iop A, B   // pulse  bit(s) B on register A
+tgb A, B   // toggle bit(s) B on register A
+plb A, B   // pulse  bit(s) B on register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
@@ -136,8 +136,8 @@ nop  ---   ---
 wrr  reg   lit
 lda  lit   lit
 atr  lit   lit
-iot  lit   lit
-iop  lit   lit
+tgb  lit   lit
+plb  lit   lit
 izb  reg   lit
 ```
 
@@ -213,7 +213,7 @@ code   cmd
  0x7   wrr 
  0x8   lda 
  0x9   atr 
- 0xA   iot 
- 0xB   iop 
+ 0xA   tgb 
+ 0xB   plb 
  0xC   izb 
 ```
