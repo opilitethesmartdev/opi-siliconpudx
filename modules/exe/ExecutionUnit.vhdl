@@ -85,31 +85,31 @@ begin
                 when stp =>
                 when jmp =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             pc_cmd <= "11";
                             pc_ovr <= resize(unsigned(merged), INSTD);
                         when others =>
                     end case;
                 when isz =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"3" =>
+                        when x"1" =>
                             pc_cmd <= "01" when reg_dout = ins_i.param1 else "10";
                         when others =>
                     end case;
                 when dec =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             pc_cmd <= "10";
 
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
+                        when x"1" =>
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"3" =>
+                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
@@ -117,15 +117,15 @@ begin
                     end case;
                 when inc =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             pc_cmd <= "10";
 
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
+                        when x"1" =>
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"3" =>
+                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                                 reg_din <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
@@ -133,15 +133,15 @@ begin
                     end case;
                 when lda =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             insb_rden  <= '1';
                             insb_addr <= unsigned(merged(INSTD - 1 downto 0));
-                        when x"2" =>
+                        when x"1" =>
                             insb_rden  <= '1';
                             
                             insb_addr <= unsigned(merged(INSTD - 1 downto 0));
                             temp <= insb_dout;
-                        when x"3" =>
+                        when x"2" =>
                             --insb_rden  <= '1';
                             pc_cmd <= "10";
                             acc_rw  <= "01";
@@ -150,11 +150,11 @@ begin
                     end case;
                 when atr =>    
                     case phase is
-                        when x"1" =>
+                        when x"0" =>
                             pc_cmd <= "10";
 
                             acc_rw  <= "10";
-                        when x"2" =>
+                        when x"1" =>
                             acc_rw <= "11";
 
                             reg_cmd  <= "01";
@@ -164,7 +164,7 @@ begin
                     end case;
                 when others =>
                     case phase is
-                        when x"1" => pc_cmd <= "10";
+                        when x"0" => pc_cmd <= "10";
                         when others =>
                     end case;
             end case;
