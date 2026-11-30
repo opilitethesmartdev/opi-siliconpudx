@@ -15,7 +15,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
   - Mirrored SRAM for parallel indirection of both parameters
 - up to 512 instructions 
 - embedded data in instruction storage
-- External program loading from host (to be tested)
+- External program loading from host
 
 ## To be implemented (post emulation):
 - MMIO: Memory-mapped IO
@@ -24,7 +24,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
   - Specialized ISA extensions
   - Boolean & arithmetic operations
   - Possibly some cool extension modules (Interrupts, MAC, ReLU)
-- External (persistent) storage
+- External (persistent) storage (replacing the internal storage)
 - Adjustment to ASIC constraints
 
 ## ISA
@@ -44,8 +44,8 @@ stp        // stop program
 ```
 **Implicit:**
 ```
-nop        // no command (throws error when reached)
-idl        // do nothing (idle)
+ndf        // undefined command (throws error when reached)
+nop        // do nothing
 ```
 **Extensions:**
 ```
@@ -54,14 +54,11 @@ wrr A, B   // override register A to value B
 lda A, B   // load embedded data from location [A][B] (16 bit) to accumulator
 atr A      // move embedded data from accumulator to register A
 
-iot A, B   // toggle bit(s) B on MMIO register A
-iop A, B   // pulse  bit(s) B on MMIO register A
+tgb A, B   // toggle bit(s) B on register A
+plb A, B   // pulse  bit(s) B on register A
 
-izb A, B   // check if bit B of MMIO register A equals 0
+izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
-
-mtr A, B   // move MMIO register A to register B
-rtm A, B   // move register A to MMIO register B
 ```
 
 ## Instruction
@@ -134,16 +131,14 @@ isz  reg  (lit)
 jmp  lit   ---  // Note: indirection not recommended for values over 256. Only apply indirection for param1
                 // (theoretical near-complete indirection is possible, but only 16 bits would be addressable)
 stp  ---   ---
+ndf  ---   ---
 nop  ---   ---
-idl  ---   ---
 wrr  reg   lit
 lda  lit   lit
 atr  lit   lit
-iot  lit   lit
-iop  lit   lit
+tgb  lit   lit
+plb  lit   lit
 izb  reg   lit
-mtr  reg   reg
-rtm  reg   reg
 ```
 
 ## Host Serial Interface
@@ -195,21 +190,21 @@ where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
 
 In Host Communication Mode, it can be used as following:
 ```
-[02][FA][XX]
-[03][FB][XX][YY]
-[03][FC][XX][XX]
-[07][FD][XX][XX][YY][YY][YY][YY]
+[02][FA][XX]                        read register
+[03][FB][XX][YY]                    write register
+[03][FC][XX][XX]                    read instruction
+[07][FD][XX][XX][YY][YY][YY][YY]    write instruction
 ```
 where `[XX]` represents an address byte and `[YY]` represents a data byte.
 
 ## Command representations
-The instruction formal allows us up to 16 different instructions, of which 15 are usable (`nop` is reserved).
+The instruction formal allows us up to 16 different instructions, of which 15 are usable (`ndf` is reserved).
 The commands are represented in binary as following:
 ```
 code   cmd 
 -----------
- 0x0   nop 
- 0x1   idl 
+ 0x0   ndf 
+ 0x1   nop 
  0x2   inc 
  0x3   dec 
  0x4   isz 
@@ -218,9 +213,7 @@ code   cmd
  0x7   wrr 
  0x8   lda 
  0x9   atr 
- 0xA   iot 
- 0xB   iop 
+ 0xA   tgb 
+ 0xB   plb 
  0xC   izb 
- 0xD   mtr 
- 0xE   rtm 
 ```

@@ -476,7 +476,7 @@
     end entity n_shift1b;
 
     architecture bhv of n_shift1b is
-        type arr is array (0 to DELAY) of std_ulogic;
+        type arr is array (0 to DELAY-1) of std_ulogic;
         signal shift : arr := (others => '0');
     begin
         seq : process (clk, rst)
@@ -487,13 +487,11 @@
                 shift(0) <= i;
                 if DELAY > 1 then
                     shift(1 to DELAY-1) <= shift(0 to DELAY-2);
-                elsif DELAY = 1 then
-                    shift(1) <= i;
                 end if;
             end if;
         end process seq;
 
-        o <= shift(DELAY);
+        o <= shift(DELAY-1);
     end architecture bhv;
 
 -- N-cycle delayless signal extender

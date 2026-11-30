@@ -22,17 +22,17 @@ architecture sim of tb_asic is
     signal rst  :  std_ulogic;
 
     signal o           :  std_ulogic_vector(1 downto 0);
-    signal mosi        :  std_ulogic;
-    signal t_si        :  std_ulogic;
-    signal miso        :  std_ulogic;
-    signal t_so        :  std_ulogic;
+    signal tx          :  std_ulogic;
+    signal rx          :  std_ulogic;
     signal ram_en      :  std_ulogic;
     signal ram_wren    :  std_ulogic;
     signal ram_mask    :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal ram_addr    :  unsigned(INSTD-1 downto 0);
     signal ram_din     :  std_ulogic_vector(IBWIDTH-1 downto 0);
     signal ram_dout    :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal instruction :  std_ulogic;
+    
+    signal pin_o : std_ulogic_vector(3 downto 0);
+    signal pin_i : std_ulogic_vector(3 downto 0);
 
     constant program : program_arr_t(0 to 16) := (
             x"01" & newinst(0, 0, lda, x"0000"),-- 0  | lda  0x0
@@ -45,7 +45,7 @@ architecture sim of tb_asic is
             x"00" & newinst(0, 0, atr, 4, 0),   -- 7  | atr  4
             x"00" & newinst(0, 0, lda, x"0004"),-- 8  | lda  0x4
             x"00" & newinst(0, 0, atr, 6, 0),   -- 9  | atr  6
-            x"00" & inst2v(INSTNULL(idl)),      -- 10 | idl
+            x"00" & inst2v(INSTNULL(nop)),      -- 10 | nop
             x"00" & newinst(1, 0, isz, 0, 0),   -- 11 | isz >0  0
             x"00" & newinst(0, 0, jmp, x"000E"),-- 12 | jmp  0xE
             x"00" & newinst(0, 0, stp, 0, 0),   -- 13 | stp
@@ -64,17 +64,16 @@ begin
             rst         => rst,
             en          => en,
             o           => o,
-            mosi        => mosi,
-            t_si        => t_si,
-            miso        => miso,
-            t_so        => t_so,
+            tx          => tx,
+            rx          => rx,
             ram_en      => ram_en,
             ram_wren    => ram_wren,
             ram_mask    => ram_mask,
             ram_addr    => ram_addr,
             ram_din     => ram_din,
             ram_dout    => ram_dout,
-            instruction => instruction
+            pin_o       => pin_o,
+            pin_i       => pin_i
     );
 
     testbench : process

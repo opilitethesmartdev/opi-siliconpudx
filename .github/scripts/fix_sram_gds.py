@@ -88,7 +88,59 @@ def normalize_macro(config: dict[str, str | float | Path]) -> None:
     print(f"{path}: normalized top cell to {target}; verified {width:.3f} x {height:.3f} um PR boundary")
 
 
+
+def prune_saad_macro_library() -> None:
+    """Keep only the instantiated 128x8 dual-port SRAM and its hierarchy."""
+    path = Path("components/sram/macros/128x8dp_3v3r/saad_macros.gds")
+    root_name = "DP8TRBlock_128x8"
+
+    if not path.is_file():
+        raise SystemExit(f"SAAD SRAM GDS not found: {path}")
+
+    library = gdstk.read_gds(str(path))
+    roots = [cell for cell in library.cells if cell.name == root_name]
+    if len(roots) != 1:
+        raise SystemExit(
+            f"{path}: expected exactly one {root_name!r} cell; found {len(roots)}"
+        )
+
+    # Retain the selected macro and every cell it instantiates. Other macro
+    # variants (and cells used exclusively by those variants) are unnecessary.
+    keep = set()
+    pending = [roots[0]]
+    while pending:
+        cell = pending.pop()
+        if cell in keep:
+            continue
+        keep.add(cell)
+        pending.extend(reference.cell for reference in cell.references)
+
+    removed = [cell for cell in library.cells if cell not in keep]
+    if not removed:
+        print(f"{path}: already contains only {root_name} and its hierarchy")
+        return
+
+    library.remove(*removed)
+    temporary_path = path.with_suffix(".pruned.gds")
+    library.write_gds(str(temporary_path))
+    verified = gdstk.read_gds(str(temporary_path))
+    verified_roots = verified.top_level()
+    verified_names = {cell.name for cell in verified_roots}
+    if verified_names != {root_name}:
+        temporary_path.unlink(missing_ok=True)
+        raise SystemExit(
+            f"{path}: pruned GDS has unexpected top-level cells: "
+            f"{sorted(verified_names)}"
+        )
+
+    temporary_path.replace(path)
+    print(
+        f"{path}: retained {root_name} and {len(keep) - 1} dependent cells; "
+        f"removed {len(removed)} unused cells"
+    )
+
 def main() -> None:
+    prune_saad_macro_library()
     for macro in MACROS:
         normalize_macro(macro)
 

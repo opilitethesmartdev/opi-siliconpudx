@@ -39,7 +39,7 @@ end entity StreamUARTtxIf;
 
 architecture rtl of StreamUARTtxIf is
     -- FSM Signals
-        type s_t is (res, idl, lda, eva, dly, str, w4b, fin);
+        type s_t is (res, nop, lda, eva, dly, str, w4b, fin);
         signal s,sn : s_t; 
     
     -- Sequential Store Signals
@@ -68,8 +68,8 @@ begin
             fsm: process(all)
             begin
                 case s is
-                    when res => sn <= idl;
-                    when idl => sn <= lda when str_en = '1' else idl;
+                    when res => sn <= nop;
+                    when nop => sn <= lda when str_en = '1' else nop;
                     when lda => sn <= fin when (lenff = 0 or lenff > BUFD-1) else eva;
                     when eva => sn <= fin when (cff = resize(lenff, CW)) else dly; 
                     when dly => sn <= str;
@@ -97,7 +97,7 @@ begin
                         c <= (others => '0');
                         len <= (others => '0');
                         bufn <= (others => (others => '0'));
-                    when idl =>
+                    when nop =>
                         len <= str_len;
                         bufn <= str_buf;
                     when lda =>

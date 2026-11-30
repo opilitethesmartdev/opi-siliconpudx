@@ -36,7 +36,7 @@ end entity SimpleCmdUARTrxIf;
 
 architecture rtl of SimpleCmdUARTrxIf is
     -- FSM Signals
-        type s_t is (res, idl, st, w4b, sb, fin);
+        type s_t is (res, nop, st, w4b, sb, fin);
         signal s, sn : s_t;
 
     -- State Control signals
@@ -89,8 +89,8 @@ begin
         fsm: process(all)
         begin
             case s is
-                when res => sn <= idl;
-                when idl => sn <= st when rx_av = '1' else idl;
+                when res => sn <= nop;
+                when nop => sn <= st when rx_av = '1' else nop;
                 when st  => sn <= w4b when rxv = '1' else res;
                 when w4b => sn <= sb when rx_av = '1' 
                              else res when timeout = '1' 
@@ -124,7 +124,7 @@ begin
                     c <= (others => '0');
                     len <= (others => '0');
                     bufn <= (others => (others => '0'));
-                when idl =>
+                when nop =>
                 when st  =>
                     rx_ack <= '1';
                     len <= unsigned(rx_o(CW-1 downto 0));

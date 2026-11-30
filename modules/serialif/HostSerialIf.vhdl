@@ -33,7 +33,7 @@ entity HostSerialIf is
 
         -- Register bank interface
         re_cmd  : out std_ulogic_vector(1 downto 0);
-        re_addr : out unsigned(REGD-1 downto 0);
+        re_addr : out unsigned(WORDWIDTH-1 downto 0);
         re_i : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         re_o : in  std_ulogic_vector(WORDWIDTH-1 downto 0)
     );
@@ -41,7 +41,7 @@ end HostSerialIf ;
 
 architecture rtl of HostSerialIf is
 
-    type s_t is (reset, idl, ldc, eva, opf, opr, wb, sen, await);
+    type s_t is (reset, nop, ldc, eva, opf, opr, wb, sen, await);
     signal s, sn : s_t;
 
     signal cycle : std_ulogic;
@@ -95,8 +95,8 @@ begin
     fsm : process(all)
     begin
         case s is
-            when reset =>  sn <= idl;
-            when idl =>    sn <= ldc when mi_av = '1' else idl;
+            when reset =>  sn <= nop;
+            when nop =>    sn <= ldc when mi_av = '1' else nop;
             when ldc =>    sn <= eva;
             when eva =>    sn <= opf;
             when opf =>    sn <= sen;
@@ -152,7 +152,7 @@ begin
                         ram_din <= cmdiff(HDATAW - INSTD - 1 downto 0);
                     else
                         re_cmd  <= "01";
-                        re_addr <= resize(unsigned(d_mi(HDATAW-1 - 1 downto HDATAW-1 - HWW)), REGD);
+                        re_addr <= resize(unsigned(d_mi(HDATAW-1 - 1 downto HDATAW-1 - HWW)), WORDWIDTH);
                         re_i    <= cmdiff(HDATAW-1 - HWW - 1 downto HDATAW-1 - HWW*2);
                     end if;
                 else
@@ -162,7 +162,7 @@ begin
                         ram_addr <= unsigned(cmdiff(HDATAW - 1 downto HDATAW - INSTD));
                     else
                         re_cmd  <= "10";
-                        re_addr <= resize(unsigned(cmdiff(HDATAW-1 - 1 downto HDATAW - HWW-1)), REGD);
+                        re_addr <= resize(unsigned(cmdiff(HDATAW-1 - 1 downto HDATAW - HWW-1)), WORDWIDTH);
                     end if;
                 end if;
             when sen =>
