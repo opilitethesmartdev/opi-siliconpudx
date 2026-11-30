@@ -18,6 +18,9 @@ entity AddressResolutionIf is
         rst : in std_ulogic;
         en  : in std_ulogic;
 
+        -- Command-specific flags
+        flag : out std_ulogic_vector(1 downto 0); -- [stp][ndf]
+
         -- Register singular access
         rd_a   : out std_ulogic;
         rd_b   : out std_ulogic;
@@ -33,19 +36,19 @@ entity AddressResolutionIf is
 end entity AddressResolutionIf;
 
 architecture rtl of AddressResolutionIf is
-signal rerst, recycle  :  std_ulogic;
+    signal rerst, recycle  :  std_ulogic;
 
-signal en_0  :  std_ulogic;
-signal i_d_0  :  unsigned(IPTRW-1 downto 0);
-signal i_p_0  :  std_ulogic_vector(PARAMW-1 downto 0);
-signal o_p_0  :  std_ulogic_vector(PARAMW-1 downto 0);
+    signal en_0  :  std_ulogic;
+    signal i_d_0  :  unsigned(IPTRW-1 downto 0);
+    signal i_p_0  :  std_ulogic_vector(PARAMW-1 downto 0);
+    signal o_p_0  :  std_ulogic_vector(PARAMW-1 downto 0);
 
-signal en_1  :  std_ulogic;
-signal i_d_1  :  unsigned(IPTRW-1 downto 0);
-signal i_p_1  :  std_ulogic_vector(PARAMW-1 downto 0);
-signal o_p_1  :  std_ulogic_vector(PARAMW-1 downto 0);
+    signal en_1  :  std_ulogic;
+    signal i_d_1  :  unsigned(IPTRW-1 downto 0);
+    signal i_p_1  :  std_ulogic_vector(PARAMW-1 downto 0);
+    signal o_p_1  :  std_ulogic_vector(PARAMW-1 downto 0);
 
-
+    signal endl :std_ulogic;
 begin
     -- Resolution Engines
     are0 : entity work.AddressResolutionEngine
@@ -91,7 +94,10 @@ begin
     begin
         if rst = '1' then
             ins_o <= INSTNULL;
+            endl <= '0';
         elsif rising_edge(clk) then
+            endl <= en;
+
             if en = '1' then
                 op0 := o_p_0 when en_0 = '1' else ins_i.param0;
                 op1 := o_p_1 when en_1 = '1' else ins_i.param1;
@@ -107,8 +113,11 @@ begin
         end if;
     end process;
 
-    en_0 <= '0' when ins_i.depth0 = 0 else en;
-    en_1 <= '0' when ins_i.depth1 = 0 else en;
+    flag(1) <= '1' when ins_i.cmd = stp and endl = '1' else '0';
+    flag(0) <= '1' when ins_i.cmd = ndf and endl = '1' else '0';
+
+    en_0 <= '0' when ins_i.depth0 = 0 and (or flag) = '1' else en;
+    en_1 <= '0' when ins_i.depth1 = 0 and (or flag) = '1' else en;
 
     i_d_0 <= ins_i.depth0;
     i_p_0 <= ins_i.param0;

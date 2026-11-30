@@ -44,15 +44,13 @@ end entity toplevel;
 
 architecture rtl of toplevel is
     -- State control signals
-        signal err : std_ulogic;
-        signal c_n : std_ulogic; -- negative clock
-        signal p  : phase_rec_t;
+        signal c_n      : std_ulogic; -- negative clock
+        signal p        : phase_rec_t;
 
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
 
     -- Register bank source
-        signal reg_err    :  std_ulogic;
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
         signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -72,7 +70,6 @@ architecture rtl of toplevel is
         signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- Instruction bank
-        signal ins_sta      :  std_ulogic_vector(1 downto 0);
         signal ins_cmd      :  std_ulogic_vector(1 downto 0);
         signal ins_addr     :  unsigned(INSTD-1 downto 0);
         signal ins_dout     :  std_ulogic_vector(EMBDWIDTH-1 downto 0);
@@ -161,7 +158,7 @@ begin
                 clk      => clk,
                 rst      => rst,
                 ena      => en,
-                o        => ins_sta,
+                --o        => ins_sta,
                 cmd      => ins_cmd,
                 addr     => ins_addr,
                 dout     => ins_dout,
@@ -177,7 +174,7 @@ begin
             port map(
                 clk => clk,
                 rst => rst,
-                rw  => acc_rw,
+                rw   => acc_rw,
                 d_i  => acc_di,
                 d_o  => acc_do
         );
@@ -208,6 +205,7 @@ begin
                 clk    => clk,
                 rst    => arif_rst,
                 en     => arif_en,
+                flag   => o,
                 rd_a   => rs_rd_a,
                 rd_b   => rs_rd_b,
                 addr_a => rs_addr_a,
@@ -253,13 +251,10 @@ begin
     c_n <= not clk;
     -- Logic
 
-    err <= reg_err or ins_sta(0);
-    o <= ins_sta(1) & err;
-
     ins_cmd(1) <= en;
     ins_addr <= pc_out when ins_cmd(0) = '0' else exu_ins_addr;
 
     arif_en <= adva or pa;
 
-    exu_en <= (pe or adve);
+    exu_en <= pe;-- or adve;
 end architecture rtl;
