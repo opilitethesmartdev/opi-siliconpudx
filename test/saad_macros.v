@@ -74,7 +74,7 @@ module SP6TRBlock_512x32(a, d, we, clk, q);
 endmodule
 
 (* blackbox *)
-module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2);
+module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2, vss, vdd);
   input wire [6:0] a1;
   input wire [6:0] a2;
   input wire [7:0] d1;
@@ -85,6 +85,9 @@ module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2);
   input wire clk2;
   output wire [7:0] q1;
   output wire [7:0] q2;
+
+  input wire vss;
+  input wire vdd;
 
   reg [7:0] mem [0:127];
   reg [6:0] a1_latch;
