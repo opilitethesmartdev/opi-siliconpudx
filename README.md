@@ -1,16 +1,8 @@
 # OPI-SiliconPUdx
 
-<<<<<<< HEAD
-> **8-bit Microcontroller architecture based on the simple WDR matchstick PC, expanded with pointer indirection**
-
-**Author:** [@opilitethesmartdev](https://github.com/opilitethesmartdev)
-
----
-=======
 Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, extended with pointer indirection and MMIO interfaces 
 
 **Author: opilitethesmartdev**
->>>>>>> dev
 
 ## Features: 
 - Simplified ISA: 5 base commands + 6 additions 
