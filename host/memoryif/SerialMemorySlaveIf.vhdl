@@ -27,8 +27,8 @@ entity SerialMemorySlaveIf is
         ram_wren : out std_ulogic;
         ram_mask : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_addr : out unsigned(INSTD - 1 downto 0);
+        ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0)
-
     );
 end entity SerialMemorySlaveIf;
 
@@ -39,6 +39,10 @@ architecture rtl of SerialMemorySlaveIf is
     
     -- FF Signals
         signal dsiff : std_ulogic_vector(SM_W - 1 downto 0);
+    
+        signal a, aff : std_ulogic_vector(SM_AW - 1 downto 0);
+        signal d, dff : std_ulogic_vector(SM_DW - 1 downto 0);
+
 begin
     -- Input delay process
         dl : process(rst, clk)
@@ -55,8 +59,14 @@ begin
         begin
             if rst = '1' then
                 s <= res;
+
+                a <= (others => '0');
+                d <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
+
+                a <= aff;
+                d <= dff;
             end if;
         end process ff;
         
@@ -77,15 +87,35 @@ begin
         
         main: process(all)
         begin
+            a <= aff;
+            d <= dff;
+            
+            ram_en <= '0';
+            ram_mask <= (others => '0');
+            ram_addr <= (others => '0');
+
+            dso <= (others => '0');
+
             case s is
                 when res =>
+                    a <= (others => '0');
+                    d <= (others => '0');
                 when idl =>
                 when a0  =>
+                    a(SM_W-1 downto 0) <= dsiff;
                 when a1  =>
+                    a(SM_W*2-1 downto SM_W) <= dsiff;
                 when p   =>
-                when d0  =>
-                when d1  =>
-                when d2  =>
+                    ram_en <= '1';
+                    ram_mask <= (others => '1');
+                    ram_addr <= unsigned(aff);
+                when d0  => doe <= (others => '1');
+                    d <= ram_dout;
+                    dso <= ram_dout(SM_W -1 downto 0);
+                when d1  => doe <= (others => '1');
+                    dso <= dff(SM_W*2-1 downto SM_W);
+                when d2  => doe <= (others => '1');
+                    dso <= dff(SM_W*3-1 downto SM_W*2);
                 when others =>
             end case;
         end process main;
