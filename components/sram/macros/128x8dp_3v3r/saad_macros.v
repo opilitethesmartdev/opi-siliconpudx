@@ -98,7 +98,7 @@ module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2, vss, vdd);
   always @(posedge clk1) begin
     a1_latch <= a1;
     if (we1[0]) begin
-      mem[a1][7:0] <= d1[7:0];
+      mem[a1_latch][7:0] <= d1[7:0];
     end
   end
 
@@ -107,7 +107,7 @@ module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2, vss, vdd);
   always @(posedge clk2) begin
     a2_latch <= a2;
     if (we2[0]) begin
-      mem[a2][7:0] <= d2[7:0];
+      mem[a2_latch][7:0] <= d2[7:0];
     end
   end
 
