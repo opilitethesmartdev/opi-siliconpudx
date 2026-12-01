@@ -66,8 +66,8 @@ architecture rtl of fpga_harness is
     signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
     
     -- MMIO GPIO
-    signal pin_on : std_ulogic_vector(MM_PIN_W-1 downto 0);
-    signal pin_in : std_ulogic_vector(MM_PIN_W-1 downto 0);
+    signal pin_on : std_ulogic_vector(MM_PINO_W-1 downto 0);
+    signal pin_in : std_ulogic_vector(MM_PINI_W-1 downto 0);
 
     -- Memory Interface
     signal ten :  std_ulogic;
@@ -208,7 +208,7 @@ begin
     ram_sel <= ena;
 
     eni <= '0' & ena;
-    pin_in <= not pin_i & "00";
-    pin_o <= not pin_on & "11";
+    pin_in <= not pin_i & padding(WORDWIDTH-MM_PINI_W-1 downto 0);
+    pin_o <= not pin_on(3 downto 0);
 
 end architecture rtl;
