@@ -22,7 +22,7 @@ entity SerialMemorySlaveIf is
         ctrl : in std_ulogic;
 
         addr : in   std_ulogic_vector(ADDRWIDTH - 1 downto 0);
-        dio  : inout std_ulogic_vector(DATAWIDTH - 1 downto 0)--;       
+        dio  : in std_ulogic_vector(DATAWIDTH - 1 downto 0)--;       
     );
 end entity SerialMemorySlaveIf;
 

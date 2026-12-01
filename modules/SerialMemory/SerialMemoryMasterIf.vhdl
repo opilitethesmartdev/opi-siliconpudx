@@ -7,28 +7,25 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+use work.sm_pkg.all;
 use work.core_pkg.all;
 use work.register_pkg.all;
 
 entity SerialMemoryMasterIf is
-    generic(
-        SW : natural := 8;
-        AW : natural := 16
-    );
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
 
         -- Memory Interface
         ten  : out std_ulogic;
-        doe  : out std_ulogic_vector(SW - 1 downto 0);
-        dmo  : out std_ulogic_vector(SW - 1 downto 0);
-        dmi  : in std_ulogic_vector(SW - 1 downto 0);
+        doe  : out std_ulogic_vector(SM_W - 1 downto 0);
+        dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
+        dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
         
         -- Control interface
         cmd   : in std_ulogic_vector(1 downto 0); -- [en][fin]
-        addr : in unsigned(AW - 1 downto 0);
-        dso  : out std_ulogic_vector(SW*3 - 1 downto 0)
+        addr : in unsigned(SM_AW - 1 downto 0);
+        dso  : out std_ulogic_vector(SM_W*3 - 1 downto 0)
     );
 end entity SerialMemoryMasterIf;
 
@@ -41,8 +38,8 @@ architecture rtl of SerialMemoryMasterIf is
         signal sen : std_ulogic;
 
     -- Data flipflops
-        signal i_addr : unsigned(AW - 1 downto 0);
-        signal so, soff : std_ulogic_vector(SW*3-1 downto 0);
+        signal i_addr : unsigned(SM_AW - 1 downto 0);
+        signal so, soff : std_ulogic_vector(SM_W*3-1 downto 0);
 begin
     -- Data FF process
         seq : process(rst, clk)
@@ -84,7 +81,7 @@ begin
         end process fsm;
         
         main: process(all)
-            variable addrslice : std_ulogic_vector(AW-1 downto 0);
+            variable addrslice : std_ulogic_vector(SM_AW-1 downto 0);
         begin
             addrslice := (others => '0');
 
@@ -101,19 +98,20 @@ begin
                     doe <= (others => '1');
 
                     addrslice := std_ulogic_vector(addr);
-                    dmo <= addrslice(SW-1 downto 0);
+                    dmo <= addrslice(SM_W-1 downto 0);
                 when a1  =>
                     doe <= (others => '1');
 
                     addrslice := std_ulogic_vector(addr);
-                    dmo <= addrslice(SW*2-1 downto SW);
+                    dmo <= addrslice(SM_W*2-1 downto SM_W);
                 when w   =>
                 when d0  =>
-                    so(SW-1 downto 0) <= dmi;
+                    so(SM_W-1 downto 0) <= dmi;
                 when d1  =>
-                    so(SW*2-1 downto SW) <= dmi;
+                    so(SM_W*2-1 downto SM_W) <= dmi;
                 when d2  =>
-                    so(SW*3-1 downto SW*2) <= dmi;
+                    so(SM_W*3-1 downto SM_W*2) <= dmi;
+                    dso <= dmi & soff(SM_W*2-1 downto 0);
                 when fin =>
                     dso <= soff;
                 when others =>
