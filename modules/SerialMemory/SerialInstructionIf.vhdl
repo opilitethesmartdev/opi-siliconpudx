@@ -52,6 +52,5 @@ begin
             dso  => dso
     );
 
-    ins <= v2inst(dso);
-    
+    ins <= v2inst(dso);    
 end architecture rtl;
