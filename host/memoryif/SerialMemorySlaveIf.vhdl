@@ -60,13 +60,13 @@ begin
             if rst = '1' then
                 s <= res;
 
-                a <= (others => '0');
-                d <= (others => '0');
+                aff <= (others => '0');
+                dff <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
-                a <= aff;
-                d <= dff;
+                aff <= a;
+                dff <= d;
             end if;
         end process ff;
         
