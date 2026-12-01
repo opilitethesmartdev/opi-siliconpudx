@@ -29,6 +29,7 @@ project:
     - "components/uart/UartIf.vhdl"
     - "components/uart/UartRxIf.vhdl"
     - "components/uart/UartTxIf.vhdl"
+    - "modules/phase/FSMPhaseIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"
     - "modules/addr/AddressResolutionEngine.vhdl"
