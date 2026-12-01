@@ -19,13 +19,12 @@ entity toplevel is
             rst : in std_ulogic;
             en : in  std_ulogic; -- [en] 
             o  : out std_ulogic_vector(1 downto 0); -- [done][err]
-        
-        -- Instruction SRAM access
-            ram_en   : out std_ulogic;
-            ram_wren : out std_ulogic;
-            ram_mask : out std_ulogic_vector(IBWIDTH - 1 downto 0);
-            ram_addr : out unsigned(INSTD - 1 downto 0);
-            ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
+
+        -- Memory Interface
+            ten  : out std_ulogic;
+            doe  : out std_ulogic_vector(SM_W - 1 downto 0);
+            dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
+            dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
         
         -- Register bank external access
             re_cmd  : in std_ulogic_vector(1 downto 0);
@@ -71,9 +70,6 @@ architecture rtl of toplevel is
         signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- Instruction bank
-        signal ins_cmd      :  std_ulogic_vector(1 downto 0);
-        signal ins_addr     :  unsigned(INSTD-1 downto 0);
-        signal ins_dout     :  std_ulogic_vector(EMBDWIDTH-1 downto 0);
         signal ins_o        :  inst_rec_t;
     
     -- Program Counter If
@@ -99,10 +95,6 @@ architecture rtl of toplevel is
         signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
     
     -- Serial Instruction If
-        signal ten :  std_ulogic;
-        signal doe :  std_ulogic_vector(SM_W-1 downto 0);
-        signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
-        signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
         signal pre :  std_ulogic;
         signal sta :  std_ulogic;
         signal cpc :  unsigned(INSTD-1 downto 0);
@@ -247,9 +239,6 @@ begin
                 reg_addr  => rm_addr,
                 reg_din   => rm_i,
                 reg_dout  => rm_o,
-                insb_rden => ins_cmd(0),
-                insb_addr => exu_ins_addr,
-                insb_dout => ins_dout,
                 acc_rw    => acc_rw,
                 acc_di    => acc_di,
                 acc_do    => acc_do,
@@ -257,12 +246,8 @@ begin
         );
 
 
-    -- Processes
-    c_n <= not clk;
     -- Logic
-
-    ins_cmd(1) <= en;
-    ins_addr <= pc_out when ins_cmd(0) = '0' else exu_ins_addr;
+    c_n <= not clk;
 
     arif_en <= adva or pa;
 

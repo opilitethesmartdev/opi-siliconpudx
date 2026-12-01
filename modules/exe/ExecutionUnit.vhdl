@@ -26,11 +26,6 @@ entity ExecutionUnit is
         reg_addr : out unsigned(WORDWIDTH - 1 downto 0); 
         reg_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         reg_dout : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
-
-        -- InstructionBank embedded data access        
-        insb_rden : out std_ulogic;
-        insb_addr : out unsigned(INSTD - 1 downto 0); 
-        insb_dout : in  std_ulogic_vector(EMBDWIDTH - 1 downto 0); 
         
         -- Accumulator interface
         acc_rw : out std_ulogic_vector(1 downto 0); --[read][write]; xor = en; and = soft rst

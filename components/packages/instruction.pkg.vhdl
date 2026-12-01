@@ -19,7 +19,7 @@ package instruction_pkg is
 
     constant INSTD : natural := 16;
     
-    constant IBWIDTH   : natural := 32; -- Instruction Bank width
+    constant IBWIDTH   : natural := INSTW; -- Instruction Bank width
     constant EMBDWIDTH : natural := IBWIDTH - INSTW;  -- Embedded Data width
 
     -- Command helper types
