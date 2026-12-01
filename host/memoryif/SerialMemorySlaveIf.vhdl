@@ -95,6 +95,7 @@ begin
             ram_addr <= (others => '0');
 
             dso <= (others => '0');
+            doe <= (others => '0');
 
             case s is
                 when res =>
