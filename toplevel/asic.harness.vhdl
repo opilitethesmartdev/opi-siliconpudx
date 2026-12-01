@@ -41,7 +41,7 @@ end entity asic_harness;
 
 architecture rtl of asic_harness is
     signal mm_i : reg_array_t(0 to 2**MMIOD-1);
-    signal mm_o : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));
 
 begin  
     i_toplevel : entity work.toplevel
@@ -63,6 +63,6 @@ begin
         );
     -- MMIO
         pin_o <= mm_o(0)(MM_PIN_W-1 downto 0);
-        mm_i(1) <= pin_i & padding(WORDWIDTH-MM_PIN_W-1 downto 0);
+        mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PIN_W)-1 downto 0);
 
 end architecture rtl;
