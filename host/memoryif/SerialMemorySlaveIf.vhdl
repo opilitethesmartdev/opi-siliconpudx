@@ -60,13 +60,13 @@ begin
             if rst = '1' then
                 s <= res;
 
-                a <= (others => '0');
-                d <= (others => '0');
+                aff <= (others => '0');
+                dff <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
-                a <= aff;
-                d <= dff;
+                aff <= a;
+                dff <= d;
             end if;
         end process ff;
         
@@ -95,6 +95,7 @@ begin
             ram_addr <= (others => '0');
 
             dso <= (others => '0');
+            doe <= (others => '0');
 
             case s is
                 when res =>

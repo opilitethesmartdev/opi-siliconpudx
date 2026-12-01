@@ -26,11 +26,6 @@ entity ExecutionUnit is
         reg_addr : out unsigned(WORDWIDTH - 1 downto 0); 
         reg_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         reg_dout : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
-
-        -- InstructionBank embedded data access        
-        insb_rden : out std_ulogic;
-        insb_addr : out unsigned(INSTD - 1 downto 0); 
-        insb_dout : in  std_ulogic_vector(EMBDWIDTH - 1 downto 0); 
         
         -- Accumulator interface
         acc_rw : out std_ulogic_vector(1 downto 0); --[read][write]; xor = en; and = soft rst
@@ -70,9 +65,6 @@ begin
         reg_cmd  <= "00";
         reg_addr <= (others => '0');
         reg_din  <= (others => '0');
-        
-        insb_rden  <= '0';
-        insb_addr <= (others => '0');
         
         temp <= tempff;
 
@@ -129,37 +121,6 @@ begin
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                                 reg_din <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
-                        when others =>
-                    end case;
-                when lda =>    
-                    case phase is
-                        when x"0" =>
-                            insb_rden  <= '1';
-                            insb_addr <= unsigned(merged(INSTD - 1 downto 0));
-                        when x"1" =>
-                            insb_rden  <= '1';
-                            
-                            insb_addr <= unsigned(merged(INSTD - 1 downto 0));
-                            temp <= insb_dout;
-                        when x"2" =>
-                            --insb_rden  <= '1';
-                            pc_cmd <= "10";
-                            acc_rw  <= "01";
-                            acc_di <= tempff;
-                        when others =>
-                    end case;
-                when atr =>    
-                    case phase is
-                        when x"0" =>
-                            pc_cmd <= "10";
-
-                            acc_rw  <= "10";
-                        when x"1" =>
-                            acc_rw <= "11";
-
-                            reg_cmd  <= "01";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                            reg_din <= std_ulogic_vector(unsigned(acc_do));
                         when others =>
                     end case;
                 when others =>

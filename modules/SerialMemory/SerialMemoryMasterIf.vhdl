@@ -68,14 +68,14 @@ begin
         begin
             case s is
                 when res => sn <= idl;
-                when idl => sn <= a0 when cmd(0) = '1' else idl;
+                when idl => sn <= a0 when cmd(1) = '1' else idl;
                 when a0  => sn <= a1;
                 when a1  => sn <= w;
                 when w   => sn <= d0;
                 when d0  => sn <= d1;
                 when d1  => sn <= d2;
                 when d2  => sn <= fin;
-                when fin => sn <= res when cmd(1) = '1' else fin;
+                when fin => sn <= res when cmd(0) = '1' else fin;
                 when others => sn <= s;
             end case;
         end process fsm;

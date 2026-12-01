@@ -19,7 +19,7 @@ package instruction_pkg is
 
     constant INSTD : natural := 16;
     
-    constant IBWIDTH   : natural := 32; -- Instruction Bank width
+    constant IBWIDTH   : natural := INSTW; -- Instruction Bank width
     constant EMBDWIDTH : natural := IBWIDTH - INSTW;  -- Embedded Data width
 
     -- Command helper types
@@ -31,9 +31,7 @@ package instruction_pkg is
         isz, 
         jmp, 
         stp,         
-        wrr, 
-        lda, 
-        atr,          
+        wrr,          
         tgb,         
         plb,  
         izb
@@ -50,7 +48,7 @@ package instruction_pkg is
     type program_arr_t is array(natural range<>) of std_ulogic_vector(IBWIDTH - 1 downto 0);
 
     type cmd_array_t is array (0 to 2**ICMDW-1) of command_t;
-    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,lda,atr,tgb,plb,izb,others => ndf);
+    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,tgb,plb,izb,others => ndf);
 
     function inst2cmd ( i : std_ulogic_vector(INSTW - 1 downto 0) ) 
         return command_t;
@@ -106,11 +104,9 @@ package body instruction_pkg is
                 when jmp => return std_ulogic_vector(to_unsigned(5, ICMDW));
                 when stp => return std_ulogic_vector(to_unsigned(6, ICMDW));
                 when wrr => return std_ulogic_vector(to_unsigned(7, ICMDW));
-                when lda => return std_ulogic_vector(to_unsigned(8, ICMDW));
-                when atr => return std_ulogic_vector(to_unsigned(9, ICMDW));
-                when tgb => return std_ulogic_vector(to_unsigned(10, ICMDW));
-                when plb => return std_ulogic_vector(to_unsigned(11, ICMDW));
-                when izb => return std_ulogic_vector(to_unsigned(12, ICMDW));
+                when tgb => return std_ulogic_vector(to_unsigned(8, ICMDW));
+                when plb => return std_ulogic_vector(to_unsigned(9, ICMDW));
+                when izb => return std_ulogic_vector(to_unsigned(10, ICMDW));
             end case;
     end function;
     
