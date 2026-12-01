@@ -67,7 +67,7 @@ begin
     rx <= ui_in(7);
     en <= '0' & ena;
 
-    pin_i <= ui_in(6 downto 3);
+    pin_i <= ui_in(6 downto 1);
 
     uio_out <= dmo;
     uio_oe <= doe;
