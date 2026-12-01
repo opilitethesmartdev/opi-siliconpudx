@@ -50,9 +50,7 @@ architecture macro of dpsram is
             clk1 : in std_ulogic;
             clk2 : in std_ulogic;
             q1  : out std_ulogic_vector(7 downto 0);
-            q2  : out std_ulogic_vector(7 downto 0);
-            vss : in std_ulogic;
-            vdd : in std_ulogic
+            q2  : out std_ulogic_vector(7 downto 0)
         );
     end component;
 begin
@@ -67,9 +65,7 @@ begin
             clk1 => clk1,
             clk2 => clk2,
             q1   => q1,
-            q2   => q2,
-            vss  => '0',
-            vdd  => '1'
+            q2   => q2
     );
 
     clk1 <= clk;
