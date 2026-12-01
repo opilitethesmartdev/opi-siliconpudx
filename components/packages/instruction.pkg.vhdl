@@ -17,7 +17,7 @@ package instruction_pkg is
     constant PARAMS : natural := 2;
     constant INSTW  : natural := IPTRW*PARAMS + ICMDW + PARAMW*PARAMS; --24
 
-    constant INSTD : natural := 9;
+    constant INSTD : natural := 16;
     
     constant IBWIDTH   : natural := 32; -- Instruction Bank width
     constant EMBDWIDTH : natural := IBWIDTH - INSTW;  -- Embedded Data width
