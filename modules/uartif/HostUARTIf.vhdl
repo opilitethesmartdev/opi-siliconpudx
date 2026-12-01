@@ -213,18 +213,18 @@ begin
                                 (msg(0) = x"FA" and msg_len = 2) or
                                 (msg(0) = x"FB" and msg_len = 3) or
                                 (msg(0) = x"FC" and msg_len = 3) or
-                                (msg(0) = x"FD" and msg_len = 7)
+                                (msg(0) = x"FD" and msg_len = 6)
                                     -- or msg(0) = x"FE")
                                 else '0';
                 when opf =>
                     case lenff is
-                        when to_unsigned(7, CW) =>
+                        when to_unsigned(6, CW) =>
                             if msgff(0) = x"FD" then -- instruction write
                                 ram_en <= '1';
                                 ram_wren <= '1';
                                 ram_mask <= (others => '1');
                                 ram_addr <= unsigned(msg12merge(INSTD-1 downto 0));
-                                ram_din <= msgff(3) & msgff(4) & msgff(5) & msgff(6);
+                                ram_din <= msgff(3) & msgff(4) & msgff(5);
                             end if;
                         when to_unsigned(3, CW) =>
                             if msgff(0) = x"FC" then -- instruction read
@@ -247,10 +247,9 @@ begin
                     case lenff is
                         when to_unsigned(3, CW) =>
                             if msgff(0) = x"FC" then -- instruction read
-                                str(0) <= ram_dout(UWW*4-1 downto UWW*3);
-                                str(1) <= ram_dout(UWW*3-1 downto UWW*2);
-                                str(2) <= ram_dout(UWW*2-1 downto UWW*1);
-                                str(3) <= ram_dout(UWW*1-1 downto 0);
+                                str(0) <= ram_dout(UWW*3-1 downto UWW*2);
+                                str(1) <= ram_dout(UWW*2-1 downto UWW*1);
+                                str(2) <= ram_dout(UWW*1-1 downto 0);
                             end if;
                         when to_unsigned(2, CW) =>
                             if msgff(0) = x"FA" then -- register read
@@ -260,7 +259,7 @@ begin
                     end case;
                 when wb  =>
                     case lenff is
-                        when to_unsigned(7, CW) =>
+                        when to_unsigned(6, CW) =>
                             if msgff(0) = x"FD" then -- instruction write
                                 str_en <= '1';
                                 str_len <= to_unsigned(1, CW-1);
@@ -269,7 +268,7 @@ begin
                         when to_unsigned(3, CW) =>
                             if msgff(0) = x"FC" then -- instruction read
                                 str_en <= '1';
-                                str_len <= to_unsigned(4, CW-1);
+                                str_len <= to_unsigned(3, CW-1);
                                 str_buf <= strff;
                             elsif msgff(0) = x"FB" then -- register write
                                 str_en <= '1';
