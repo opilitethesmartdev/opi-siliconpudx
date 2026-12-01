@@ -7,6 +7,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+use work.sm_pkg.all;
 use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
@@ -96,6 +97,17 @@ architecture rtl of toplevel is
 
     -- MMIO        
         signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
+    
+    -- Serial Instruction If
+        signal ten :  std_ulogic;
+        signal doe :  std_ulogic_vector(SM_W-1 downto 0);
+        signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
+        signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
+        signal pre :  std_ulogic;
+        signal sta :  std_ulogic;
+        signal cpc :  unsigned(INSTD-1 downto 0);
+        signal ins :  inst_rec_t;
+
 
 begin
     -- Low level entities
@@ -153,23 +165,6 @@ begin
                 mm_d   => mm_d
         );
 
-        instb : entity work.InstructionBankIf
-            port map(
-                clk      => clk,
-                rst      => rst,
-                ena      => en,
-                --o        => ins_sta,
-                cmd      => ins_cmd,
-                addr     => ins_addr,
-                dout     => ins_dout,
-                inst     => ins_o,
-                ram_en   => ram_en,
-                ram_wren => ram_wren,
-                ram_mask => ram_mask,
-                ram_addr => ram_addr,
-                ram_dout => ram_dout
-        );
-
         accif : entity work.AccumulatorIf
             port map(
                 clk => clk,
@@ -214,6 +209,21 @@ begin
                 din_b  => rs_dout_b,
                 ins_i  => ins_o,
                 ins_o  => arif_ins_o
+        );
+
+    -- Instruction Memory Interface
+        smif : entity work.SerialInstructionIf
+            port map(
+                clk => clk,
+                rst => rst,
+                ten => ten,
+                doe => doe,
+                dmo => dmo,
+                dmi => dmi,
+                pre => pre,
+                sta => sta,
+                cpc => cpc,
+                ins => ins
         );
 
     -- Main Entities
