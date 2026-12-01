@@ -30,7 +30,7 @@ end entity ext_sram;
 architecture bhv of ext_sram is
     type ram_t is array(0 to 2**WORDDEPTH - 1) of std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
-    signal ram : ram_t := (others => x"00000000");
+    signal ram : ram_t := (others => (others => '0'));
 begin
     seq: process(clk)
     begin
