@@ -51,6 +51,7 @@ project:
     - "modules/uartif/TimeoutIf.vhdl"
     #- "modules/uartif/TransientStateIf.vhdl"
     - "toplevel/toplevel.vhdl"
+    - "toplevel/t3.harness.vhdl"
     - "toplevel/asic.harness.vhdl"
     - "toplevel/tt_um_opi_siliconpudx.vhdl"
 
@@ -58,7 +59,7 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
+  ui[0]: "RSV_MUX"
   ui[1]: "in0"
   ui[2]: "in1"
   ui[3]: "in2"
