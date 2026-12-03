@@ -95,10 +95,7 @@ architecture rtl of toplevel is
         signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
     
     -- Serial Instruction If
-        signal pre :  std_ulogic;
-        signal sta :  std_ulogic;
-        signal cpc :  unsigned(INSTD-1 downto 0);
-        signal ins :  inst_rec_t;
+        signal sif_pre :  std_ulogic;
 
 
 begin
@@ -212,10 +209,10 @@ begin
                 doe => doe,
                 dmo => dmo,
                 dmi => dmi,
-                pre => pre,
-                sta => sta,
-                cpc => cpc,
-                ins => ins
+                pre => sif_pre,
+                sta => advf,
+                cpc => pc_out,
+                ins => ins_o
         );
 
     -- Main Entities
@@ -252,4 +249,6 @@ begin
     arif_en <= adva or pa;
 
     exu_en <= pe;-- or adve;
+
+    sif_pre <= or pc_cmd;
 end architecture rtl;
