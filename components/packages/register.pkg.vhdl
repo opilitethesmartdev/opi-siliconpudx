@@ -17,5 +17,6 @@ package register_pkg is
     -- MMIO
         constant MMIOD : natural := 4;
 
-        constant MM_PIN_W : natural := 5;
+        constant MM_PINO_W : natural := 5;
+        constant MM_PINI_W : natural := 6;
 end package register_pkg;

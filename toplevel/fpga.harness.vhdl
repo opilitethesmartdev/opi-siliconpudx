@@ -66,14 +66,15 @@ architecture rtl of fpga_harness is
     signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
     
     -- MMIO GPIO
-    signal pin_on : std_ulogic_vector(MM_PIN_W-1 downto 0);
-    signal pin_in : std_ulogic_vector(MM_PIN_W-1 downto 0);
+    signal pin_on : std_ulogic_vector(MM_PINO_W-1 downto 0);
+    signal pin_in : std_ulogic_vector(MM_PINI_W-1 downto 0);
 
     -- Memory Interface
     signal ten :  std_ulogic;
-    signal doe :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
+        signal doem :  std_ulogic_vector(SM_W-1 downto 0);
+        signal does :  std_ulogic_vector(SM_W-1 downto 0);
 
     signal re_cmd      :  std_ulogic_vector(1 downto 0);
     signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
@@ -92,7 +93,7 @@ begin
             re_i        => re_i,
             re_o        => re_o,
             ten         => ten,
-            doe         => doe,
+            doe         => doem,
             dmo         => dmo,
             dmi         => dmi,
             pin_o       => pin_on,
@@ -104,15 +105,15 @@ begin
             clk      => clk,
             rst      => rst,
             ten      => ten,
-            doe      => doe,
+            doe      => does,
             dso      => dmi,
             dsi      => dmo,
-            ram_en   => ram_en,
-            ram_wren => ram_wren,
-            ram_mask => ram_mask,
-            ram_addr => ram_addr,
-            ram_din  => ram_din,
-            ram_dout => ram_dout
+            ram_en   => ram_a_en,
+            ram_wren => ram_a_wren,
+            ram_mask => ram_a_mask,
+            ram_addr => ram_a_addr,
+            ram_din  => ram_a_din,
+            ram_dout => ram_a_dout
         );
 
     i_HostUARTIf : entity work.HostUARTIf
@@ -208,7 +209,7 @@ begin
     ram_sel <= ena;
 
     eni <= '0' & ena;
-    pin_in <= not pin_i & "00";
-    pin_o <= not pin_on & "11";
+    pin_in <= not pin_i & padding(WORDWIDTH-MM_PINI_W-1 downto 0);
+    pin_o <= not pin_on(3 downto 0);
 
 end architecture rtl;

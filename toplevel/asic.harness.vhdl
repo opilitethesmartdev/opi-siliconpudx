@@ -33,8 +33,8 @@ entity asic_harness is
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
 
         -- IOs
-        pin_o : out std_ulogic_vector(MM_PIN_W-1 downto 0);
-        pin_i : in  std_ulogic_vector(MM_PIN_W-1 downto 0)
+        pin_o : out std_ulogic_vector(MM_PINO_W-1 downto 0);
+        pin_i : in  std_ulogic_vector(MM_PINI_W-1 downto 0)
     );
 
 end entity asic_harness;
@@ -62,7 +62,7 @@ begin
             mm_o        => mm_o
         );
     -- MMIO
-        pin_o <= mm_o(0)(MM_PIN_W-1 downto 0);
-        mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PIN_W)-1 downto 0);
+        pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
+        mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PINI_W)-1 downto 0);
 
 end architecture rtl;
