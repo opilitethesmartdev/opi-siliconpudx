@@ -123,6 +123,7 @@ begin
                                 reg_din <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
                         when others =>
                     end case;
+                when mss =>
                 when others =>
                     case phase is
                         when x"0" => pc_cmd <= "10";

@@ -46,6 +46,9 @@ stp        // stop program
 ```
 ndf        // undefined command (throws error when reached)
 nop        // do nothing
+mss        // hardware miss, only used by external memory controller
+           // WARNING: Do NOT use it in the user code. This instruction
+                       will NOT update the Program Counter and WILL soft-lock you
 ```
 **Extensions:**
 ```
@@ -124,6 +127,7 @@ wrr  reg   lit
 tgb  lit   lit
 plb  lit   lit
 izb  reg   lit
+mss  ---   ---
 ```
 
 ## Host UART Interface
@@ -161,4 +165,5 @@ code   cmd
  0x8   tgb 
  0x9   plb 
  0xA   izb 
+ 0xB   mss 
 ```
