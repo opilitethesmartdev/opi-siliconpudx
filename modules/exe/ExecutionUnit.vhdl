@@ -120,7 +120,15 @@ begin
                         when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                                reg_din <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
+                            reg_din  <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
+                        when others =>
+                    end case;
+                when wrr =>
+                    case phase is
+                        when x"0" => pc_cmd <= "10";
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
+                            reg_din  <= ins_i.param1;
                         when others =>
                     end case;
                 when mss =>
