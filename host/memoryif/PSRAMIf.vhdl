@@ -129,12 +129,15 @@ begin
         );
     
     -- Processes
-        mask_comb : process(mask)
+        mask_comb : process(mask, pll_lock)
         begin
-            for i in 0 to PS_DW/2-1 loop
-                ram_mask(i) <= mask(i*2) or mask(i*2+1);
-            end loop;
+            if pll_lock = '1' then
+                for i in 0 to PS_DW/2-1 loop
+                    ram_mask(i) <= mask(i*2) or mask(i*2+1);
+                end loop;
+            end if;
         end process;
+        
     -- Combinatorial logic
     rst_n <= not rst;
     
