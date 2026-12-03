@@ -34,14 +34,23 @@ entity asic_harness is
 
         -- IOs
         pin_o : out std_ulogic_vector(MM_PINO_W-1 downto 0);
-        pin_i : in  std_ulogic_vector(MM_PINI_W-1 downto 0)
+        pin_i : in  std_ulogic_vector(MM_PINI_W-1 downto 0);
+
+        -- t3 Interface
+        t3_x : out std_ulogic_vector(7 downto 0);
+        t3_a : out std_ulogic_vector(7 downto 0);
+        t3_b : out std_ulogic_vector(7 downto 0);
+        t3_q : in  std_ulogic_vector(7 downto 0)
     );
 
 end entity asic_harness;
 
 architecture rtl of asic_harness is
     signal mm_i : reg_array_t(0 to 2**MMIOD-1);
-    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));        
+    constant mm_d : std_ulogic_vector(2**MMIOD-1 downto 0)
+                  --:= "0000 0000 0000 0111 0000 0000 0000 0001";
+                  := x"0_0_0_7_0_0_0_1";
 
 begin  
     i_toplevel : entity work.toplevel
@@ -59,10 +68,16 @@ begin
             re_i        => re_i,
             re_o        => re_o,
             mm_i        => mm_i,
-            mm_o        => mm_o
+            mm_o        => mm_o,
+            mm_d        => mm_d
         );
     -- MMIO
         pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
         mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PINI_W)-1 downto 0);
+
+        t3_x <= mm_o(16);
+        t3_a <= mm_o(17);
+        t3_b <= mm_o(18);
+        mm_i(19) <= t3_q;
 
 end architecture rtl;

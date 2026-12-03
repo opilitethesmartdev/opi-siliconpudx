@@ -40,6 +40,11 @@ architecture rtl of tt_um_opi_siliconpudx is
     signal doe :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
+    
+    signal t3_x : std_ulogic_vector(7 downto 0);
+    signal t3_a : std_ulogic_vector(7 downto 0);
+    signal t3_b : std_ulogic_vector(7 downto 0);
+    signal t3_q : std_ulogic_vector(7 downto 0);
 
 begin
 
@@ -58,7 +63,11 @@ begin
             dmo         => dmo,
             dmi         => dmi,
             pin_o       => pin_o,
-            pin_i       => pin_i
+            pin_i       => pin_i,
+            t3_x       => open,
+            t3_a       => open,
+            t3_b       => open,
+            t3_q       => (others => '0')
         );
 
     rst <= not rst_n;
