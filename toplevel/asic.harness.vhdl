@@ -36,7 +36,7 @@ entity asic_harness is
         pin_o : out std_ulogic_vector(MM_PINO_W-1 downto 0);
         pin_i : in  std_ulogic_vector(MM_PINI_W-1 downto 0);
 
-        -- t3 Interface
+        -- T3 Interface
         t3_x : out std_ulogic_vector(7 downto 0);
         t3_a : out std_ulogic_vector(7 downto 0);
         t3_b : out std_ulogic_vector(7 downto 0);
