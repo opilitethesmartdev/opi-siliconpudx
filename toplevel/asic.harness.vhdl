@@ -40,7 +40,7 @@ entity asic_harness is
         t3_x : out std_ulogic_vector(7 downto 0);
         t3_a : out std_ulogic_vector(7 downto 0);
         t3_b : out std_ulogic_vector(7 downto 0);
-        t3_q : in  std_ulogic_vector(7 downto 0)
+        t3_q : in  std_ulogic_vector(7 downto 0) := (others => '0')
     );
 
 end entity asic_harness;
