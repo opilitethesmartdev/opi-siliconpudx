@@ -115,8 +115,8 @@
   "meta": {
     "flow": "Classic",
     "substituting_steps": {
-      "+OpenROAD.DetailedRouting": "Odb.InsertECOBuffers",
-      "+Odb.InsertECOBuffers": "OpenROAD.DetailedRouting"
+      "+OpenROAD.RepairAntennas": "Odb.InsertECOBuffers",
+      "+Odb.InsertECOBuffers": "OpenROAD.RepairAntennas"
     }
   },
   "INSERT_ECO_BUFFERS": [
