@@ -90,27 +90,27 @@ begin
             t3_q        => t3_q
         );
 
-    i_HostUARTIf : entity work.HostUARTIf
-        generic map(
-            CLK_HZ => 25_000_000,
-            BAUD   => 115200
-        )
-        port map(
-            clk      => clk,
-            rst      => rst,
-            rx       => rx,
-            tx       => tx,
-            ram_en   => open,
-            ram_wren => open,
-            ram_mask => open,
-            ram_addr => open,
-            ram_din  => open,
-            ram_dout => (others => '0'),
-            re_cmd   => rh_cmd,
-            re_addr  => rh_addr,
-            re_i     => rh_i,
-            re_o     => rh_o
-        );
+    --i_HostUARTIf : entity work.HostUARTIf
+    --    generic map(
+    --        CLK_HZ => 25_000_000,
+    --        BAUD   => 115200
+    --    )
+    --    port map(
+    --        clk      => clk,
+    --        rst      => rst,
+    --        rx       => rx,
+    --        tx       => tx,
+    --        ram_en   => open,
+    --        ram_wren => open,
+    --        ram_mask => open,
+    --        ram_addr => open,
+    --        ram_din  => open,
+    --        ram_dout => (others => '0'),
+    --        re_cmd   => rh_cmd,
+    --        re_addr  => rh_addr,
+    --        re_i     => rh_i,
+    --        re_o     => rh_o
+    --    );
     regb_mux : entity work.RegBankMuxIf
         port map(
             sel        => imux_sel,

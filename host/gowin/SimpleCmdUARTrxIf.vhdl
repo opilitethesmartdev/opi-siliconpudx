@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------------
 -- Project		:	OPI-siliconPUdx
 -- Authors		:	opilitethesmartdev
--- Description	:	SImple multi-byte UART Receiver Interface
+-- Description	:	Simple multi-byte UART Receiver Interface
 ----------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

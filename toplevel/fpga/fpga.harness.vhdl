@@ -116,27 +116,27 @@ begin
             ram_dout => ram_a_dout
         );
 
-    i_HostUARTIf : entity work.HostUARTIf
-        generic map(
-            CLK_HZ => 27_000_000,
-            BAUD   => 115200
-        )
-        port map(
-            clk      => clk,
-            rst      => rst,
-            rx       => rx,
-            tx       => tx,
-            ram_en   => hsc_ram_en,
-            ram_wren => hsc_ram_wren,
-            ram_mask => hsc_ram_mask,
-            ram_addr => hsc_ram_addr,
-            ram_din  => hsc_ram_din,
-            ram_dout => hsc_ram_dout,
-            re_cmd   => re_cmd,
-            re_addr  => re_addr,
-            re_i     => re_i,
-            re_o     => re_o
-        );
+    --i_HostUARTIf : entity work.HostUARTIf
+    --    generic map(
+    --        CLK_HZ => 27_000_000,
+    --        BAUD   => 115200
+    --    )
+    --    port map(
+    --        clk      => clk,
+    --        rst      => rst,
+    --        rx       => rx,
+    --        tx       => tx,
+    --        ram_en   => hsc_ram_en,
+    --        ram_wren => hsc_ram_wren,
+    --        ram_mask => hsc_ram_mask,
+    --        ram_addr => hsc_ram_addr,
+    --        ram_din  => hsc_ram_din,
+    --        ram_dout => hsc_ram_dout,
+    --        re_cmd   => re_cmd,
+    --        re_addr  => re_addr,
+    --        re_i     => re_i,
+    --        re_o     => re_o
+    --    );
 
     -- SRAM Entities
         sram_muxif : entity work.SRAMMuxIf
