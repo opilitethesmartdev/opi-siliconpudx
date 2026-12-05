@@ -1,10 +1,4 @@
 {
-  "meta": {
-    "flow": "Classic",
-    "substituting_steps": {
-      "KLayout.Render": null
-    }
-  },
   "//": "Only export pin area in LEF (without any connected nets)",
   "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 40,
