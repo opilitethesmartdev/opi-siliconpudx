@@ -16,7 +16,6 @@ entity InstructionBankIf is
         clk : in std_ulogic;
         rst : in std_ulogic;
         ena : in std_ulogic;
-        o : out std_ulogic_vector(1 downto 0); -- [stp][ndf]
         
         cmd  : in  std_ulogic_vector(1 downto 0); --[read inst][read data]; xor = en;
         addr : in  unsigned(INSTD - 1 downto 0); 
@@ -35,22 +34,12 @@ end entity InstructionBankIf;
 architecture rtl of InstructionBankIf is
     signal clk_n : std_ulogic;
     signal en, edr, eni : std_ulogic;
-    signal isstp, isndf : std_ulogic;
-    signal inst_dl : std_ulogic_vector(INSTW - 1 downto 0);
 begin
     clk_n <= not clk;
 
     en <= (or cmd);
     edr <= '1' when cmd(0) = '1' else '0';
     eni <= en and not edr;
-
-    ndffinff : entity work.sr_ff
-        port map(
-            clk => clk,
-            s   => isndf,
-            r   => rst,
-            o   => o(0)
-    );
 
     ram_en <= en;
     ram_wren <= '1' when cmd = "01" else '0';
@@ -60,20 +49,4 @@ begin
   
     dout <= ram_dout(IBWIDTH - 1 downto INSTW) when edr = '1' else (others => '0');  
     inst <= v2inst(ram_dout(INSTW - 1 downto 0)) when eni = '1' else INSTNULL; 
-    
-    instshift : entity work.n_shift
-        generic map(
-            DELAY => 1,
-            WIDTH => INSTW
-        )
-        port map(
-            clk => clk_n,
-            rst => rst,
-            i   => ram_dout(INSTW - 1 downto 0),
-            o   => inst_dl
-    );    
-
-    isndf <= '1' when v2inst(inst_dl).cmd = ndf and ((eni and ena) = '1') else '0';
-    isstp <= '1' when v2inst(inst_dl).cmd = stp and ((eni and ena) = '1') else '0';
-    o(1) <= isstp;
 end architecture rtl;

@@ -545,14 +545,49 @@
     end entity sync2;
 
     architecture bhv of sync2 is
-        signal meta : std_ulogic := '1';
-        signal sync : std_ulogic := '1';
+        signal meta : std_ulogic := '0';
+        signal sync : std_ulogic := '0';
     begin
         process(clk, rst)
         begin
             if rst = '1' then
-                meta <= '1';
-                sync <= '1';
+                meta <= '0';
+                sync <= '0';
+            elsif rising_edge(clk) then
+                meta <= i;
+                sync <= meta;
+            end if;
+        end process;
+
+        o <= sync;
+    end architecture bhv;
+
+-- Two-stage long synchronizer
+    library ieee;
+    use ieee.std_logic_1164.all;
+
+    entity sync2l is
+        generic(
+            W : natural := 8
+        );
+        port(
+            clk : in std_ulogic;
+            rst : in std_ulogic;
+            
+            i : in  std_ulogic_vector(W-1 downto 0);
+            o : out std_ulogic_vector(W-1 downto 0)
+        );
+    end entity sync2l;
+
+    architecture bhv of sync2l is
+        signal meta : std_ulogic_vector(W-1 downto 0) := (others => '0');
+        signal sync : std_ulogic_vector(W-1 downto 0) := (others => '0');
+    begin
+        process(clk, rst)
+        begin
+            if rst = '1' then
+                meta <= (others => '0');
+                sync <= (others => '0');
             elsif rising_edge(clk) then
                 meta <= i;
                 sync <= meta;

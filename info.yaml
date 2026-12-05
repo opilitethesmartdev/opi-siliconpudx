@@ -18,6 +18,7 @@ project:
   source_sources: # Note: used by custom VHDL merger script (see .github\\scripts)
     - "components/ff.pkg.vhdl"
     - "components/clkif.vhdl"
+    - "components/packages/sm.pkg.vhdl"
     - "components/packages/hsc.pkg.vhdl"
     - "components/packages/uart.pkg.vhdl"
     - "components/packages/core.pkg.vhdl"
@@ -29,6 +30,7 @@ project:
     - "components/uart/UartIf.vhdl"
     - "components/uart/UartRxIf.vhdl"
     - "components/uart/UartTxIf.vhdl"
+    - "modules/phase/FSMPhaseIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"
     - "modules/addr/AddressResolutionEngine.vhdl"
@@ -37,6 +39,7 @@ project:
     - "modules/mux/sram/SRAMMuxIf.vhdl"
     - "modules/serialif/spconverter.vhdl"
     - "modules/serialif/HostSerialIf.vhdl"
+    - "modules/SerialMemory/SerialInstructionIf.vhdl"
     - "modules/SerialMemory/SerialMemoryMasterIf.vhdl"
     - "modules/bank/AccumulatorIf.vhdl"
     - "modules/bank/InstructionBankIf.vhdl"
@@ -48,6 +51,7 @@ project:
     - "modules/uartif/TimeoutIf.vhdl"
     #- "modules/uartif/TransientStateIf.vhdl"
     - "toplevel/toplevel.vhdl"
+    - "toplevel/t3.harness.vhdl"
     - "toplevel/asic.harness.vhdl"
     - "toplevel/tt_um_opi_siliconpudx.vhdl"
 
@@ -55,7 +59,7 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
+  ui[0]: "RSV_MUX"
   ui[1]: "in0"
   ui[2]: "in1"
   ui[3]: "in2"
@@ -67,22 +71,22 @@ pinout:
   # Outputs
   uo[0]: "o_err"
   uo[1]: "o_fin"
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
+  uo[2]: "out0"
+  uo[3]: "out1"
+  uo[4]: "out2"
+  uo[5]: "out3"
   uo[6]: "tx"
   uo[7]: "mock_out"
 
   # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "sm_dio0"
+  uio[1]: "sm_dio1"
+  uio[2]: "sm_dio2"
+  uio[3]: "sm_dio3"
+  uio[4]: "sm_dio4"
+  uio[5]: "sm_dio5"
+  uio[6]: "sm_dio6"
+  uio[7]: "sm_dio7"
 
 # Do not change!
 yaml_version: 6
