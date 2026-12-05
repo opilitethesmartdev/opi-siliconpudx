@@ -108,7 +108,7 @@ begin
                     rx_ack <= '1';
                     rxn(0) <= rx_o;
 
-                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101";
+                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101" else '0';
                 when wa  =>
                 when wd  =>
                 when fd  =>
