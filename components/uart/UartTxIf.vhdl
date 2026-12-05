@@ -27,7 +27,6 @@ entity UartTxIf is
         -- Application interface
         en  : in std_ulogic;
         i   : in std_ulogic_vector(UWW-1 downto 0);
-        ack : in std_ulogic;
         rdy : out std_ulogic;
         fin : out std_ulogic
     );
@@ -97,7 +96,7 @@ begin
                 when sb  => sn <= w4f when cff = (UWW+2)-1 else w4b;
                 when w4b => sn <= sb when cx = '1' else w4b;
                 when w4f => sn <= fn when cx = '1' else w4f;
-                when fn  => sn <= res when ack = '1' else fn;
+                when fn  => sn <= res;
                 when others => sn <= s;
             end case;
         end process fsm;
