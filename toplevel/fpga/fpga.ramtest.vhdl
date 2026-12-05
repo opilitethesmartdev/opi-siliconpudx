@@ -118,5 +118,5 @@ begin
             tx_rdy => tx_rdy
     );
 
-    led <= not(en & "0000" & rst_n);
+    led <= not(rst_n & "0000" & en);
 end architecture rtl;

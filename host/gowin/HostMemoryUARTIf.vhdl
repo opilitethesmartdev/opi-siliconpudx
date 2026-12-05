@@ -40,7 +40,6 @@ entity HostMemoryUARTIf is
         ram_addr : out unsigned(AW - 1 downto 0);
         ram_din  : out std_ulogic_vector(SM_DW - 1 downto 0);
         ram_dout : in std_ulogic_vector(SM_DW - 1 downto 0)
-        
     );
 end entity HostMemoryUARTIf;
 
