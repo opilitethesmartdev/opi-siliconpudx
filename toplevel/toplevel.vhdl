@@ -7,6 +7,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+use work.sm_pkg.all;
 use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
@@ -18,13 +19,12 @@ entity toplevel is
             rst : in std_ulogic;
             en : in  std_ulogic; -- [en] 
             o  : out std_ulogic_vector(1 downto 0); -- [done][err]
-        
-        -- Instruction SRAM access
-            ram_en   : out std_ulogic;
-            ram_wren : out std_ulogic;
-            ram_mask : out std_ulogic_vector(IBWIDTH - 1 downto 0);
-            ram_addr : out unsigned(INSTD - 1 downto 0);
-            ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
+
+        -- Memory Interface
+            ten  : out std_ulogic;
+            doe  : out std_ulogic_vector(SM_W - 1 downto 0);
+            dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
+            dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
         
         -- Register bank external access
             re_cmd  : in std_ulogic_vector(1 downto 0);
@@ -36,6 +36,7 @@ entity toplevel is
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
         
         -- MMIO
+            mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0) := x"00000000";
             mm_i : in  reg_array_t(0 to 2**MMIOD-1);
             mm_o : out reg_array_t(0 to 2**MMIOD-1)
     );
@@ -44,11 +45,13 @@ end entity toplevel;
 
 architecture rtl of toplevel is
     -- State control signals
-        signal err : std_ulogic;
-        signal s  : clk_rec_t; -- slow clock
+        signal c_n      : std_ulogic; -- negative clock
+        signal p        : phase_rec_t;
+
+        signal advf, adva, adve : std_ulogic;
+        signal pf, pa, pe       : std_ulogic;
 
     -- Register bank source
-        signal reg_err    :  std_ulogic;
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
         signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -68,14 +71,9 @@ architecture rtl of toplevel is
         signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- Instruction bank
-        signal ins_sta      :  std_ulogic_vector(1 downto 0);
-        signal ins_cmd      :  std_ulogic_vector(1 downto 0);
-        signal ins_addr     :  unsigned(INSTD-1 downto 0);
-        signal ins_dout     :  std_ulogic_vector(EMBDWIDTH-1 downto 0);
         signal ins_o        :  inst_rec_t;
     
     -- Program Counter If
-        signal pcif_en  :  std_ulogic;
         signal pc_cmd   :  std_ulogic_vector(1 downto 0);
         signal pc_ovr   :  unsigned(INSTD-1 downto 0);
         signal pc_out   :  unsigned(INSTD-1 downto 0);
@@ -93,21 +91,13 @@ architecture rtl of toplevel is
         signal acc_rw  :  std_ulogic_vector(1 downto 0);
         signal acc_di  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    
+    -- Serial Instruction If
+        signal sif_pre :  std_ulogic;
 
-    -- MMIO        
-        signal mm_d : std_ulogic_vector(2**MMIOD-1 downto 0) := x"0001";
 
 begin
     -- Low level entities
-        pcif_shift : entity work.n_shift1b
-            generic map( DELAY => 1 )
-            port map(
-                clk => clk,
-                rst => rst,
-                i   => s.advp,
-                o   => pcif_en
-        );
-
         arif_rstedge : entity work.edgend
             generic map(
                 polarity => "rising"
@@ -120,13 +110,27 @@ begin
 
 
     -- State Entities
-        clkif : entity work.ClockIf
+        phaseif : entity work.FSMPhaseIf
+            generic map(
+                CW    => 3,
+                LEN_F => 5,
+                LEN_A => 5,
+                LEN_E => 5
+            )
             port map(
-                clki => clk,
-                rst  => rst,
-                en   => en,
-                clko => s
-        );
+                clk => clk,
+                rst => rst,
+                en  => en,
+                p   => p
+            );
+        pf <= '1' when p.o = f else '0';
+        pa <= '1' when p.o = a else '0';
+        pe <= '1' when p.o = e else '0';
+        
+        advf <= p.adv and pe;
+        adva <= p.adv and pf;
+        adve <= p.adv and pa;
+
 
     -- Bank Entities
         regb : entity work.RegisterBank
@@ -148,28 +152,11 @@ begin
                 mm_d   => mm_d
         );
 
-        instb : entity work.InstructionBankIf
-            port map(
-                clk      => clk,
-                rst      => rst,
-                ena      => s.en,
-                o        => ins_sta,
-                cmd      => ins_cmd,
-                addr     => ins_addr,
-                dout     => ins_dout,
-                inst     => ins_o,
-                ram_en   => ram_en,
-                ram_wren => ram_wren,
-                ram_mask => ram_mask,
-                ram_addr => ram_addr,
-                ram_dout => ram_dout
-        );
-
         accif : entity work.AccumulatorIf
             port map(
                 clk => clk,
                 rst => rst,
-                rw  => acc_rw,
+                rw   => acc_rw,
                 d_i  => acc_di,
                 d_o  => acc_do
         );
@@ -200,6 +187,7 @@ begin
                 clk    => clk,
                 rst    => arif_rst,
                 en     => arif_en,
+                flag   => o,
                 rd_a   => rs_rd_a,
                 rd_b   => rs_rd_b,
                 addr_a => rs_addr_a,
@@ -208,6 +196,21 @@ begin
                 din_b  => rs_dout_b,
                 ins_i  => ins_o,
                 ins_o  => arif_ins_o
+        );
+
+    -- Instruction Memory Interface
+        smif : entity work.SerialInstructionIf
+            port map(
+                clk => clk,
+                rst => rst,
+                ten => ten,
+                doe => doe,
+                dmo => dmo,
+                dmi => dmi,
+                pre => sif_pre,
+                sta => advf,
+                cpc => pc_out,
+                ins => ins_o
         );
 
     -- Main Entities
@@ -222,7 +225,7 @@ begin
 
         exu : entity work.ExecutionUnit
             port map(
-                clk       => s.i_n,
+                clk       => clk,
                 rst       => rst,
                 en        => exu_en,
                 pc_cmd    => pc_cmd,
@@ -231,9 +234,6 @@ begin
                 reg_addr  => rm_addr,
                 reg_din   => rm_i,
                 reg_dout  => rm_o,
-                insb_rden => ins_cmd(0),
-                insb_addr => exu_ins_addr,
-                insb_dout => ins_dout,
                 acc_rw    => acc_rw,
                 acc_di    => acc_di,
                 acc_do    => acc_do,
@@ -241,15 +241,12 @@ begin
         );
 
 
-    -- Processes
     -- Logic
-    err <= reg_err or ins_sta(0);
-    o <= ins_sta(1) & err;
+    c_n <= not clk;
 
-    ins_cmd(1) <= en;
-    ins_addr <= pc_out when ins_cmd(0) = '0' else exu_ins_addr;
+    arif_en <= adva or pa;
 
-    arif_en <= s.advp or s.o;
+    exu_en <= pe;-- or adve;
 
-    exu_en <= s.en and (s.o_n or s.advn);
+    sif_pre <= or pc_cmd;
 end architecture rtl;

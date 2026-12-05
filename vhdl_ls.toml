@@ -9,7 +9,8 @@ lib.files = [
   "modules/*.vhdl",
   "modules/**/*.vhdl",
   "modules/**/**/*.vhdl",
-  
+  "host/*.vhdl",  
+  "host/**/*.vhdl",  
   "toplevel/ext_sram.vhdl",
 ]
 

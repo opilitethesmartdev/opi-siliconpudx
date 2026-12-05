@@ -30,16 +30,16 @@ end entity ext_sram;
 architecture bhv of ext_sram is
     type ram_t is array(0 to 2**WORDDEPTH - 1) of std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
-    signal ram : ram_t := (others => x"00000000");
+    signal ram : ram_t := (others => (others => '0'));
 begin
     seq: process(clk)
     begin
         if rising_edge(clk) then
             if en = '1' then
                 if wren = '1' then
-                    for i in 0 to WORDWIDTH-1 loop
-                        ram(to_integer(addr))(i) <= din(i) when mask(i) = '1';
-                    end loop;
+                    --for i in 0 to WORDWIDTH-1 loop
+                        ram(to_integer(addr)) <= din;
+                    --end loop;
                 else
                     dout <= ram(to_integer(addr));
                 end if;
