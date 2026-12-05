@@ -37,12 +37,12 @@ architecture rtl of PSRAMIf is
                 memory_clk: in std_logic;
                 pll_lock: in std_logic;
                 rst_n: in std_logic;
-                O_psram_ck: out std_logic;
-                O_psram_ck_n: out std_logic;
+                O_psram_ck: out std_logic_vector(0 downto 0);
+                O_psram_ck_n: out std_logic_vector(0 downto 0);
                 IO_psram_dq: inout std_logic_vector(7 downto 0);
-                IO_psram_rwds: inout std_logic;
-                O_psram_cs_n: out std_logic;
-                O_psram_reset_n: out std_logic;
+                IO_psram_rwds: inout std_logic_vector(0 downto 0);
+                O_psram_cs_n: out std_logic_vector(0 downto 0);
+                O_psram_reset_n: out std_logic_vector(0 downto 0);
                 wr_data: in std_logic_vector(31 downto 0);
                 rd_data: out std_logic_vector(31 downto 0);
                 rd_data_valid: out std_logic;
@@ -70,12 +70,12 @@ architecture rtl of PSRAMIf is
         -- PSRAM signals
             signal rst_n : std_logic;
             signal clk_i : std_ulogic;
-            signal O_psram_ck    : std_logic;
-            signal O_psram_ck_n  : std_logic;
+            signal O_psram_ck    : std_logic_vector(0 downto 0);
+            signal O_psram_ck_n  : std_logic_vector(0 downto 0);
             signal IO_psram_dq   : std_logic_vector(7 downto 0);
-            signal IO_psram_rwds : std_logic;
-            signal O_psram_cs_n  : std_logic;
-            signal O_psram_rst_n : std_logic;
+            signal IO_psram_rwds : std_logic_vector(0 downto 0);
+            signal O_psram_cs_n  : std_logic_vector(0 downto 0);
+            signal O_psram_rst_n : std_logic_vector(0 downto 0);
             signal ram_q  :  std_logic_vector(31 downto 0);
             signal ram_d  :  std_logic_vector(31 downto 0);
             signal ram_dv :  std_logic;
