@@ -28,6 +28,7 @@ entity UartTxIf is
         en  : in std_ulogic;
         i   : in std_ulogic_vector(UWW-1 downto 0);
         ack : in std_ulogic;
+        rdy : out std_ulogic;
         fin : out std_ulogic
     );
 end entity UartTxIf;
@@ -110,12 +111,14 @@ begin
             txen <= '0';
 
             fin <= '0';
+            rdy <= '0';
 
             case s is
                 when res => 
                     txn <= '1';
                     c <= (others => '0');
                 when nop => 
+                    rdy <= '1';
                 when ld  => txen <= '1';
                     id <= '1' & idly & '0'; -- start L | data | stop H; LSB
                 when sb  => txen <= '1';
