@@ -8,15 +8,23 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 use work.sm_pkg.all;
+use work.uart_pkg.all;
 use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity fpga_regtest is
+    generic(
+        CLK_HZ : natural := 27_000_000;
+        BAUD   : natural := 115200
+    );
     port (
         clk : in std_ulogic;
-        rst : in std_ulogic
+        rst : in std_ulogic;
         
+        -- UART Interface
+        rx: in  std_ulogic;
+        tx: out std_ulogic        
     );
 end entity fpga_regtest;
 
@@ -25,6 +33,15 @@ architecture rtl of fpga_regtest is
     signal re_addr   :  unsigned(WORDWIDTH-1 downto 0);
     signal re_i   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal re_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+    signal rx_av  :  std_ulogic;
+    signal rx_o   :  std_ulogic_vector(UWW-1 downto 0);
+    signal rx_ack :  std_ulogic;
+    signal tx_en  :  std_ulogic;
+    signal tx_i   :  std_ulogic_vector(UWW-1 downto 0);
+    signal tx_fin :  std_ulogic;
+    signal tx_rdy :  std_ulogic;
+
 begin
     i_RegisterBank : entity work.RegisterBank
         port map(
@@ -44,7 +61,39 @@ begin
             mm_o   => open,
             mm_d   => (others => '0')
     );
-    
-    
-    
+
+    i_RegisterUARTIf : entity work.RegisterUARTIf
+        port map(
+            clk     => clk,
+            rst     => rst,
+            rx_av   => rx_av,
+            rx_o    => rx_o,
+            rx_ack  => rx_ack,
+            tx_en   => tx_en,
+            tx_i    => tx_i,
+            tx_rdy  => tx_rdy,
+            re_cmd  => re_cmd,
+            re_addr => re_addr,
+            re_i    => re_i,
+            re_o    => re_o
+    );
+
+    i_UartIf : entity work.UartIf
+        generic map(
+            CLK_HZ => CLK_HZ,
+            BAUD   => BAUD
+        )
+        port map(
+            clk    => clk,
+            rst    => rst,
+            rx     => rx,
+            tx     => tx,
+            rx_av  => rx_av,
+            rx_o   => rx_o,
+            rx_ack => rx_ack,
+            tx_en  => tx_en,
+            tx_i   => tx_i,
+            tx_fin => tx_fin,
+            tx_rdy => tx_rdy
+    );
 end architecture rtl;
