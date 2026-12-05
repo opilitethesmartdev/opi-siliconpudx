@@ -83,6 +83,14 @@ begin
         begin
             case s is
                 when res =>
+                when idl =>
+                when pc  =>
+                when wa  =>
+                when wr  =>
+                when fd  =>
+                when rd  =>
+                when wt  =>
+                when tx  =>
                 when others =>
             end case;
         end process main;
