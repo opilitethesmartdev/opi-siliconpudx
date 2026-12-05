@@ -64,6 +64,4 @@ begin
             i   => enre,
             o   => ena
     );
-    
-    
 end architecture rtl;

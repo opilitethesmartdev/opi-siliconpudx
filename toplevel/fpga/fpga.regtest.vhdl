@@ -25,25 +25,30 @@ entity fpga_regtest is
         
         -- UART Interface
         rx: in  std_ulogic;
-        tx: out std_ulogic        
+        tx: out std_ulogic;
+
+        -- FPGA LED
+        led : out std_ulogic_vector(5 downto 0)
     );
 end entity fpga_regtest;
 
 architecture rtl of fpga_regtest is
-    signal re_cmd    :  std_ulogic_vector(1 downto 0);
-    signal re_addr   :  unsigned(WORDWIDTH-1 downto 0);
-    signal re_i   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal re_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal re_cmd  : std_ulogic_vector(1 downto 0);
+    signal re_addr : unsigned(WORDWIDTH-1 downto 0);
+    signal re_i    : std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal re_o    : std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-    signal rx_av  :  std_ulogic;
-    signal rx_o   :  std_ulogic_vector(UWW-1 downto 0);
-    signal rx_ack :  std_ulogic;
-    signal tx_en  :  std_ulogic;
-    signal tx_i   :  std_ulogic_vector(UWW-1 downto 0);
-    signal tx_fin :  std_ulogic;
-    signal tx_rdy :  std_ulogic;
+    signal rx_av  : std_ulogic;
+    signal rx_o   : std_ulogic_vector(UWW-1 downto 0);
+    signal rx_ack : std_ulogic;
+    signal tx_en  : std_ulogic;
+    signal tx_i   : std_ulogic_vector(UWW-1 downto 0);
+    signal tx_fin : std_ulogic;
+    signal tx_rdy : std_ulogic;
 
     signal rst_n, en : std_ulogic;
+    
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));   
 
 begin
     i_FPGAControlsIf : entity work.FPGAControlsIf
@@ -71,8 +76,8 @@ begin
             dout_a => open,
             dout_b => open,
             mm_i   => (others => (others => '0')),
-            mm_o   => open,
-            mm_d   => (others => '0')
+            mm_o   => mm_o,
+            mm_d   => x"0_0_0_0_0_0_0_1"
     );
 
     i_RegisterUARTIf : entity work.RegisterUARTIf
@@ -109,4 +114,6 @@ begin
             tx_fin => tx_fin,
             tx_rdy => tx_rdy
     );
+
+    led <= not(ena & mm_o(0)(4 downto 0));
 end architecture rtl;
