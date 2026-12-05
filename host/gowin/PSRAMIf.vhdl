@@ -162,7 +162,7 @@ begin
                     dout <= rdbuf;
                 else
                     find <= '0';
-                    
+
                     data_rdy <= '0';
                     dout <= (others => (others => '0'));
                 end if;
@@ -200,8 +200,8 @@ begin
         begin
             case s is
                 when res => sn <= idl;
-                when idl => sn <= wr when en = '1' and wren = '1'
-                             else rf when en = '1' and wren = '0'
+                when idl => sn <= wr when (en and wren and ram_cf) = '1'
+                             else rf when (en and (not wren) and ram_cf) = '1'
                              else idl;
                 when wr =>  sn <= res when cwff = PS_BURST_LEN-1 else wr;
                 when rf =>  sn <= ra;
