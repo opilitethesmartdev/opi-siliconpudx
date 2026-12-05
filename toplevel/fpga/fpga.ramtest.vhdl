@@ -45,8 +45,8 @@ architecture rtl of fpga_ramtest is
     signal ram_en   :  std_ulogic;
     signal ram_wren :  std_ulogic;
     signal ram_addr :  unsigned(WORDDEPTH-1 downto 0);
-    signal ram_din  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal ram_dout :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal ram_din  :  std_ulogic_vector(SM_DW-1 downto 0);
+    signal ram_dout :  std_ulogic_vector(SM_DW-1 downto 0);
 
     signal rst_n, en : std_ulogic; 
 
@@ -62,7 +62,7 @@ begin
 
     i_ext_sram : entity work.ext_sram
         generic map(
-            WORDWIDTH => WORDWIDTH,
+            WORDWIDTH => SM_DW,
             WORDDEPTH => WORDDEPTH
         )
         port map(

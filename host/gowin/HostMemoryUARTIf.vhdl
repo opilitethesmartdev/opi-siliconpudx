@@ -38,8 +38,8 @@ entity HostMemoryUARTIf is
         ram_en   : out std_ulogic;
         ram_wren : out std_ulogic;
         ram_addr : out unsigned(AW - 1 downto 0);
-        ram_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        ram_dout : in std_ulogic_vector(WORDWIDTH - 1 downto 0)
+        ram_din  : out std_ulogic_vector(SM_DW - 1 downto 0);
+        ram_dout : in std_ulogic_vector(SM_DW - 1 downto 0)
         
     );
 end entity HostMemoryUARTIf;
@@ -186,13 +186,13 @@ begin
                             if msgff(0) = x"FD" then -- instruction write
                                 ram_en <= '1';
                                 ram_wren <= '1';
-                                ram_addr <= unsigned(msg12merge(INSTD-1 downto 0));
+                                ram_addr <= unsigned(msg12merge(AW-1 downto 0));
                                 ram_din <= msgff(3) & msgff(4) & msgff(5);
                             end if;
                         when to_unsigned(3, CW) =>
                             if msgff(0) = x"FC" then -- instruction read
                                 ram_en <= '1';
-                                ram_addr <= unsigned(msg12merge(INSTD-1 downto 0));
+                                ram_addr <= unsigned(msg12merge(AW-1 downto 0));
                             end if;
                         when others =>
                     end case;
