@@ -152,5 +152,6 @@
       "target": "_1742_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
-  ]
+  ],
+  "CTS_MAX_CAP": 0.2
 }
