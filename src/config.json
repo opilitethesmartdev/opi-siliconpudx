@@ -79,6 +79,9 @@
   "MAGIC_EXT_ABSTRACT_CELLS": [
     "gf180mcu_fd_sc_mcu7t5v0__.*"
   ],
+  "EXTRA_EXCLUDED_CELLS": [
+    "gf180mcu_fd_sc_mcu7t5v0__dlyb_*"
+  ],
   "MAGIC_DRC_USE_GDS": false,
   "MAGIC_GDS_FLATGLOB": [
     "*$$*",
