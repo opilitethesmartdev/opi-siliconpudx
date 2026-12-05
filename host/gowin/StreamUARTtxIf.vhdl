@@ -24,7 +24,7 @@ entity StreamUARTtxIf is
         -- UART TX Application Interface
         tx_en  : out std_ulogic;
         tx_i   : out std_ulogic_vector(UWW-1 downto 0);
-        tx_ack : out std_ulogic;
+        tx_rdy : in  std_ulogic;
         tx_fin : in  std_ulogic;
 
         -- Application Interface
@@ -87,7 +87,6 @@ begin
                 bufn <= buf;
 
                 tx_en <= '0';
-                tx_ack <= '0';
                 tx_i <= (others => '0');
 
                 str_done <= '0';
@@ -102,7 +101,6 @@ begin
                         bufn <= str_buf;
                     when lda =>
                     when eva =>
-                        tx_ack <= '1';
                     when dly =>
                     when str =>
                         tx_en <= '1';
@@ -110,7 +108,6 @@ begin
 
                         c <= cff + 1;
                     when w4b =>
-                        --tx_ack <= tx_fin;
                     when fin =>
                         str_done <= '1';
                     when others =>

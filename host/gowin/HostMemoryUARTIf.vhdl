@@ -23,18 +23,16 @@ entity HostMemoryUARTIf is
         clk : in std_ulogic;
         rst : in std_ulogic;
         
-        -- RX Application Interface
-        msg_av  : in std_ulogic;
-        msg_len : in unsigned(CW-1 downto 0);
-        msg_ack : out std_ulogic;
-        msg     : in uart_t(0 to RBUFD-1);
+        -- UART RX Application Interface
+        rx_av  : in  std_ulogic;
+        rx_o   : in  std_ulogic_vector(UWW - 1 downto 0);
+        rx_ack : out std_ulogic;
 
-        -- TX Application Interface
-        str_en   : out std_ulogic;
-        str_len  : out unsigned(CW-1 - 1 downto 0);
-        str_buf  : out uart_t(0 to TBUFD-1);
-        str_ack  : out std_ulogic;
-        str_done : in  std_ulogic;
+        -- UART TX Application Interface
+        tx_en  : out std_ulogic;
+        tx_i   : out std_ulogic_vector(UWW-1 downto 0);
+        tx_rdy : in  std_ulogic;
+        tx_fin : in  std_ulogic;
         
         -- SRAM Interface
         ram_en   : out std_ulogic;
@@ -57,7 +55,59 @@ architecture rtl of HostMemoryUARTIf is
         signal len, lenff  : unsigned(CW-1 downto 0);
         signal msgn, msgff : uart_t(0 to RBUFD-1);
         signal str, strff  : uart_t(0 to TBUFD-1);
+
+    -- MB RX Interface
+        signal msg_av  :  std_ulogic;
+        signal msg_len :  unsigned(CW-1 downto 0);
+        signal msg_ack :  std_ulogic;
+        signal msg     :  uart_t(0 to BUFD-1);
+
+    -- MB TX Interface
+        signal str_en   :  std_ulogic;
+        signal str_len  :  unsigned(CW-1-1 downto 0);
+        signal str_buf  :  uart_t(0 to BUFD-1);
+        signal str_ack  :  std_ulogic;
+        signal str_done :  std_ulogic;
+
+
 begin
+    -- MB Interfaces
+        rxif : entity work.SimpleCmdUARTrxIf
+            generic map(
+                BUFD => RBUFD,
+                CW   => CW
+            )
+            port map(
+                clk     => clk,
+                rst     => rst,
+                rx_av   => rx_av,
+                rx_o    => rx_o,
+                rx_ack  => rx_ack,
+                msg_av  => msg_av,
+                msg_len => msg_len,
+                msg_ack => msg_ack,
+                msg     => msg
+        );
+
+        txif : entity work.StreamUARTtxIf
+            generic map(
+                BUFD => TBUFD,
+                CW   => CW
+            )
+            port map(
+                clk      => clk,
+                rst      => rst,
+                tx_en    => tx_en,
+                tx_i     => tx_i,
+                tx_rdy   => tx_rdy,
+                tx_fin   => tx_fin,
+                str_en   => str_en,
+                str_len  => str_len,
+                str_buf  => str_buf,
+                str_ack  => str_ack,
+                str_done => str_done
+        );
+
     -- FSM Processes
         ff: process(rst, clk)
         begin
