@@ -562,11 +562,11 @@
         o <= sync;
     end architecture bhv;
 
--- Two-stage long synchronizer
+-- Two-stage wide synchronizer
     library ieee;
     use ieee.std_logic_1164.all;
 
-    entity sync2l is
+    entity sync2w is
         generic(
             W : natural := 8
         );
@@ -577,9 +577,9 @@
             i : in  std_ulogic_vector(W-1 downto 0);
             o : out std_ulogic_vector(W-1 downto 0)
         );
-    end entity sync2l;
+    end entity sync2w;
 
-    architecture bhv of sync2l is
+    architecture bhv of sync2w is
         signal meta : std_ulogic_vector(W-1 downto 0) := (others => '0');
         signal sync : std_ulogic_vector(W-1 downto 0) := (others => '0');
     begin

@@ -55,7 +55,7 @@ architecture rtl of asic_harness is
                   := x"0_0_0_7_0_0_0_1";
 
 begin  
-    ensync : entity work.sync2l
+    ensync : entity work.sync2w
         generic map( W => 2)
         port map(
             clk => clk,
