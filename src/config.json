@@ -122,35 +122,35 @@
   "INSERT_ECO_BUFFERS": [
     {
       "target": "_1674_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1684_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1693_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1702_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1713_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1725_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1735_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     },
     {
       "target": "_1742_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_2"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
   ]
 }
