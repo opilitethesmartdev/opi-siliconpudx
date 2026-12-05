@@ -86,7 +86,7 @@ architecture rtl of PSRAMIf is
             signal ram_cf :  std_logic;
         -- Internal signals
             signal enfe : std_ulogic;
-            signal finff, finr, fins : std_ulogic;
+            signal fin, find : std_ulogic;
         
         -- Buffers
             signal rdbufn, rdbuf : psram_burst_t;
@@ -146,6 +146,28 @@ begin
                 i   => en,
                 o   => enfe
             );
+    
+    -- Logic-side Process
+        seq: process(rst, clk)
+        begin            
+            if rst = '1' then
+                find <= '0';
+                dout <= (others => (others => '0'));
+                data_rdy <= '0';
+            elsif rising_edge(clk) then
+                if fin = '1' then
+                    find <= '1';
+
+                    data_rdy <= '0';
+                    dout <= rdbuf;
+                else
+                    find <= '0';
+                    
+                    data_rdy <= '0';
+                    dout <= (others => (others => '0'));
+                end if;
+            end if;
+        end process seq;
 
     -- FSM Processes
         ff: process(rst, clk_i)
@@ -185,7 +207,7 @@ begin
                 when rf =>  sn <= ra;
                 when ra =>  sn <= rl when ram_dv = '1' else ra;
                 when rl =>  sn <= o when crff = PS_BURST_LEN-1 else rl;
-                when o  =>  sn <= res;
+                when o  =>  sn <= res when find = '1' else o;
                 when others => sn <= s;
             end case;
         end process fsm;
@@ -206,6 +228,8 @@ begin
             ram_addr <= (others => '0');
             ram_q    <= (others => '0');
             ram_mask <= (others => '0');
+
+            fin <= '0';
 
             case s is
                 when res => 
@@ -237,7 +261,7 @@ begin
                 when rl =>  
                     cw <= cwff + 1;
                     rdbufn(to_integer(cwff)) <= ram_d;
-                    fins <= '1' when cwff = PS_BURST_LEN-1;
+                    fin <= '1' when cwff = PS_BURST_LEN-1;
                 when o  =>  
                 when others =>
             end case;
