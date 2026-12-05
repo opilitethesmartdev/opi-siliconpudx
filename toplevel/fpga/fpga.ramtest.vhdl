@@ -84,7 +84,7 @@ begin
         )
         port map(
             clk      => clk,
-            rst      => rst,
+            rst      => rst_n,
             rx_av    => rx_av,
             rx_o     => rx_o,
             rx_ack   => rx_ack,
