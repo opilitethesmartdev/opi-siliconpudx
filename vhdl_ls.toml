@@ -4,6 +4,7 @@ lib.files = [
   "test/*.vhdl",
   "tb/*.vhdl",
   "toplevel/*.vhdl",
+  "toplevel/**/*.vhdl",
   "components/*.vhdl",
   "components/**/*.vhdl",
   "modules/*.vhdl",
@@ -11,7 +12,6 @@ lib.files = [
   "modules/**/**/*.vhdl",
   "host/*.vhdl",  
   "host/**/*.vhdl",  
-  "toplevel/ext_sram.vhdl",
 ]
 
 lib.exclude = [
