@@ -1,13 +1,13 @@
 ----------------------------------------------------------------------------
 -- Project		:	OPI-siliconPUdx
 -- Authors		:	opilitethesmartdev
--- Description	:	FPGA Enable button interface
+-- Description	:	FPGA Control Buttons Interface
 ----------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity FPGAEnableIf is
+entity FPGAControlsIf is
     port (
         clk : in std_ulogic;
         rst_i : in std_ulogic;
@@ -15,11 +15,10 @@ entity FPGAEnableIf is
 
         rst : out std_ulogic;
         ena : out std_ulogic
-        
     );
-end entity FPGAEnableIf;
+end entity FPGAControlsIf;
 
-architecture rtl of FPGAEnableIf is
+architecture rtl of FPGAControlsIf is
     signal rst_n, rst_ns : std_ulogic;
     signal en_n, en_ns : std_ulogic;
     signal enre : std_ulogic;

@@ -21,6 +21,7 @@ entity fpga_regtest is
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
+        ena : in std_ulogic;
         
         -- UART Interface
         rx: in  std_ulogic;
@@ -42,11 +43,23 @@ architecture rtl of fpga_regtest is
     signal tx_fin :  std_ulogic;
     signal tx_rdy :  std_ulogic;
 
+    signal rst_n, en : std_ulogic;
+
 begin
+    i_FPGAControlsIf : entity work.FPGAControlsIf
+        port map(
+            clk   => clk,
+            rst_i => rst,
+            ena_i => ena,
+            rst   => rst_n,
+            ena   => en
+    );
+
+
     i_RegisterBank : entity work.RegisterBank
         port map(
             clk    => clk,
-            rst    => rst,
+            rst    => rst_n,
             cmd    => re_cmd,
             addr   => re_addr,
             din    => re_i,
@@ -65,7 +78,7 @@ begin
     i_RegisterUARTIf : entity work.RegisterUARTIf
         port map(
             clk     => clk,
-            rst     => rst,
+            rst     => rst_n,
             rx_av   => rx_av,
             rx_o    => rx_o,
             rx_ack  => rx_ack,
@@ -85,7 +98,7 @@ begin
         )
         port map(
             clk    => clk,
-            rst    => rst,
+            rst    => rst_n,
             rx     => rx,
             tx     => tx,
             rx_av  => rx_av,
