@@ -25,9 +25,7 @@ entity RegisterUARTIf is
         -- UART TX Application Interface
         tx_en  : out std_ulogic;
         tx_i   : out std_ulogic_vector(UWW-1 downto 0);
-        tx_ack : out std_ulogic;
         tx_rdy : in  std_ulogic;
-        tx_fin : in  std_ulogic;
 
         -- Register bank interface
         re_cmd  : out std_ulogic_vector(1 downto 0);
@@ -46,6 +44,10 @@ architecture rtl of RegisterUARTIf is
     -- State signals
         signal cmdv : std_ulogic;
         signal cmd, cmdff : std_ulogic;
+
+    -- Buffers
+        signal rxn, rxff : uart_t(0 to 2);
+        signal txn, txff : std_ulogic_vector(UWW-1 downto 0);
 begin
     -- FSM Processes
         ff: process(rst, clk)
@@ -53,11 +55,15 @@ begin
             if rst = '1' then
                 s <= res;
 
-                cmdff <= (others => '0');
+                cmdff <= '0';
+                rxff <= (others => (others => '0'));
+                txff <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
                 cmdff <= cmd;
+                rxff <= rxn;
+                txff <= txn;
             end if;
         end process ff;
         
@@ -70,7 +76,7 @@ begin
                 when wa  => sn <= wd when (rx_av and cmdff) = '1'
                              else fd when (rx_av and not cmdff) = '1'
                              else wa;
-                when wr  => sn <= fd when rx_av = '1' else wr;
+                when wd  => sn <= fd when rx_av = '1' else wd;
                 when fd  => sn <= rd;
                 when rd  => sn <= wt;
                 when wt  => sn <= tx when tx_rdy = '1' else wt;
@@ -81,16 +87,51 @@ begin
         
         main: process(all)
         begin
+            rx_ack <= '0';
+
+            rxn <= rxff;
+            txn <= txff;
+
+            re_cmd  <= "00";
+            re_addr <= (others => '0');
+            re_i    <= (others => '0');
+
+            tx_en <= '0';
+            tx_i  <= (others => '0');
+
             case s is
                 when res =>
                 when idl =>
                 when pc  =>
+                    rx_ack <= '1';
+                    rxn(0) <= rx_o;
+
+                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101" else '0';
                 when wa  =>
-                when wr  =>
+                when wd  =>
                 when fd  =>
+                    case rxff(0) is
+                        when x"5A" =>
+                            re_cmd  <= "10";
+                            re_addr <= unsigned(rxff(1));
+                        when x"5B" =>
+                            re_cmd  <= "01";
+                            re_addr <= unsigned(rxff(1));
+                            re_i    <= rxff(2);
+                        when others =>
+                    end case;
                 when rd  =>
+                    case rxff(0) is
+                        when x"5A" =>
+                            txn <= re_o;
+                        when x"5B" =>
+                            txn <= x"FF";
+                        when others =>
+                    end case;
                 when wt  =>
                 when tx  =>
+                    tx_en <= '1';
+                    tx_i  <= txff;
                 when others =>
             end case;
         end process main;
