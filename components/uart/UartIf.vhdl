@@ -33,8 +33,8 @@ entity UartIf is
         -- TX Application Interface
         tx_en  : in std_ulogic;
         tx_i   : in std_ulogic_vector(UWW-1 downto 0);
-        tx_ack : in std_ulogic;
-        tx_fin : out std_ulogic
+        tx_fin : out std_ulogic;
+        tx_rdy : out std_ulogic
     );
 end entity UartIf;
 
@@ -51,8 +51,8 @@ begin
             tx  => tx,
             en  => tx_en,
             i   => tx_i,
-            ack => tx_ack,
-            fin => tx_fin
+            fin => tx_fin,
+            rdy => tx_rdy
     );
     rxif : entity work.UartRxIf
         generic map(
