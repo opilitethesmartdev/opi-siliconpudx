@@ -115,5 +115,5 @@ begin
             tx_rdy => tx_rdy
     );
 
-    led <= not(ena & mm_o(0)(4 downto 0));
+    led <= not(en & mm_o(0)(4 downto 0));
 end architecture rtl;

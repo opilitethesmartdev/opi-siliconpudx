@@ -38,7 +38,7 @@ end entity RegisterUARTIf;
 
 architecture rtl of RegisterUARTIf is
     -- FSM Signals
-        type s_t is (res, idl, pc, wa, wd, fd, rd, wt, tx);
+        type s_t is (res, idl, pc, wa, la, wd, ld, fd, rd, wt, tx);
         signal s, sn : s_t;
     
     -- State signals
@@ -73,10 +73,10 @@ begin
                 when res => sn <= idl;
                 when idl => sn <= pc when rx_av = '1' else idl;
                 when pc  => sn <= wa when cmdv = '1' else res;
-                when wa  => sn <= wd when (rx_av and cmdff) = '1'
-                             else fd when (rx_av and not cmdff) = '1'
-                             else wa;
-                when wd  => sn <= fd when rx_av = '1' else wd;
+                when wa  => sn <= la when rx_av = '1' else wa;
+                when la  => sn <= wd when cmdff = '1' else fd;
+                when wd  => sn <= ld when rx_av = '1' else wd;
+                when ld  => sn <= fd;
                 when fd  => sn <= rd;
                 when rd  => sn <= wt;
                 when wt  => sn <= tx when tx_rdy = '1' else wt;
@@ -91,6 +91,7 @@ begin
 
             rxn <= rxff;
             txn <= txff;
+            cmd <= cmdff;
 
             re_cmd  <= "00";
             re_addr <= (others => '0');
@@ -103,14 +104,26 @@ begin
 
             case s is
                 when res =>
+                    rxn <= (others => (others => '0'));
+                    txn <= (others => '0');
+                    cmd <= '0';
                 when idl =>
                 when pc  =>
                     rx_ack <= '1';
                     rxn(0) <= rx_o;
 
-                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101" else '0';
+                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101";
+                    cmd <= rx_o(0) when cmdv = '1';
                 when wa  =>
+                when la  =>
+                    rx_ack <= '1';
+
+                    rxn(1) <= rx_o;
                 when wd  =>
+                when ld  =>
+                    rx_ack <= '1';
+
+                    rxn(2) <= rx_o;
                 when fd  =>
                     case rxff(0) is
                         when x"5A" =>
