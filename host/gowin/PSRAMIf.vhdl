@@ -255,14 +255,14 @@ begin
                 when rf =>  
                     ram_en <= '1';
                     ram_addr <= std_logic_vector(adff);
-                    cw <= cwff + 1;
+                    cr <= crff + 1;
                 when ra =>  
                     rdbufn(0) <= ram_d;
                 when rl =>  
-                    cw <= cwff + 1;
-                    rdbufn(to_integer(cwff)) <= ram_d;
-                    fin <= '1' when cwff = PS_BURST_LEN-1;
-                when o  =>  
+                    cr <= crff + 1;
+                    rdbufn(to_integer(crff)) <= ram_d;
+                    fin <= '1' when crff = PS_BURST_LEN-1;
+                when o  =>
                 when others =>
             end case;
         end process main;
