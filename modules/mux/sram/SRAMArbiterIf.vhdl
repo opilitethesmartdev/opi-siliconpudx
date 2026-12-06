@@ -12,6 +12,9 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity SRAMArbiterIf is
+    generic(
+        AW : natural := 8
+    );
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
@@ -23,21 +26,21 @@ entity SRAMArbiterIf is
         -- Source Interface
         ram_en   : out std_ulogic;
         ram_wren : out std_ulogic;
-        ram_addr : out unsigned(INSTD - 1 downto 0);
+        ram_addr : out unsigned(AW - 1 downto 0);
         ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         
         -- Interface A
         ram_a_en   : in std_ulogic;
         ram_a_wren : in std_ulogic;
-        ram_a_addr : in unsigned(INSTD - 1 downto 0);
+        ram_a_addr : in unsigned(AW - 1 downto 0);
         ram_a_din  : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_a_dout : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         
         -- Interface B
         ram_b_en   : in std_ulogic;
         ram_b_wren : in std_ulogic;
-        ram_b_addr : in unsigned(INSTD - 1 downto 0);
+        ram_b_addr : in unsigned(AW - 1 downto 0);
         ram_b_din  : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_b_dout : out std_ulogic_vector(IBWIDTH - 1 downto 0)
     );

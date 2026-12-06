@@ -12,27 +12,30 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity SRAMMuxIf is
+    generic(
+        AW : natural := 8
+    );
     port (
         sel : in std_ulogic;
         
         -- Source Interface
         ram_en   : out std_ulogic;
         ram_wren : out std_ulogic;
-        ram_addr : out unsigned(INSTD - 1 downto 0);
+        ram_addr : out unsigned(AW - 1 downto 0);
         ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         
         -- Interface 0
         ram_0_en   : in std_ulogic;
         ram_0_wren : in std_ulogic;
-        ram_0_addr : in unsigned(INSTD - 1 downto 0);
+        ram_0_addr : in unsigned(AW - 1 downto 0);
         ram_0_din  : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_0_dout : out std_ulogic_vector(IBWIDTH - 1 downto 0);
         
         -- Interface 1
         ram_1_en   : in std_ulogic;
         ram_1_wren : in std_ulogic;
-        ram_1_addr : in unsigned(INSTD - 1 downto 0);
+        ram_1_addr : in unsigned(AW - 1 downto 0);
         ram_1_din  : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_1_dout : out std_ulogic_vector(IBWIDTH - 1 downto 0)
     );
