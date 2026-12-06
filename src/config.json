@@ -168,6 +168,10 @@
     {
       "target": "_1759_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "i_asic_harness.i_toplevel.regb.sram.dp_sram/q1[7]",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
   ],
   "STA_EXTRA_CORNER_TCL_FILE": "dir::sta_clock_root_exceptions.tcl"
