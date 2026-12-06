@@ -64,6 +64,8 @@ begin
             dmi         => dmi,
             pin_o       => pin_o,
             pin_i       => pin_i,
+            rx          => rx,
+            tx          => tx,
             t3_x       => open,
             t3_a       => open,
             t3_b       => open,
