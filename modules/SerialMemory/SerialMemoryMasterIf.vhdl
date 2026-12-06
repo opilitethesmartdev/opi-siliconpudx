@@ -119,6 +119,6 @@ begin
         end process main;
 
     -- Combinatorial logic
-        sen <= '0' when cmd(1) = '1' or s = res or s = idl or s = fin else '1';
+        sen <= '1' when cmd(1) = '1' else '0' when s = res or s = idl or s = fin else '1';
         ten <= sen;
 end architecture rtl;

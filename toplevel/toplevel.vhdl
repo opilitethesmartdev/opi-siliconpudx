@@ -250,5 +250,5 @@ begin
 
     exu_en <= pe;-- or adve;
 
-    sif_pre <= or pc_cmd;
+    sif_pre <= (or pc_cmd) or adve;
 end architecture rtl;
