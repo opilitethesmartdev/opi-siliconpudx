@@ -118,6 +118,7 @@ begin
 
     -- sPUdx
         i_asic_harness : entity work.asic_harness
+            generic map (CLK_HZ => 27_000_000)
             port map(
                 clk         => clk,
                 rst         => rst_n,

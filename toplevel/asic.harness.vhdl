@@ -14,6 +14,9 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity asic_harness is
+    generic(
+        CLK_HZ : natural := 25_000_000
+    );
     port(
         -- Fundamental signals
         clk : in std_ulogic;
@@ -151,6 +154,25 @@ begin
             rx_1     => mm_i(11),
             tx_1     => mm_o(9)
     );
+
+i_UartIf : entity work.UartIf
+    generic map(
+        CLK_HZ => CLK_HZ,
+        BAUD   => 115200
+    )
+    port map(
+        clk    => clk,
+        rst    => rst,
+        rx     => rx,
+        tx     => tx,
+        rx_av  => rx_av,
+        rx_o   => rx_o,
+        rx_ack => rx_ack,
+        tx_en  => tx_en,
+        tx_i   => tx_i,
+        tx_fin => tx_fin,
+        tx_rdy => tx_rdy
+);
 
 
 
