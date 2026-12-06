@@ -62,7 +62,6 @@ architecture rtl of asic_harness is
     signal ru_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal ru_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-    signal sel      :  std_ulogic;
     signal rx_av    :  std_ulogic;
     signal rx_o     :  std_ulogic_vector(UWW-1 downto 0);
     signal rx_ack   :  std_ulogic;
