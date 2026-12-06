@@ -51,7 +51,7 @@ architecture rtl of toplevel is
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
-        signal enre       :  std_ulogic;
+        signal enre, enrst, ena :  std_ulogic;
 
     -- Register bank source
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
@@ -98,7 +98,7 @@ architecture rtl of toplevel is
 
 
 begin
-    -- Low level entities
+    -- Signal primitives
         enedge : entity work.edgendr
             generic map(
                 polarity => "rising"
@@ -109,6 +109,15 @@ begin
                 i   => en,
                 o   => enre
         );
+
+        enff : entity work.sr_ff
+            port map(
+                clk => clk,
+                s   => enre,
+                r   => enrst,
+                o   => ena
+        ); enrst <= (or o) or rst;
+
 
     -- State Entities
         phaseif : entity work.FSMPhaseIf
@@ -121,7 +130,7 @@ begin
             port map(
                 clk => clk,
                 rst => rst,
-                en  => en,
+                en  => ena,
                 p   => p
             );
         pf <= '1' when p.o = f else '0';
@@ -167,7 +176,7 @@ begin
     -- Multiplexers
         regb_mux : entity work.RegBankMuxIf
             port map(
-                sel        => en,
+                sel        => ena,
                 reg_cmd    => reg_cmd,
                 reg_addr   => reg_addr,
                 reg_i      => reg_i,

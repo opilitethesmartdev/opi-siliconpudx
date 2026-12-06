@@ -155,24 +155,24 @@ begin
             tx_1     => mm_o(9)
     );
 
-i_UartIf : entity work.UartIf
-    generic map(
-        CLK_HZ => CLK_HZ,
-        BAUD   => 115200
-    )
-    port map(
-        clk    => clk,
-        rst    => rst,
-        rx     => rx,
-        tx     => tx,
-        rx_av  => rx_av,
-        rx_o   => rx_o,
-        rx_ack => rx_ack,
-        tx_en  => tx_en,
-        tx_i   => tx_i,
-        tx_fin => tx_fin,
-        tx_rdy => tx_rdy
-);
+    i_UartIf : entity work.UartIf
+        generic map(
+            CLK_HZ => CLK_HZ,
+            BAUD   => 115200
+        )
+        port map(
+            clk    => clk,
+            rst    => rst,
+            rx     => rx,
+            tx     => tx,
+            rx_av  => rx_av,
+            rx_o   => rx_o,
+            rx_ack => rx_ack,
+            tx_en  => tx_en,
+            tx_i   => tx_i,
+            tx_fin => tx_fin,
+            tx_rdy => tx_rdy
+    );
 
 
 
