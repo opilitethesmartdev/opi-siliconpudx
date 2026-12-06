@@ -80,7 +80,8 @@
     "gf180mcu_fd_sc_mcu7t5v0__.*"
   ],
   "EXTRA_EXCLUDED_CELLS": [
-    "gf180mcu_fd_sc_mcu7t5v0__dly*"
+    "gf180mcu_fd_sc_mcu7t5v0__dly*",
+    "gf180mcu_fd_sc_mcu7t5v0__buf_1"
   ],
   "MAGIC_DRC_USE_GDS": false,
   "MAGIC_GDS_FLATGLOB": [
@@ -152,6 +153,5 @@
       "target": "_2611_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
-  ],
-  "MAX_FANOUT_CONSTRAINT": 6
+  ]
 }
