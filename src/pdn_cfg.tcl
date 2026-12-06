@@ -32,6 +32,40 @@ foreach inst_name $sram_write_data_resize_targets {
 
 
 
+
+# Increase drive on the heavily loaded instruction/register output flops.
+# DFFRNQ_2 has the same clock input capacitance as DFFRNQ_1, with a stronger
+# Q output. The targets are checked against the synthesized cell before swap.
+set high_fanout_flop_targets {
+    _2080_
+    _2090_
+    _2091_
+    _2092_
+    _2095_
+    _2100_
+    _2103_
+}
+foreach inst_name $high_fanout_flop_targets {
+    set inst [sta::find_instance $inst_name]
+    if {$inst eq "NULL"} {
+        error "High-fanout flop resize: instance '$inst_name' was not found"
+    }
+
+    set current_cell [$inst liberty_cell]
+    if {$current_cell eq "NULL"} {
+        error "High-fanout flop resize: '$inst_name' has no Liberty cell"
+    }
+    set current_master [sta::get_name $current_cell]
+    if {$current_master ne "gf180mcu_fd_sc_mcu7t5v0__dffrnq_1"} {
+        error "High-fanout flop resize: '$inst_name' expected dffrnq_1, found '$current_master'"
+    }
+
+    if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__dffrnq_2]} {
+        error "High-fanout flop resize: replacement failed for '$inst_name'"
+    }
+    puts "\[INFO\] High-fanout flop resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__dffrnq_2"
+}
+
 define_pdn_grid \
     -macro \
     -instances { \
