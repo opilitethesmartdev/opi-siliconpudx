@@ -152,5 +152,6 @@
       "target": "_2611_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
-  ]
+  ],
+  "MAX_FANOUT_CONSTRAINT": 4
 }
