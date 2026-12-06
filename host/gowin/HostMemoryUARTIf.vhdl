@@ -43,7 +43,7 @@ entity HostMemoryUARTIf is
     );
 end entity HostMemoryUARTIf;
 
-architecture rtl of HostMemoryUARTIf is    
+architecture rtl of HostMemoryUARTIf is
     -- FSM Signals
         type s_t is (res, nop, lda, opf, opr, wb, w4f);
         signal s, sn : s_t;
@@ -141,8 +141,12 @@ begin
         
         main: process(all)
             variable msg12merge : std_ulogic_vector(UWW*2-1 downto 0);
+            variable WR_LEN : unsigned(CW-1 downto 0);
+            variable RD_LEN : unsigned(CW-1 downto 0);
         begin
             msg12merge := msgff(1) & msgff(2);
+            WR_LEN := to_unsigned(7, CW);
+            RD_LEN := to_unsigned(3, CW);
 
             str <= strff;
             len <= lenff;
@@ -176,15 +180,15 @@ begin
                                     -- or msg(0) = x"FE")
                                 else '0';
                 when opf =>
-                    case lenff is
-                        when to_unsigned(7, CW) =>
+                    case to_integer(lenff) is
+                        when 7 =>
                             if msgff(0) = x"FD" then -- instruction write
                                 ram_en <= '1';
                                 ram_wren <= '1';
                                 ram_addr <= unsigned(msg12merge(AW-1 downto 0));
                                 ram_din <= msgff(3) & msgff(4) & msgff(5);
                             end if;
-                        when to_unsigned(3, CW) =>
+                        when 3 =>
                             if msgff(0) = x"FC" then -- instruction read
                                 ram_en <= '1';
                                 ram_addr <= unsigned(msg12merge(AW-1 downto 0));
@@ -192,8 +196,8 @@ begin
                         when others =>
                     end case;
                 when opr =>
-                    case lenff is
-                        when to_unsigned(3, CW) =>
+                    case to_integer(lenff) is
+                        when 3 =>
                             if msgff(0) = x"FC" then -- instruction read
                                 str(0) <= ram_dout(UWW*3-1 downto UWW*2);
                                 str(1) <= ram_dout(UWW*2-1 downto UWW*1);
@@ -202,14 +206,14 @@ begin
                         when others =>
                     end case;
                 when wb  =>
-                    case lenff is
-                        when to_unsigned(7, CW) =>
+                    case to_integer(lenff) is
+                        when 7 =>
                             if msgff(0) = x"FD" then -- instruction write
                                 str_en <= '1';
                                 str_len <= to_unsigned(1, CW-1);
                                 str_buf <= (others => (others => '1'));
                             end if;
-                        when to_unsigned(3, CW) =>
+                        when 3 =>
                             if msgff(0) = x"FC" then -- instruction read
                                 str_en <= '1';
                                 str_len <= to_unsigned(3, CW-1);

@@ -83,12 +83,6 @@ architecture rtl of fpga_harness is
             signal req_ack :  std_ulogic_vector(1 downto 0);
             signal req_ins :  std_ulogic_vector(SM_DW-1 downto 0);
 
-    -- Register Bank signals
-        signal re_cmd      :  std_ulogic_vector(1 downto 0);
-        signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
-        signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
     -- UART Interface signals
         signal rx_av  : std_ulogic;
         signal rx_o   : std_ulogic_vector(UWW-1 downto 0);
@@ -114,7 +108,8 @@ begin
                 rst => rst,
                 i   => sel_n,
                 o   => sel_s
-        ); sel_n <= not sel;
+        ); 
+        sel_n <= not sel;
 
     -- sPUdx
         i_asic_harness : entity work.asic_harness
