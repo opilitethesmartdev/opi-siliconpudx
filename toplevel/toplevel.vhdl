@@ -48,6 +48,9 @@ architecture rtl of toplevel is
         signal c_n      : std_ulogic; -- negative clock
         signal p        : phase_rec_t;
 
+        signal flag : std_ulogic_vector(1 downto 0);
+        --signal frst : std_ulogic;
+
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
@@ -116,7 +119,20 @@ begin
                 s   => enre,
                 r   => enrst,
                 o   => ena
-        ); enrst <= (or o) or rst;
+        ); enrst <= (or flag) or rst;
+
+        o_dff : entity work.den_ffn
+            generic map(
+                W => 2
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                en  => ena,
+                i   => flag,
+                o   => o
+        ); --frst <= rst or enre;
+
 
 
     -- State Entities
@@ -197,7 +213,7 @@ begin
                 clk    => clk,
                 rst    => arif_rst,
                 en     => arif_en,
-                flag   => o,
+                flag   => flag,
                 rd_a   => rs_rd_a,
                 rd_b   => rs_rd_b,
                 addr_a => rs_addr_a,
