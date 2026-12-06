@@ -44,6 +44,7 @@ architecture rtl of RegisterUARTIf is
     -- State signals
         signal cmdv : std_ulogic;
         signal cmd, cmdff : std_ulogic;
+        signal p, pff : std_ulogic;
 
     -- Buffers
         signal rxn, rxff : uart_t(0 to 2);
@@ -55,15 +56,17 @@ begin
             if rst = '1' then
                 s <= res;
 
+                pff   <= '0';
                 cmdff <= '0';
-                rxff <= (others => (others => '0'));
-                txff <= (others => '0');
+                rxff  <= (others => (others => '0'));
+                txff  <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
+                pff   <= p;
                 cmdff <= cmd;
-                rxff <= rxn;
-                txff <= txn;
+                rxff  <= rxn;
+                txff  <= txn;
             end if;
         end process ff;
         
@@ -77,7 +80,7 @@ begin
                 when la  => sn <= wd when cmdff = '1' else fd;
                 when wd  => sn <= ld when rx_av = '1' else wd;
                 when ld  => sn <= fd;
-                when fd  => sn <= rd;
+                when fd  => sn <= rd when pff = '1' else fd;
                 when rd  => sn <= wt;
                 when wt  => sn <= tx when tx_rdy = '1' else wt;
                 when tx  => sn <= res;
@@ -92,6 +95,7 @@ begin
             rxn <= rxff;
             txn <= txff;
             cmd <= cmdff;
+            p <= pff;
 
             re_cmd  <= "00";
             re_addr <= (others => '0');
@@ -107,6 +111,7 @@ begin
                     rxn <= (others => (others => '0'));
                     txn <= (others => '0');
                     cmd <= '0';
+                    p <= '0';
                 when idl =>
                 when pc  =>
                     rx_ack <= '1';
@@ -125,6 +130,7 @@ begin
 
                     rxn(2) <= rx_o;
                 when fd  =>
+                    p <= '1';
                     case rxff(0) is
                         when x"5A" =>
                             re_cmd  <= "10";
@@ -136,6 +142,7 @@ begin
                         when others =>
                     end case;
                 when rd  =>
+                    p <= '0';
                     case rxff(0) is
                         when x"5A" =>
                             txn <= re_o;
