@@ -9,10 +9,14 @@ use ieee.numeric_std.all;
 
 use work.sm_pkg.all;
 use work.core_pkg.all;
+use work.uart_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity fpga_harness is
+    generic(
+        AW : natural := 8
+    );
     port(
         -- Fundamental signals
         clk : in std_ulogic;
@@ -34,112 +38,168 @@ entity fpga_harness is
 end entity fpga_harness;
 
 architecture rtl of fpga_harness is
-    signal o   : std_ulogic_vector(1 downto 0);
-    signal eni : std_ulogic_vector(1 downto 0);
+    signal o, eni : std_ulogic_vector(1 downto 0);
+    signal rst_n, ena  :  std_ulogic;
 
-    signal rst_n, rsts  :  std_ulogic;
-    signal ena, enfe :  std_ulogic;
+    -- SRAM Signals
+        -- Source SRAM
+            signal ram_sel  :  std_ulogic;
+            signal ram_en   :  std_ulogic;
+            signal ram_wren :  std_ulogic;
+            signal ram_addr :  unsigned(AW-1 downto 0);
+            signal ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+            signal ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
-    -- Source SRAM
-    signal ram_sel  :  std_ulogic;
-    signal ram_en   :  std_ulogic;
-    signal ram_wren :  std_ulogic;
-    signal ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal ram_addr :  unsigned(INSTD-1 downto 0);
-    signal ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+        -- Toplevel SRAM Access
+            signal ram_a_en   :  std_ulogic;
+            signal ram_a_wren :  std_ulogic;
+            signal ram_a_addr :  unsigned(AW-1 downto 0);
+            signal ram_a_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+            signal ram_a_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
 
-    -- Toplevel SRAM Access
-    signal ram_a_en   :  std_ulogic;
-    signal ram_a_wren :  std_ulogic;
-    signal ram_a_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal ram_a_addr :  unsigned(INSTD-1 downto 0);
-    signal ram_a_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal ram_a_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
-
-    -- Host Serial Converter SRAM Access
-    signal hsc_ram_en   :  std_ulogic;
-    signal hsc_ram_wren :  std_ulogic;
-    signal hsc_ram_mask :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal hsc_ram_addr :  unsigned(INSTD-1 downto 0);
-    signal hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-    signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+        -- Host Serial Communication SRAM Access
+            signal hsc_ram_en   :  std_ulogic;
+            signal hsc_ram_wren :  std_ulogic;
+            signal hsc_ram_addr :  unsigned(AW-1 downto 0);
+            signal hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
+            signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
     
     -- MMIO GPIO
-    signal pin_on : std_ulogic_vector(MM_PINO_W-1 downto 0);
-    signal pin_in : std_ulogic_vector(MM_PINI_W-1 downto 0);
+        signal pin_on : std_ulogic_vector(MM_PINO_W-1 downto 0);
+        signal pin_in : std_ulogic_vector(MM_PINI_W-1 downto 0);
 
-    -- Memory Interface
-    signal ten :  std_ulogic;
-    signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
-    signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
-        signal doem :  std_ulogic_vector(SM_W-1 downto 0);
-        signal does :  std_ulogic_vector(SM_W-1 downto 0);
+    -- Serial memory signals
+        -- Memory Interface
+            signal ten :  std_ulogic;
+            signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
+            signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
+                signal doem :  std_ulogic_vector(SM_W-1 downto 0);
+                signal does :  std_ulogic_vector(SM_W-1 downto 0);
 
-    signal re_cmd      :  std_ulogic_vector(1 downto 0);
-    signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
-    signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        -- Request Application Interface
+            signal req_en  :  std_ulogic;
+            signal req_ad  :  std_ulogic_vector(SM_AW-1 downto 0);
+            signal req_ack :  std_ulogic_vector(1 downto 0);
+            signal req_ins :  std_ulogic_vector(SM_DW-1 downto 0);
+
+    -- Register Bank signals
+        signal re_cmd      :  std_ulogic_vector(1 downto 0);
+        signal re_addr     :  unsigned(WORDWIDTH-1 downto 0);
+        signal re_i        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal re_o        :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+    -- UART Interface signals
+        signal rx_av  : std_ulogic;
+        signal rx_o   : std_ulogic_vector(UWW-1 downto 0);
+        signal rx_ack : std_ulogic;
+
+        signal tx_en  : std_ulogic;
+        signal tx_i   : std_ulogic_vector(UWW-1 downto 0);
+        signal tx_fin : std_ulogic;
+        signal tx_rdy : std_ulogic;
       
 begin
-    i_asic_harness : entity work.asic_harness
-        port map(
-            clk         => clk,
-            rst         => rst_n,
-            en          => eni,
-            o           => o,
-            re_cmd      => re_cmd,
-            re_addr     => re_addr,
-            re_i        => re_i,
-            re_o        => re_o,
-            ten         => ten,
-            doe         => doem,
-            dmo         => dmo,
-            dmi         => dmi,
-            pin_o       => pin_on,
-            pin_i       => pin_in
-        );
+    -- sPUdx
+        i_asic_harness : entity work.asic_harness
+            port map(
+                clk         => clk,
+                rst         => rst_n,
+                en          => eni,
+                o           => o,
+                re_cmd      => re_cmd,
+                re_addr     => re_addr,
+                re_i        => re_i,
+                re_o        => re_o,
+                ten         => ten,
+                doe         => doem,
+                dmo         => dmo,
+                dmi         => dmi,
+                pin_o       => pin_on,
+                pin_i       => pin_in
+            );
 
-    i_SerialMemorySlaveIf : entity work.SerialMemorySlaveIf
-        port map(
-            clk      => clk,
-            rst      => rst,
-            ten      => ten,
-            doe      => does,
-            dso      => dmi,
-            dsi      => dmo,
-            ram_en   => ram_a_en,
-            ram_wren => ram_a_wren,
-            ram_mask => ram_a_mask,
-            ram_addr => ram_a_addr,
-            ram_din  => ram_a_din,
-            ram_dout => ram_a_dout
-        );
+    -- UART If
+        i_HostMemoryUARTIf : entity work.HostMemoryUARTIf
+            generic map(
+                AW    => AW,
+                CW    => 5,
+                RBUFD => 8,
+                TBUFD => 8
+            )
+            port map(
+                clk      => clk,
+                rst      => rst_n,
+                rx_av    => rx_av,
+                rx_o     => rx_o,
+                rx_ack   => rx_ack,
+                tx_en    => tx_en,
+                tx_i     => tx_i,
+                tx_rdy   => tx_rdy,
+                tx_fin   => tx_fin,
+                ram_en   => ram_en,
+                ram_wren => ram_wren,
+                ram_addr => ram_addr,
+                ram_din  => ram_din,
+                ram_dout => ram_dout
+            );
 
-    --i_HostUARTIf : entity work.HostUARTIf
-    --    generic map(
-    --        CLK_HZ => 27_000_000,
-    --        BAUD   => 115200
-    --    )
-    --    port map(
-    --        clk      => clk,
-    --        rst      => rst,
-    --        rx       => rx,
-    --        tx       => tx,
-    --        ram_en   => hsc_ram_en,
-    --        ram_wren => hsc_ram_wren,
-    --        ram_mask => hsc_ram_mask,
-    --        ram_addr => hsc_ram_addr,
-    --        ram_din  => hsc_ram_din,
-    --        ram_dout => hsc_ram_dout,
-    --        re_cmd   => re_cmd,
-    --        re_addr  => re_addr,
-    --        re_i     => re_i,
-    --        re_o     => re_o
-    --    );
+        i_UartIf : entity work.UartIf
+            generic map(
+                CLK_HZ => 27_000_000,
+                BAUD   => 115200
+            )
+            port map(
+                clk    => clk,
+                rst    => rst_n,
+                rx     => rx,
+                tx     => tx,
+                rx_av  => rx_av,
+                rx_o   => rx_o,
+                rx_ack => rx_ack,
+                tx_en  => tx_en,
+                tx_i   => tx_i,
+                tx_fin => tx_fin,
+                tx_rdy => tx_rdy
+            );
+
+    -- Serial Memory Interfaces
+        i_SerialMemorySlaveIf : entity work.SerialMemorySlaveIf
+            port map(
+                clk     => clk,
+                rst     => rst_n,
+                ten     => ten,
+                doe     => does,
+                dso     => dmi,
+                dsi     => dmo,
+                req_en  => req_en,
+                req_ad  => req_ad,
+                req_ack => req_ack,
+                req_ins => req_ins
+            );
+
+        i_SramMemoryIf : entity work.SramMemoryIf
+            generic map(
+                AW => AW
+            )
+            port map(
+                clk      => clk,
+                rst      => rst_n,
+                req_en   => req_en,
+                req_ad   => req_ad,
+                req_ack  => req_ack,
+                req_ins  => req_ins,
+                ram_en   => ram_a_en,
+                ram_wren => ram_a_wren,
+                ram_addr => ram_a_addr,
+                ram_din  => ram_a_din,
+                ram_dout => ram_a_dout
+            );
 
     -- SRAM Entities
         sram_muxif : entity work.SRAMMuxIf
+            generic map(
+                AW => AW
+            )
             port map(
                 sel        => ram_sel,
                 ram_en     => ram_en,
@@ -162,7 +222,7 @@ begin
         i_ext_sram : entity work.ext_sram
             generic map(
                 WORDWIDTH => IBWIDTH,
-                WORDDEPTH => INSTD
+                WORDDEPTH => AW
             )
             port map(
                 clk  => clk,
@@ -173,39 +233,24 @@ begin
                 dout => ram_dout
             );
 
-    rst_n <= not rst;
-
-    rsths : entity work.rst_sync
-        port map(
-            clk => clk,
-            ri  => rst_n,
-            ro  => rsts
+    -- FPGA Controls interface
+        i_FPGAControlsIf : entity work.FPGAControlsIf
+            port map(
+                clk   => clk,
+                rst_i => rst,
+                ena_i => en,
+                rst   => rst_n,
+                ena   => ena
         );
+ 
 
-    en_edge : entity work.edger
-        generic map(
-            polarity => "falling"
-        )
-        port map(
-            clk => clk,
-            rst => rsts,
-            i   => en,
-            o   => enfe
-        );
-    enff : entity work.t_ffr
-        port map(
-            clk => clk,
-            rst => rsts,
-            i   => enfe,
-            o   => ena
-        );    
+    -- Combinatorial logic
+        led <= not (ena & rst_n & o & "00");
 
-    led <= not (ena & rsts & o & "00");
+        ram_sel <= ena;
 
-    ram_sel <= ena;
-
-    eni <= '0' & ena;
-    pin_in <= not pin_i & padding(WORDWIDTH-MM_PINI_W-1 downto 0);
-    pin_o <= not pin_on(3 downto 0);
+        eni <= '0' & ena;
+        pin_in <= not pin_i & padding(WORDWIDTH-MM_PINI_W-1 downto 0);
+        pin_o <= not pin_on(3 downto 0);
 
 end architecture rtl;
