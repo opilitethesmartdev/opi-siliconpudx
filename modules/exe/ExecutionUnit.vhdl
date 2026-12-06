@@ -55,9 +55,13 @@ begin
     end process phaseff;
 
     main: process(all)
-        variable merged : std_ulogic_vector(PARAMW * 2 - 1 downto 0);
+        variable merged   : std_ulogic_vector(PARAMW * 2 - 1 downto 0);
+        variable local    : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        variable localbit : std_ulogic;
     begin
         merged := ins_i.param0 & ins_i.param1;
+        local := (others => '0');
+        localbit := '0';
         
         pc_cmd <= "00";
         pc_ovr <= (others => '0');
@@ -195,6 +199,19 @@ begin
                                     reg_din(to_integer(unsigned(ins_i.param1))) 
                                         <= not tempff(to_integer(unsigned(ins_i.param1)));
                             end case;
+                        when others =>
+                    end case;                
+                when izb =>    
+                    case phase is
+                        when x"0" =>
+                            reg_cmd  <= "10";
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
+                        when x"1" =>
+                            reg_cmd  <= "10";
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
+                        when x"2" =>
+                            localbit := reg_dout(to_integer(unsigned(ins_i.param0(2 downto 0))));
+                            pc_cmd <= "01" when localbit = '0' else "10";
                         when others =>
                     end case;
                 when mss =>

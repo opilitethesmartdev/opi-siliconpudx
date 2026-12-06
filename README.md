@@ -5,7 +5,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 **Author: opilitethesmartdev**
 
 ## Features: 
-- Simplified ISA: 5 base commands + 4 additions 
+- Simplified ISA: 5 base commands + 3 additions 
   - Base ISA from the Matchstick PC (WDR Computer Club)
   - Extended for actual MCU use
 - Pointer indirection:
