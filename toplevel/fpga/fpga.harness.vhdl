@@ -105,7 +105,7 @@ begin
         selsync : entity work.sync2
             port map(
                 clk => clk,
-                rst => rst,
+                rst => rst_n,
                 i   => sel_n,
                 o   => sel_s
         ); 
@@ -186,8 +186,7 @@ begin
                 tx_0 => tx_0,
                 rx_1 => rx_1,
                 tx_1 => tx_1
-            );
-        
+            );        
 
     -- Serial Memory Interfaces
         i_SerialMemorySlaveIf : entity work.SerialMemorySlaveIf
@@ -272,7 +271,7 @@ begin
  
 
     -- Combinatorial logic
-        led <= not (ena & rst_n & o & "00");
+        led <= not (ena & rst_n & o & sel_s & pin_on(MM_PINO_W-1));
 
         ram_sel <= ena;
 
