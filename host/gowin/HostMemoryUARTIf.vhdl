@@ -171,15 +171,13 @@ begin
                     msgn <= msg;
 
                     cmdv <= '1' when --msg_len >= 2 
-                                (msg(0) = x"FA" and msg_len = 2) or
-                                (msg(0) = x"FB" and msg_len = 3) or
                                 (msg(0) = x"FC" and msg_len = 3) or
-                                (msg(0) = x"FD" and msg_len = 6)
+                                (msg(0) = x"FD" and msg_len = 7)
                                     -- or msg(0) = x"FE")
                                 else '0';
                 when opf =>
                     case lenff is
-                        when to_unsigned(6, CW) =>
+                        when to_unsigned(7, CW) =>
                             if msgff(0) = x"FD" then -- instruction write
                                 ram_en <= '1';
                                 ram_wren <= '1';
@@ -205,7 +203,7 @@ begin
                     end case;
                 when wb  =>
                     case lenff is
-                        when to_unsigned(6, CW) =>
+                        when to_unsigned(7, CW) =>
                             if msgff(0) = x"FD" then -- instruction write
                                 str_en <= '1';
                                 str_len <= to_unsigned(1, CW-1);
