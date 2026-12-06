@@ -1,6 +1,15 @@
 # GF180 SRAM-aware PDN configuration.
 source $::env(SCRIPTS_DIR)/openroad/common/pdn_cfg.tcl
 
+# The SRAM D1[0] macro pin is Metal3-only and only 0.28um wide.
+# A Via3 landing directly on that pin has zero horizontal Metal3 enclosure.
+# Keep Metal4 clear around the pin so detailed routing connects to the macro
+# on Metal3 and places the M3-M4 transition on a wider segment outside it.
+# Macro placement is fixed at (50, 50) um, and D1[0] is at
+# (89.27..89.55, 50.00..59.14) um in the macro LEF.
+create_obstruction -region {89.15 50.00 89.67 51.20} -layer Metal4
+
+
 # Targeted GF180 SRAM write-data driver sizing.
 # Sourced by OpenROAD during GeneratePDN, after read_current_odb has loaded
 # the PnR Liberty libraries and OpenDB design.
