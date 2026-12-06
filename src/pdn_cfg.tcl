@@ -69,6 +69,34 @@ foreach inst_name $sram_addr_oai22_targets {
     puts "SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai22_2"
 }
 
+# The worst remaining write-data slew violations are the NOR2_1
+# drivers feeding the ECO buffers on SRAM data bits 1, 2, and 4.
+# Upsize only these source drivers; keep the buffer cells and placements
+# unchanged so the effect on the long driver-to-buffer routes is isolated.
+set sram_data_nor2_targets {
+    _2735_
+    _2686_
+    _2690_
+}
+foreach inst_name $sram_data_nor2_targets {
+    set inst [sta::find_instance $inst_name]
+    if {$inst eq "NULL"} {
+        error "SRAM write-data resize: instance '$inst_name' was not found"
+    }
+    set current_cell [$inst liberty_cell]
+    if {$current_cell eq "NULL"} {
+        error "SRAM write-data resize: '$inst_name' has no Liberty cell"
+    }
+    set current_master [sta::get_name $current_cell]
+    if {$current_master ne "gf180mcu_fd_sc_mcu7t5v0__nor2_1"} {
+        error "SRAM write-data resize: '$inst_name' expected nor2_1, found '$current_master'"
+    }
+    if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__nor2_2]} {
+        error "SRAM write-data resize: replacement failed for '$inst_name'"
+    }
+    puts "SRAM write-data resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__nor2_2"
+}
+
 define_pdn_grid \
     -macro \
     -instances { \
