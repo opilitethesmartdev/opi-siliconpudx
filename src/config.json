@@ -123,7 +123,11 @@
   "INSERT_ECO_BUFFERS": [
     {
       "target": "_1674_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1",
+      "placement": [
+        88.48,
+        47.04
+      ]
     },
     {
       "target": "_1684_/ZN",
