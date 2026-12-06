@@ -65,7 +65,7 @@ architecture rtl of HostMemoryUARTIf is
         signal str_en   :  std_ulogic;
         signal str_len  :  unsigned(CW-1-1 downto 0);
         signal str_buf  :  uart_t(0 to BUFD-1);
-        signal str_ack  :  std_ulogic;
+        signal str_rdy  :  std_ulogic;
         signal str_done :  std_ulogic;
 
 
@@ -103,7 +103,7 @@ begin
                 str_en   => str_en,
                 str_len  => str_len,
                 str_buf  => str_buf,
-                str_ack  => str_ack,
+                str_rdy  => str_rdy,
                 str_done => str_done
         );
 
@@ -157,7 +157,6 @@ begin
             ram_din <= (others => '0');
             
             str_en <= '0';
-            str_ack <= '0';
             str_len <= (others => '0');
             str_buf <= (others => (others => '0'));
 
@@ -165,7 +164,6 @@ begin
                 when res =>
                     len <= (others => '0');
                     msgn <= (others => (others => '0'));
-                    str_ack <= '1';
                 when nop =>
                 when lda =>
                     msg_ack <= '1';
