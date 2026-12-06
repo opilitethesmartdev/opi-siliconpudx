@@ -154,5 +154,5 @@
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
   ],
-  "SYNTH_SIZING": true
+  "STA_EXTRA_CORNER_TCL_FILE": "dir::sram_write_data_resize.tcl"
 }
