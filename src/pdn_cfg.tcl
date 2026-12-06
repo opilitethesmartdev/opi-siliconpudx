@@ -6,8 +6,9 @@ source $::env(SCRIPTS_DIR)/openroad/common/pdn_cfg.tcl
 # Keep Metal4 clear around the pin so detailed routing connects to the macro
 # on Metal3 and places the M3-M4 transition on a wider segment outside it.
 # Macro placement is fixed at (50, 50) um, and D1[0] is at
-# (89.27..89.55, 50.00..59.14) um in the macro LEF.
-create_obstruction -region {89.15 50.00 89.67 51.20} -layer Metal4
+# (89.27..89.55, 50.00..59.14) um in the macro LEF. The obstruction spans
+# the complete pin length so no Via3 can land anywhere on the narrow M3 shape.
+create_obstruction -region {89.15 49.80 89.67 59.40} -layer Metal4 -except_pg
 
 
 # Targeted GF180 SRAM write-data driver sizing.
