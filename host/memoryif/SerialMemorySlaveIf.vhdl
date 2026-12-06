@@ -22,13 +22,12 @@ entity SerialMemorySlaveIf is
         dso  : out std_ulogic_vector(SM_W - 1 downto 0);
         dsi  : in std_ulogic_vector(SM_W - 1 downto 0);
 
-        -- SRAM Interface
-        ram_en   : out std_ulogic;
-        ram_wren : out std_ulogic;
-        ram_mask : out std_ulogic_vector(IBWIDTH - 1 downto 0);
-        ram_addr : out unsigned(INSTD - 1 downto 0);
-        ram_din  : out std_ulogic_vector(IBWIDTH - 1 downto 0);
-        ram_dout : in std_ulogic_vector(IBWIDTH - 1 downto 0)
+        -- Application Interface
+        req_en : out std_ulogic;
+        req_ad : out std_ulogic_vector(SM_AW-1 downto 0);
+
+        req_ack : in std_ulogic;
+        req_ins : in std_ulogic_vector(SM_DW-1 downto 0)
     );
 end entity SerialMemorySlaveIf;
 
@@ -37,23 +36,10 @@ architecture rtl of SerialMemorySlaveIf is
         type s_t is (res, idl, a0, a1, p, d0, d1, d2);
         signal s, sn : s_t;
     
-    -- FF Signals
-        signal dsiff : std_ulogic_vector(SM_W - 1 downto 0);
-    
+    -- FF Signals    
         signal a, aff : std_ulogic_vector(SM_AW - 1 downto 0);
         signal d, dff : std_ulogic_vector(SM_DW - 1 downto 0);
-
 begin
-    -- Input delay process
-        dl : process(rst, clk)
-        begin
-            if rst = '1' then
-                dsiff <= (others => '0');
-            elsif rising_edge(clk) then
-                dsiff <= dsi;
-            end if;
-        end process dl;
-
     -- FSM Processes
         ff: process(rst, clk)
         begin
@@ -89,13 +75,12 @@ begin
         begin
             a <= aff;
             d <= dff;
-            
-            ram_en <= '0';
-            ram_mask <= (others => '0');
-            ram_addr <= (others => '0');
 
             dso <= (others => '0');
             doe <= (others => '0');
+            
+            req_en <= '0';
+            req_ad <= (others => '0');
 
             case s is
                 when res =>
@@ -103,16 +88,22 @@ begin
                     d <= (others => '0');
                 when idl =>
                 when a0  =>
-                    a(SM_W-1 downto 0) <= dsiff;
+                    a(SM_W-1 downto 0) <= dsi;
                 when a1  =>
-                    a(SM_W*2-1 downto SM_W) <= dsiff;
+                    a(SM_W*2-1 downto SM_W) <= dsi;
+                    req_en <= '1';
+                    req_ad <= dsi & a(SM_W-1 downto 0);
                 when p   =>
-                    ram_en <= '1';
-                    ram_mask <= (others => '1');
-                    ram_addr <= unsigned(aff);
+                    req_en <= '1';
+                    req_ad <= aff;
                 when d0  => doe <= (others => '1');
-                    d <= ram_dout;
-                    dso <= ram_dout(SM_W -1 downto 0);
+                    if req_ack = '0' then
+                        d <= newinst(0, 0, mss, 0, 0);
+                    else
+                        d <= req_ins;
+                    end if;
+
+                    dso <= d(SM_W-1 downto 0);
                 when d1  => doe <= (others => '1');
                     dso <= dff(SM_W*2-1 downto SM_W);
                 when d2  => doe <= (others => '1');

@@ -113,8 +113,8 @@ begin
         end if;
     end process;
 
-    flag(1) <= '1' when ins_i.cmd = stp and endl = '1' else '0';
-    flag(0) <= '1' when ins_i.cmd = ndf and endl = '1' else '0';
+    flag(1) <= '1' when ins_o.cmd = stp and endl = '1' else '0';
+    flag(0) <= '1' when ins_o.cmd = ndf and endl = '1' else '0';
 
     en_0 <= '0' when ins_i.depth0 = 0 or (or flag) = '1' else en;
     en_1 <= '0' when ins_i.depth1 = 0 or (or flag) = '1' else en;
