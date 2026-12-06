@@ -50,6 +50,8 @@ architecture rtl of toplevel is
 
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
+        
+        signal enre       :  std_ulogic;
 
     -- Register bank source
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
@@ -79,13 +81,12 @@ architecture rtl of toplevel is
         signal pc_out   :  unsigned(INSTD-1 downto 0);
 
     -- Address Resolution If
-        signal arif_en     :  std_ulogic;
-        signal arif_rst    :  std_ulogic;
-        signal arif_ins_o  :  inst_rec_t;
+        signal arif_en    :  std_ulogic;
+        signal arif_rst   :  std_ulogic;
+        signal arif_ins_o :  inst_rec_t;
 
     -- Execution Unit
         signal exu_en       :  std_ulogic;
-        signal exu_ins_addr :  unsigned(INSTD-1 downto 0);
 
     -- Accumulator If
         signal acc_rw  :  std_ulogic_vector(1 downto 0);
@@ -98,16 +99,16 @@ architecture rtl of toplevel is
 
 begin
     -- Low level entities
-        arif_rstedge : entity work.edgend
+        enedge : entity work.edgendr
             generic map(
                 polarity => "rising"
             )
             port map(
                 clk => clk,
+                rst => rst,
                 i   => en,
-                o   => arif_rst
+                o   => enre
         );
-
 
     -- State Entities
         phaseif : entity work.FSMPhaseIf
@@ -127,7 +128,7 @@ begin
         pa <= '1' when p.o = a else '0';
         pe <= '1' when p.o = e else '0';
         
-        advf <= p.adv and pe;
+        advf <= (p.adv and pe) or enre;
         adva <= p.adv and pf;
         adve <= p.adv and pa;
 
@@ -245,6 +246,7 @@ begin
     c_n <= not clk;
 
     arif_en <= adva or pa;
+    arif_rst <= rst or enre;
 
     exu_en <= pe;-- or adve;
 
