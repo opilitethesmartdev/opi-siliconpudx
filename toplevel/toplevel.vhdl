@@ -114,9 +114,9 @@ begin
         phaseif : entity work.FSMPhaseIf
             generic map(
                 CW    => 3,
-                LEN_F => 5,
+                LEN_F => 6,
                 LEN_A => 5,
-                LEN_E => 5
+                LEN_E => 4
             )
             port map(
                 clk => clk,
