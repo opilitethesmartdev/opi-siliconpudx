@@ -52,7 +52,7 @@ begin
     rx_0_o  <= rx_o     when sel = '0' else (others => '0');
 
     tx_en    <= tx_0_en when sel = '0' else '0';
-    tx_i     <= tx_0_i  when sel = '0' else (others => '0');
+    tx_i     <= tx_0_i  when sel = '0' else tx_1;
     tx_0_fin <= tx_fin  when sel = '0' else '0';
     tx_0_rdy <= tx_rdy  when sel = '0' else '0';
 
@@ -60,7 +60,6 @@ begin
 
     sta_1 <= (rx_0_av & "00000" & tx_fin & tx_rdy) when sel = '1' else (others => '0');
     rx_1  <= rx_o when sel = '1' else (others => '0');
-    tx_i <= tx_1 when sel = '1' else (others => '0');
 
     i_edger : entity work.edger
         generic map(
