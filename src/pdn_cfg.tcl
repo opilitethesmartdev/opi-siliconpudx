@@ -12,6 +12,63 @@ create_obstruction -region {301.06 142.41 304.28 143.09} -layer Metal4 -except_p
 # Macro origin is (50, 50) um; d1[2] spans (134.39..134.67, 50.00..59.14) um.
 create_obstruction -region {134.27 49.80 134.79 59.40} -layer Metal4 -except_pg
 
+
+# The remaining worst max-slew violations are SRAM address drivers.
+# Replace only the cells identified in the post-route STA report, after
+# verifying their synthesized masters so a netlist change cannot silently
+# resize an unrelated instance.
+set sram_addr_oai211_targets {
+    _2768_
+    _2771_
+    _2774_
+    _2777_
+}
+foreach inst_name $sram_addr_oai211_targets {
+    set inst [sta::find_instance $inst_name]
+    if {$inst eq "NULL"} {
+        error "SRAM address resize: instance '$inst_name' was not found"
+    }
+    set current_cell [$inst liberty_cell]
+    if {$current_cell eq "NULL"} {
+        error "SRAM address resize: '$inst_name' has no Liberty cell"
+    }
+    set current_master [sta::get_name $current_cell]
+    if {$current_master ne "gf180mcu_fd_sc_mcu7t5v0__oai211_1"} {
+        error "SRAM address resize: '$inst_name' expected oai211_1, found '$current_master'"
+    }
+    if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__oai211_2]} {
+        error "SRAM address resize: replacement failed for '$inst_name'"
+    }
+    puts "\\[INFO\\] SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai211_2"
+}
+
+set sram_addr_oai22_targets {
+    _2787_
+    _2789_
+    _2790_
+    _2791_
+    _2792_
+    _2793_
+}
+foreach inst_name $sram_addr_oai22_targets {
+    set inst [sta::find_instance $inst_name]
+    if {$inst eq "NULL"} {
+        error "SRAM address resize: instance '$inst_name' was not found"
+    }
+    set current_cell [$inst liberty_cell]
+    if {$current_cell eq "NULL"} {
+        error "SRAM address resize: '$inst_name' has no Liberty cell"
+    }
+    set current_master [sta::get_name $current_cell]
+    if {$current_master ne "gf180mcu_fd_sc_mcu7t5v0__oai22_1"} {
+        error "SRAM address resize: '$inst_name' expected oai22_1, found '$current_master'"
+    }
+    if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__oai22_2]} {
+        error "SRAM address resize: replacement failed for '$inst_name'"
+    }
+    puts "\\[INFO\\] SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai22_2"
+}
+
 define_pdn_grid \
     -macro \
     -instances { \
