@@ -39,7 +39,7 @@ foreach inst_name $sram_addr_oai211_targets {
     if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__oai211_2]} {
         error "SRAM address resize: replacement failed for '$inst_name'"
     }
-    puts "\\[INFO\\] SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai211_2"
+    puts "SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai211_2"
 }
 
 set sram_addr_oai22_targets {
@@ -66,7 +66,7 @@ foreach inst_name $sram_addr_oai22_targets {
     if {![sta::replace_cell $inst gf180mcu_fd_sc_mcu7t5v0__oai22_2]} {
         error "SRAM address resize: replacement failed for '$inst_name'"
     }
-    puts "\\[INFO\\] SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai22_2"
+    puts "SRAM address resize: $inst_name $current_master -> gf180mcu_fd_sc_mcu7t5v0__oai22_2"
 }
 
 define_pdn_grid \
