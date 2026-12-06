@@ -1,6 +1,12 @@
 # GF180 SRAM-aware PDN configuration.
 source $::env(SCRIPTS_DIR)/openroad/common/pdn_cfg.tcl
 
+# The SRAM a2[1] macro pin is Metal3-only and only 0.28um wide.
+# Keep Metal4 clear over its full length so detailed routing reaches the pin
+# on Metal3 and moves any Via3 transition to a wider segment outside it.
+# Macro origin is (50, 50) um; a2[1] spans (301.18..304.16, 142.61..142.89) um.
+create_obstruction -region {301.06 142.41 304.28 143.09} -layer Metal4 -except_pg
+
 define_pdn_grid \
     -macro \
     -instances { \
