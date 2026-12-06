@@ -66,8 +66,6 @@
   "FP_IO_VLENGTH": 2,
   "FP_PDN_VPITCH": 38.87,
   "RUN_CTS": 1,
-  "CTS_SINK_CLUSTERING_SIZE": 20,
-  "CTS_MAX_CAP": 0.2,
   "FP_PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
   "MAGIC_WRITE_LEF_PINONLY": 1,
@@ -154,6 +152,23 @@
     {
       "target": "_1742_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1747_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1750_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1756_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1759_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
-  ]
+  ],
+  "STA_EXTRA_CORNER_TCL_FILE": "dir::sta_clock_root_exceptions.tcl"
 }
