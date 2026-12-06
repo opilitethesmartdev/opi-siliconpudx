@@ -155,11 +155,11 @@ begin
                 tx_i     => tx_i,
                 tx_rdy   => tx_rdy,
                 tx_fin   => tx_fin,
-                ram_en   => ram_en,
-                ram_wren => ram_wren,
-                ram_addr => ram_addr,
-                ram_din  => ram_din,
-                ram_dout => ram_dout
+                ram_en   => hsc_ram_en,
+                ram_wren => hsc_ram_wren,
+                ram_addr => hsc_ram_addr,
+                ram_din  => hsc_ram_din,
+                ram_dout => hsc_ram_dout
             );
 
         i_UartIf : entity work.UartIf
