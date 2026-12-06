@@ -54,8 +54,7 @@ mss        // hardware miss, only used by external memory controller
 ```
 wrr A, B   // override register A to value B
 
-tgb A, B   // toggle bit(s) B on register A
-plb A, B   // pulse  bit(s) B on register A
+bop A, B   // bit operation on bit b B of register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
@@ -124,8 +123,7 @@ stp  ---   ---
 ndf  ---   ---
 nop  ---   ---
 wrr  reg   lit
-tgb  lit   lit
-plb  lit   lit
+bop  reg   lit
 izb  reg   lit
 mss  ---   ---
 ```
@@ -162,8 +160,7 @@ code   cmd
  0x5   jmp 
  0x6   stp 
  0x7   wrr 
- 0x8   tgb 
- 0x9   plb 
- 0xA   izb 
- 0xB   mss 
+ 0x8   bop 
+ 0x9   izb 
+ 0xA   mss 
 ```
