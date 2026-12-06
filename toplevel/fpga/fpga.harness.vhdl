@@ -21,7 +21,8 @@ entity fpga_harness is
         -- Fundamental signals
         clk : in std_ulogic;
         rst : in std_ulogic;
-        en : in  std_ulogic;
+        en  : in std_ulogic;
+        sel : in std_ulogic;
 
         -- UART
         rx : in  std_ulogic;
@@ -39,7 +40,7 @@ end entity fpga_harness;
 
 architecture rtl of fpga_harness is
     signal o, eni : std_ulogic_vector(1 downto 0);
-    signal rst_n, ena  :  std_ulogic;
+    signal rst_n, ena, sel_n, sel_s  :  std_ulogic;
 
     -- SRAM Signals
         -- Source SRAM
@@ -97,8 +98,24 @@ architecture rtl of fpga_harness is
         signal tx_i   : std_ulogic_vector(UWW-1 downto 0);
         signal tx_fin : std_ulogic;
         signal tx_rdy : std_ulogic;
+    
+    -- UART Mux Signals
+        signal rx_0 :  std_ulogic;
+        signal tx_0 :  std_ulogic;
+        signal rx_1 :  std_ulogic;
+        signal tx_1 :  std_ulogic;
+        
       
 begin
+    -- Signal primitives
+        selsync : entity work.sync2
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => sel_n,
+                o   => sel_s
+        ); sel_n <= not sel;
+
     -- sPUdx
         i_asic_harness : entity work.asic_harness
             port map(
@@ -115,7 +132,9 @@ begin
                 dmo         => dmo,
                 dmi         => dmi,
                 pin_o       => pin_on,
-                pin_i       => pin_in
+                pin_i       => pin_in,
+                rx          => rx_1,
+                tx          => tx_1
             );
 
     -- UART If
@@ -151,8 +170,8 @@ begin
             port map(
                 clk    => clk,
                 rst    => rst_n,
-                rx     => rx,
-                tx     => tx,
+                rx     => rx_0,
+                tx     => tx_0,
                 rx_av  => rx_av,
                 rx_o   => rx_o,
                 rx_ack => rx_ack,
@@ -161,6 +180,18 @@ begin
                 tx_fin => tx_fin,
                 tx_rdy => tx_rdy
             );
+        
+        i_UartMuxIf : entity work.UartMuxIf
+            port map(
+                sel  => sel_s,
+                rx   => rx,
+                tx   => tx,
+                rx_0 => rx_0,
+                tx_0 => tx_0,
+                rx_1 => rx_1,
+                tx_1 => tx_1
+            );
+        
 
     -- Serial Memory Interfaces
         i_SerialMemorySlaveIf : entity work.SerialMemorySlaveIf
@@ -249,7 +280,7 @@ begin
 
         ram_sel <= ena;
 
-        eni <= '0' & ena;
+        eni <= sel_s & ena;
         pin_in <= not pin_i & padding(WORDWIDTH-MM_PINI_W-1 downto 0);
         pin_o <= not pin_on(3 downto 0);
 
