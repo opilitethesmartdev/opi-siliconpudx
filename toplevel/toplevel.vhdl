@@ -48,10 +48,13 @@ architecture rtl of toplevel is
         signal c_n      : std_ulogic; -- negative clock
         signal p        : phase_rec_t;
 
+        signal flag : std_ulogic_vector(1 downto 0);
+        --signal frst : std_ulogic;
+
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
-        signal enre       :  std_ulogic;
+        signal enre, enrst, ena :  std_ulogic;
 
     -- Register bank source
         signal reg_cmd    :  std_ulogic_vector(1 downto 0);
@@ -98,7 +101,7 @@ architecture rtl of toplevel is
 
 
 begin
-    -- Low level entities
+    -- Signal primitives
         enedge : entity work.edgendr
             generic map(
                 polarity => "rising"
@@ -110,18 +113,40 @@ begin
                 o   => enre
         );
 
-    -- State Entities
-        phaseif : entity work.FSMPhaseIf
+        enff : entity work.sr_ff
+            port map(
+                clk => clk,
+                s   => enre,
+                r   => enrst,
+                o   => ena
+        ); enrst <= (or flag) or rst;
+
+        o_dff : entity work.den_ffn
             generic map(
-                CW    => 3,
-                LEN_F => 5,
-                LEN_A => 5,
-                LEN_E => 5
+                W => 2
             )
             port map(
                 clk => clk,
                 rst => rst,
-                en  => en,
+                en  => ena,
+                i   => flag,
+                o   => o
+        ); --frst <= rst or enre;
+
+
+
+    -- State Entities
+        phaseif : entity work.FSMPhaseIf
+            generic map(
+                CW    => 3,
+                LEN_F => 6,
+                LEN_A => 5,
+                LEN_E => 4
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                en  => ena,
                 p   => p
             );
         pf <= '1' when p.o = f else '0';
@@ -167,7 +192,7 @@ begin
     -- Multiplexers
         regb_mux : entity work.RegBankMuxIf
             port map(
-                sel        => en,
+                sel        => ena,
                 reg_cmd    => reg_cmd,
                 reg_addr   => reg_addr,
                 reg_i      => reg_i,
@@ -188,7 +213,7 @@ begin
                 clk    => clk,
                 rst    => arif_rst,
                 en     => arif_en,
-                flag   => o,
+                flag   => flag,
                 rd_a   => rs_rd_a,
                 rd_b   => rs_rd_b,
                 addr_a => rs_addr_a,
@@ -250,5 +275,5 @@ begin
 
     exu_en <= pe;-- or adve;
 
-    sif_pre <= or pc_cmd;
+    sif_pre <= (or pc_cmd) or adve;
 end architecture rtl;

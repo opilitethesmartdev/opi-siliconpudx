@@ -80,7 +80,7 @@ architecture rtl of fpga_harness is
         -- Request Application Interface
             signal req_en  :  std_ulogic;
             signal req_ad  :  std_ulogic_vector(SM_AW-1 downto 0);
-            signal req_ack :  std_ulogic_vector(1 downto 0);
+            signal req_ack :  std_ulogic;
             signal req_ins :  std_ulogic_vector(SM_DW-1 downto 0);
 
     -- UART Interface signals

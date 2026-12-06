@@ -23,7 +23,7 @@ entity SramMemoryIf is
         req_en : in std_ulogic;
         req_ad : in std_ulogic_vector(SM_AW-1 downto 0);
 
-        req_ack : out std_ulogic_vector(1 downto 0); -- data available [now][late]
+        req_ack : out std_ulogic;
         req_ins : out std_ulogic_vector(SM_DW-1 downto 0);
               
         -- SRAM Interface
@@ -36,7 +36,6 @@ entity SramMemoryIf is
 end entity SramMemoryIf;
 
 architecture rtl of SramMemoryIf is
-    signal req_d : std_ulogic;
 begin
     reqedge : entity work.edger
         generic map(
@@ -58,10 +57,8 @@ begin
             clk => clk,
             rst => rst,
             i   => req_en,
-            o   => req_d
+            o   => req_ack
     );
-
-    req_ack <= req_d & '0';
 
     req_ins <= ram_dout;
 end architecture rtl;
