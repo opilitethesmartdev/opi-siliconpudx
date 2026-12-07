@@ -35,7 +35,11 @@ entity RegisterBank is
         -- MMIO
         mm_i : in  reg_array_t(0 to 2**MMIOD-1);
         mm_o : out reg_array_t(0 to 2**MMIOD-1);
-        mm_d : in  std_ulogic_vector(2**MMIOD-1 downto 0) -- 1 = output, 0 = input
+        mm_u : out unsigned(MMIOD-1 downto 0);   -- updated address
+
+        -- MMIO configuration
+        mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0); -- direction, 1 = output
+        mm_r : in std_ulogic_vector(2**MMIOD-1 downto 0)  -- self-reset, 1=yes
     );
 end entity RegisterBank;
 

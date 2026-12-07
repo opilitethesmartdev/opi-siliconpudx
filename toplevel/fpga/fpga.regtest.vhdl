@@ -77,7 +77,8 @@ begin
             dout_b => open,
             mm_i   => (others => (others => '0')),
             mm_o   => mm_o,
-            mm_d   => x"0_0_0_0_0_0_0_1"
+            mm_d   => x"0_0_0_0_0_0_0_1",
+            mm_r   => (others => '0')
     );
 
     i_RegisterUARTIf : entity work.RegisterUARTIf

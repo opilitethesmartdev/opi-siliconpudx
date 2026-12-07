@@ -62,23 +62,23 @@ project:
 pinout:
   # Inputs
   ui[0]: "RSV_MUX"
-  ui[1]: "in0"
-  ui[2]: "in1"
-  ui[3]: "in2"
-  ui[4]: "in3"
-  ui[5]: "in4"
-  ui[6]: "in5"
+  ui[1]: "ena"
+  ui[2]: "GPSMI0I"
+  ui[3]: "GPSMI1I"
+  ui[4]: "GPSMI2I"
+  ui[5]: "GPSMI3I"
+  ui[6]: "GPSMI4I"
   ui[7]: "rx"
 
   # Outputs
-  uo[0]: "o_err"
-  uo[1]: "o_fin"
-  uo[2]: "out0"
-  uo[3]: "out1"
-  uo[4]: "out2"
-  uo[5]: "out3"
-  uo[6]: "tx"
-  uo[7]: "mock_out"
+  uo[0]: "o"
+  uo[1]: "GPSMI0O"
+  uo[2]: "GPSMI1O"
+  uo[3]: "GPSMI2O"
+  uo[4]: "GPSMI3O"
+  uo[5]: "GPSMI4O"
+  uo[6]: "GPSMI5O"
+  uo[7]: "tx"
 
   # Bidirectional pins
   uio[0]: "sm_dio0"
