@@ -35,11 +35,11 @@ entity RegisterBank is
         -- MMIO
         mm_i : in  reg_array_t(0 to 2**MMIOD-1);
         mm_o : out reg_array_t(0 to 2**MMIOD-1);
-        mm_u : out unsigned(MMIOD-1 downto 0);   -- updated address
+        mm_n : in  std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data in
+        mm_u : out std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data out
 
         -- MMIO configuration
-        mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0); -- direction, 1 = output
-        mm_r : in std_ulogic_vector(2**MMIOD-1 downto 0)  -- self-reset, 1=yes
+        mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0) -- direction, 1 = output
     );
 end entity RegisterBank;
 
@@ -56,8 +56,9 @@ architecture rtl of RegisterBank is
     signal cmdl   : std_ulogic_vector(1 downto 0);
 
     signal mmio_mode, mmio_mode_dl : std_ulogic;
-    signal mmio_dout :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal mmio_dout : std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal mmio      : reg_array_t(0 to 2**MMIOD-1);
+    signal mm_ud     : std_ulogic_vector(2**MMIOD-1 downto 0);
 begin   
     -- Signal primitives
         rda_shift : entity work.n_shift1b
@@ -85,6 +86,18 @@ begin
                 rst => rst,
                 i   => mmio_mode,
                 o   => mmio_mode_dl
+            );
+
+        mm_u_shift : entity work.n_shift
+            generic map( 
+                DELAY => 1,
+                WIDTH => 2**MMIOD 
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => mm_ud,
+                o   => mm_u
             );
 
         cmd_shift : entity work.n_shift
@@ -146,9 +159,10 @@ begin
 
                             if mmio_mode = '1' and cmd = "01" then
                                 mmio(to_integer(addr(MMIOD-1 downto 0))) <= din;
+                                mm_ud(i) <= '1';
                             end if;
                         else
-                            mmio(i) <= mm_i(i);
+                            mmio(i) <= mm_i(i) when mm_n(i) = '1';
                         end if;
 
                         if mmio_mode = '1' and cmd = "10" then

@@ -36,7 +36,6 @@ entity toplevel is
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
         
         -- MMIO
-            mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0) := x"00000000";
             mm_i : in  reg_array_t(0 to 2**MMIOD-1);
             mm_o : out reg_array_t(0 to 2**MMIOD-1)
     );
@@ -98,6 +97,16 @@ architecture rtl of toplevel is
     
     -- Serial Instruction If
         signal sif_pre :  std_ulogic;
+
+    -- MMIO     
+    signal mm_n : std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data in
+    signal mm_u : std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data out
+    constant mm_d : std_ulogic_vector(0 to 2**MMIOD-1)
+                  --:= "0000 0111 1111 1111 
+                  --    1110 1110 1111 1110 
+                  --    1111 1110 0000 0111 
+                  --    1110 0000 1100 1111";
+                  := x"0EFF_77F7_F70E_703F";
 
 
 begin
@@ -175,6 +184,8 @@ begin
                 dout_b => rs_dout_b,
                 mm_i   => mm_i,
                 mm_o   => mm_o,
+                mm_u   => mm_u,
+                mm_n   => mm_n,
                 mm_d   => mm_d
         );
 

@@ -37,8 +37,8 @@ entity asic_harness is
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
 
         -- IOs
-        pin_o : out std_ulogic_vector(MM_PINO_W-1 downto 0);
-        pin_i : in  std_ulogic_vector(MM_PINI_W-1 downto 0);
+        gpsmi_o : out std_ulogic_vector(GPSMI_WO-1 downto 0);
+        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-1 downto 0);
 
         -- UART
         rx : in  std_ulogic;
@@ -82,10 +82,7 @@ architecture rtl of asic_harness is
     
 
     signal mm_i : reg_array_t(0 to 2**MMIOD-1);
-    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));        
-    constant mm_d : std_ulogic_vector(2**MMIOD-1 downto 0)
-                  --:= "0000 0000 0000 0111 0000 0011 0000 0001";
-                  := x"0_0_0_7_0_3_0_1";
+    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));   
 
 begin  
     ensync : entity work.sync2w
@@ -191,8 +188,7 @@ begin
             re_i        => ri_i,
             re_o        => ri_o,
             mm_i        => mm_i,
-            mm_o        => mm_o,
-            mm_d        => mm_d
+            mm_o        => mm_o
         );
     -- MMIO
         pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
