@@ -176,5 +176,5 @@ MMIO Address map:
 0x20 | [TM0][TM1][TM2][TM3][TM4][ROC][ROI](ROO)
 0x28 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
 0x30 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-0x38 | [DVA][DVB](DVO)(DVR)[RNG]----------[STA]
+0x38 | [DVA][DVB](DVO)(DVR)[RNG][STA][CF0][CF1]
 ```
