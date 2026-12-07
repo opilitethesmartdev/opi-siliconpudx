@@ -16,6 +16,9 @@ package register_pkg is
         type reg_array_t is array(natural range<>) of std_ulogic_vector(WORDWIDTH - 1 downto 0);
     -- MMIO
         constant MMIOD : natural := 6;
+
+        constant GPSMI_WI : natural := 5;
+        constant GPSMI_WO : natural := 6;
     
     -- MMIO Addresses
         constant MM_A_GPSMI0I : natural := 0;
@@ -97,15 +100,4 @@ package register_pkg is
         --constant MM_A_ : natural := 60;
         --constant MM_A_ : natural := 60;
         constant MM_A_STA : natural := 63;
-
-    ---------------  MMIO ADDRESS MAP  -------------
-    ----------0----1----2----3----4----5----6----7--
-    -- 0x00 (G0I)(G1I)(G2I)(G3I)(G4I)[WDE][WJL][WJH]
-    -- 0x08 [G0O][G1O][G2O][G3O][G4O][G5O][WIL][WIH]
-    -- 0x10 [T3X][T3A][T3B](T3Q)[RLC][RLA][RLI](RLO)
-    -- 0x18 [JPH][JPS][IM0][IM1][IQV][IQP][UTX](URX)
-    -- 0x20 [TM0][TM1][TM2][TM3][TM4][ROC][ROI](ROO)
-    -- 0x28 (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
-    -- 0x30 [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-    -- 0x38 [DVA][DVB](DVO)(DVR)[RNG]----------[STA]
 end package register_pkg;
