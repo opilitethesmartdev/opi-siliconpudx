@@ -92,9 +92,6 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
                             pc_cmd <= "01" when reg_dout = ins_i.param1 else "10";
                         when others =>
                     end case;
@@ -106,13 +103,10 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
-                        when x"3" =>
+                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
@@ -126,13 +120,10 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din  <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
-                        when x"3" =>
+                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din  <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
@@ -156,9 +147,6 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0);
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0);
-                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0);
                             reg_din <= reg_dout;
@@ -179,25 +167,29 @@ begin
                                 when "110" =>
                                     reg_din(to_integer(unsigned(ins_i.param1))) 
                                         <= not reg_dout(to_integer(unsigned(ins_i.param1)));
+                                when others =>
                             end case;
-                        when x"3" => temp <= (others => '0');
+                        when x"2" => temp <= (others => '0');
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0);
+                            reg_din <= reg_dout;
+
                             case ins_i.param1(WORDWIDTH-1 downto WORDWIDTH-3) is
-                                when "010" =>                            
-                                    reg_cmd  <= "01";
-                                    reg_addr <= unsigned(ins_i.param0);
-                                    reg_din <= tempff;
-                                    reg_din(to_integer(unsigned(ins_i.param1)))  <= '1';
-                                when "011" =>                   
-                                    reg_cmd  <= "01";
-                                    reg_addr <= unsigned(ins_i.param0);
-                                    reg_din <= tempff;
+                                when "000" =>
                                     reg_din(to_integer(unsigned(ins_i.param1)))  <= '0';
-                                when "110" =>                   
-                                    reg_cmd  <= "01";
-                                    reg_addr <= unsigned(ins_i.param0);
-                                    reg_din <= tempff;
+                                when "001" =>
+                                    reg_din(to_integer(unsigned(ins_i.param1)))  <= '1';
+                                when "010" =>
+                                    reg_din(to_integer(unsigned(ins_i.param1)))  <= '1';
+                                when "011" =>
+                                    reg_din(to_integer(unsigned(ins_i.param1)))  <= '0';
+                                when "100" =>
                                     reg_din(to_integer(unsigned(ins_i.param1))) 
                                         <= not tempff(to_integer(unsigned(ins_i.param1)));
+                                when "110" =>
+                                    reg_din(to_integer(unsigned(ins_i.param1))) 
+                                        <= tempff(to_integer(unsigned(ins_i.param1)));
+                                when others =>
                             end case;
                         when others =>
                     end case;                

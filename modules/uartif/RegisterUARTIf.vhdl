@@ -133,8 +133,8 @@ begin
                     p <= '1';
                     case rxff(0) is
                         when x"5A" =>
-                            re_cmd  <= "10";
-                            re_addr <= unsigned(rxff(1));
+                            re_cmd  <= "10" when pff = '1';
+                            re_addr <= unsigned(rxff(1)) when pff = '1';
                         when x"5B" =>
                             re_cmd  <= "01";
                             re_addr <= unsigned(rxff(1));
