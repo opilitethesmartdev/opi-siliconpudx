@@ -14,10 +14,12 @@ entity RegisterBank is
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
-        
-        cmd  : in  std_ulogic_vector(1 downto 0); --[read][write]; xor = en
+
+        phase : in std_ulogic_vector(2 downto 0);
+        -- Phase: [req][app][dma]
         
         -- Mirror mode
+        cmd  : in  std_ulogic_vector(1 downto 0); --[read][write]; xor = en
         addr : in  unsigned(WORDWIDTH - 1 downto 0); 
         din  : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
         dout : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
@@ -44,21 +46,6 @@ entity RegisterBank is
 end entity RegisterBank;
 
 architecture rtl of RegisterBank is
-    signal wren0 :  std_ulogic;
-    signal addr0 :  unsigned(REGD-1 downto 0);
-    signal di0   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal do0   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal addr1 :  unsigned(REGD-1 downto 0);
-    signal do1   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
-    signal rda_dl : std_ulogic;
-    signal rdb_dl : std_ulogic;
-    signal cmdl   : std_ulogic_vector(1 downto 0);
-
-    signal mmio_mode, mmio_mode_dl : std_ulogic;
-    signal mmio_dout : std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal mmio      : reg_array_t(0 to 2**MMIOD-1);
-    signal mm_ud     : std_ulogic_vector(2**MMIOD-1 downto 0);
 begin   
     -- Signal primitives
         rda_shift : entity work.n_shift1b
