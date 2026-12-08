@@ -8,7 +8,7 @@ project:
   clock_hz:     25000000 # Clock frequency in Hz (or 0 if not applicable):  25 MHz
 
   # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "2x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "3x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
 
   top_module: "tt_um_opi_siliconpudx"
 
@@ -45,9 +45,9 @@ project:
     - "modules/bank/AccumulatorIf.vhdl"
     - "modules/bank/InstructionBankIf.vhdl"
     - "modules/bank/RegisterBank.vhdl"
-    #- "modules/uartif/HostUARTIf.vhdl"
-    #- "modules/uartif/CmdBufferUARTrxIf.vhdl"
-    #- "modules/uartif/SimpleCmdUARTrxIf.vhdl"
+    - "modules/mmio/MMIOBankIf.vhdl"
+    - "modules/mmio/GPSMIIf.vhdl"
+    - "modules/mmio/GPSMIConverter.vhdl"
     - "modules/uartif/UART2MMIOMuxIf.vhdl"
     - "modules/uartif/RegisterUARTIf.vhdl"
     - "modules/uartif/TimeoutIf.vhdl"

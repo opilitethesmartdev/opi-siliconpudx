@@ -2,3 +2,7 @@ modelsim
 ./gowin
 playground
 kicad
+*HGB
+*.q*
+output_files
+db
