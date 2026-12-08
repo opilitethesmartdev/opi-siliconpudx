@@ -69,8 +69,8 @@ architecture rtl of toplevel is
     -- Register bank (singular mode)
         signal rs_rd_a   :  std_ulogic;
         signal rs_rd_b   :  std_ulogic;
-        signal rs_addr_a :  unsigned(REGD-1 downto 0);
-        signal rs_addr_b :  unsigned(REGD-1 downto 0);
+        signal rs_addr_a :  unsigned(WORDWIDTH-1 downto 0);
+        signal rs_addr_b :  unsigned(WORDWIDTH-1 downto 0);
         signal rs_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
@@ -168,26 +168,26 @@ begin
 
 
     -- Bank Entities
-        regb : entity work.RegisterBank
-            port map(
-                clk    => clk,
-                rst    => rst,
-                cmd    => reg_cmd,
-                addr   => reg_addr,
-                din    => reg_i,
-                dout   => reg_o,
-                rd_a   => rs_rd_a,
-                rd_b   => rs_rd_b,
-                addr_a => rs_addr_a,
-                addr_b => rs_addr_b,
-                dout_a => rs_dout_a,
-                dout_b => rs_dout_b,
-                mm_i   => mm_i,
-                mm_o   => mm_o,
-                mm_u   => mm_u,
-                mm_n   => mm_n,
-                mm_d   => mm_d
-        );
+        --regb : entity work.RegisterBank
+        --    port map(
+        --        clk    => clk,
+        --        rst    => rst,
+        --        cmd    => reg_cmd,
+        --        addr   => reg_addr,
+        --        din    => reg_i,
+        --        dout   => reg_o,
+        --        rd_a   => rs_rd_a,
+        --        rd_b   => rs_rd_b,
+        --        addr_a => rs_addr_a,
+        --        addr_b => rs_addr_b,
+        --        dout_a => rs_dout_a,
+        --        dout_b => rs_dout_b,
+        --        mm_i   => mm_i,
+        --        mm_o   => mm_o,
+        --        mm_u   => mm_u,
+        --        mm_n   => mm_n,
+        --        mm_d   => mm_d
+        --);
 
         accif : entity work.AccumulatorIf
             port map(

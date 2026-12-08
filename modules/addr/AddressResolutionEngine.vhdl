@@ -20,7 +20,7 @@ entity AddressResolutionEngine is
 
         -- Register singular access
         rd : out std_ulogic;
-        addr : out unsigned(REGD - 1 downto 0);        
+        addr : out unsigned(WORDWIDTH - 1 downto 0);        
         din : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- Input/Output
@@ -74,17 +74,17 @@ begin
             when nop => 
             when set =>
                 rd <= '1';
-                addr <= unsigned(i_p(REGD - 1 downto 0));
+                addr <= unsigned(i_p(WORDWIDTH - 1 downto 0));
 
                 cdn <= cd + 1;
             when res =>
                 rd <= '1';
-                addr <= unsigned(din(REGD - 1 downto 0));
+                addr <= unsigned(din(WORDWIDTH - 1 downto 0));
                 
                 cdn <= cd + 1;
             when push =>        
                 rd <= '1';      
-                addr <= unsigned(din(REGD - 1 downto 0));  
+                addr <= unsigned(din(WORDWIDTH - 1 downto 0));  
                  
                 cdn <= cd + 1;
 

@@ -24,8 +24,8 @@ entity AddressResolutionIf is
         -- Register singular access
         rd_a   : out std_ulogic;
         rd_b   : out std_ulogic;
-        addr_a : out unsigned(REGD - 1 downto 0);        
-        addr_b : out unsigned(REGD - 1 downto 0);        
+        addr_a : out unsigned(WORDWIDTH - 1 downto 0);        
+        addr_b : out unsigned(WORDWIDTH - 1 downto 0);        
         din_a  : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
         din_b  : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
