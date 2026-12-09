@@ -31,7 +31,7 @@ project:
     - "components/uart/UartMuxIf.vhdl"
     - "components/uart/UartRxIf.vhdl"
     - "components/uart/UartTxIf.vhdl"
-    - "modules/int/InterruptLoader.vhdl"
+    - "modules/int/InterruptLoaderIf.vhdl"
     - "modules/phase/FSMPhaseIf.vhdl"
     - "modules/phase/PhasedUpdateGuardIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
