@@ -31,13 +31,13 @@ entity toplevel is
             re_addr : in unsigned(WORDWIDTH-1 downto 0);
             re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
             re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        -- MMIO
+            mmoi : in  reg_array_t(0 to 2**MMIOD-1);
+            mmoo : out reg_array_t(0 to 2**MMIOD-1)
         
         -- Debug signals
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
-        
-        -- MMIO
-            mm_i : in  reg_array_t(0 to 2**MMIOD-1);
-            mm_o : out reg_array_t(0 to 2**MMIOD-1)
     );
 
 end entity toplevel;
@@ -97,6 +97,12 @@ architecture rtl of toplevel is
         signal mmma   :  unsigned(MMIOD-1 downto 0);
         signal mmmi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal mmmo   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal mmii :  reg_array_t(0 to 2**MMIOD-1);
+        signal mmio :  reg_array_t(0 to 2**MMIOD-1);
+        signal mmui :  std_ulogic_vector(2**MMIOD-1 downto 0);
+        signal mmuo :  std_ulogic_vector(2**MMIOD-1 downto 0);
+
     
 
 begin
@@ -130,9 +136,7 @@ begin
                 en  => ena,
                 i   => flag,
                 o   => o
-        ); --frst <= rst or enre;
-
-
+        );
 
     -- State Entities
         phaseif : entity work.FSMPhaseIf
@@ -199,6 +203,25 @@ begin
                 reg_1_i    => rm_i,
                 reg_1_o    => rm_o
         );
+    -- MMIO
+        -- Bank
+        mmiob : entity work.MMIOBankIf
+            port map(
+                clk  => clk,
+                rst  => rst,
+                rw   => mmmc,
+                addr => mmma,
+                mmmi => mmmi,
+                mmmo => mmmo,
+                mm_i => mmii,
+                mmui => mmui,
+                mm_o => mmio,
+                mmuo => mmuo
+        );
+        -- Assignments
+        mmii <= mmoi;
+        mmoo <= mmio;
+
     
     -- Address Resolution
         arif : entity work.AddressResolutionIf
@@ -256,12 +279,12 @@ begin
 
 
     -- Logic
-    c_n <= not clk;
+        c_n <= not clk;
 
-    arif_en <= adva or pa;
-    arif_rst <= rst or enre;
+        arif_en <= adva or pa;
+        arif_rst <= rst or enre;
 
-    exu_en <= pe;-- or adve;
+        exu_en <= pe;-- or adve;
 
-    sif_pre <= (or pc_cmd) or adve;
+        sif_pre <= (or pc_cmd) or adve;
 end architecture rtl;
