@@ -166,7 +166,7 @@ code   cmd
 ```
 
 ## Memory Mapped IO
-MMIO Address map:
+MMIO Address map on **TTT**
 ```
      | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
 0x00 | (G0I)(G1I)(G2I)(G3I)(G4I)[WDE][WJL][WJH]

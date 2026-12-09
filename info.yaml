@@ -63,13 +63,13 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "RSV_MUX"
-  ui[1]: "ena"
-  ui[2]: "GPSMI0I"
-  ui[3]: "GPSMI1I"
-  ui[4]: "GPSMI2I"
-  ui[5]: "GPSMI3I"
-  ui[6]: "GPSMI4I"
+  ui[0]: "ena"
+  ui[1]: "GPSMI0I"
+  ui[2]: "GPSMI1I"
+  ui[3]: "GPSMI2I"
+  ui[4]: "GPSMI3I"
+  ui[5]: "GPSMI4I"
+  ui[6]: ""
   ui[7]: "rx"
 
   # Outputs
