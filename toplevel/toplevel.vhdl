@@ -44,70 +44,60 @@ end entity toplevel;
 
 architecture rtl of toplevel is
     -- State control signals
-        signal c_n      : std_ulogic; -- negative clock
+        signal c_n      : std_ulogic;
         signal p        : phase_rec_t;
-
-        signal flag : std_ulogic_vector(1 downto 0);
-        --signal frst : std_ulogic;
 
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
         signal enre, enrst, ena :  std_ulogic;
 
-    -- Register bank source
-        signal reg_cmd    :  std_ulogic_vector(1 downto 0);
-        signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
+    -- Register bank (mirror mode) master
+        signal reg_cmd  :  std_ulogic_vector(1 downto 0);
+        signal reg_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal reg_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
-    -- Register bank (mirror mode)
+        signal reg_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- Register bank (mirror mode) internal
         signal rm_cmd  :  std_ulogic_vector(1 downto 0);
         signal rm_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal rm_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rm_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    -- Register bank (singular mode)
-        signal rs_rd_a   :  std_ulogic;
-        signal rs_rd_b   :  std_ulogic;
-        signal rs_addr_a :  unsigned(WORDWIDTH-1 downto 0);
-        signal rs_addr_b :  unsigned(WORDWIDTH-1 downto 0);
-        signal rs_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- Register bank (parallel mode)
+        signal rp_addr_a :  unsigned(WORDWIDTH-1 downto 0);
+        signal rp_addr_b :  unsigned(WORDWIDTH-1 downto 0);
+        signal rp_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal rp_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- Register bank secondary 
+        signal mmsc   :  std_ulogic_vector(2 downto 0);
+        signal mmsa   :  unsigned(WORDWIDTH-1 downto 0);
+        signal mmsi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mmso   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mmsu   :  std_ulogic;
 
-    -- Instruction bank
-        signal ins_o        :  inst_rec_t;
-    
     -- Program Counter If
         signal pc_cmd   :  std_ulogic_vector(1 downto 0);
         signal pc_ovr   :  unsigned(INSTD-1 downto 0);
         signal pc_out   :  unsigned(INSTD-1 downto 0);
 
     -- Address Resolution If
-        signal arif_en    :  std_ulogic;
-        signal arif_rst   :  std_ulogic;
+        signal flag : std_ulogic_vector(1 downto 0);
+        signal arif_en  :  std_ulogic;
+        signal arif_rst :  std_ulogic;
         signal arif_ins_o :  inst_rec_t;
 
     -- Execution Unit
         signal exu_en       :  std_ulogic;
 
-    -- Accumulator If
-        signal acc_rw  :  std_ulogic_vector(1 downto 0);
-        signal acc_di  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    
     -- Serial Instruction If
+        signal ins_o        :  inst_rec_t;
         signal sif_pre :  std_ulogic;
 
-    -- MMIO     
-    signal mm_n : std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data in
-    signal mm_u : std_ulogic_vector(2**MMIOD-1 downto 0);   -- new data out
-    constant mm_d : std_ulogic_vector(0 to 2**MMIOD-1)
-                  --:= "0000 0111 1111 1111 
-                  --    1110 1110 1111 1110 
-                  --    1111 1110 0000 0111 
-                  --    1110 0000 1100 1111";
-                  := x"0EFF_77F7_F70E_703F";
-
+    -- MMIO Signals
+        signal mmmc   :  std_ulogic_vector(1 downto 0);
+        signal mmma   :  unsigned(MMIOD-1 downto 0);
+        signal mmmi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mmmo   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    
 
 begin
     -- Signal primitives
@@ -168,38 +158,30 @@ begin
 
 
     -- Bank Entities
-        --regb : entity work.RegisterBank
-        --    port map(
-        --        clk    => clk,
-        --        rst    => rst,
-        --        cmd    => reg_cmd,
-        --        addr   => reg_addr,
-        --        din    => reg_i,
-        --        dout   => reg_o,
-        --        rd_a   => rs_rd_a,
-        --        rd_b   => rs_rd_b,
-        --        addr_a => rs_addr_a,
-        --        addr_b => rs_addr_b,
-        --        dout_a => rs_dout_a,
-        --        dout_b => rs_dout_b,
-        --        mm_i   => mm_i,
-        --        mm_o   => mm_o,
-        --        mm_u   => mm_u,
-        --        mm_n   => mm_n,
-        --        mm_d   => mm_d
-        --);
-
-        accif : entity work.AccumulatorIf
+        regb : entity work.RegisterBank
             port map(
-                clk => clk,
-                rst => rst,
-                rw   => acc_rw,
-                d_i  => acc_di,
-                d_o  => acc_do
+                clk    => clk,
+                rst    => rst,
+                phase  => p,
+                rw     => reg_cmd,
+                addr   => reg_addr,
+                din    => reg_i,
+                dout   => reg_o,
+                addr_a => rp_addr_a,
+                dout_a => rp_dout_a,
+                addr_b => rp_addr_b,
+                dout_b => rp_dout_b,
+                mmsc   => mmsc,
+                mmsa   => mmsa,
+                mmsi   => mmsi,
+                mmso   => mmso,
+                mmsu   => mmsu,
+                mmmc   => mmmc,
+                mmma   => mmma,
+                mmmi   => mmmi,
+                mmmo   => mmmo
         );
 
-
-    
     -- Multiplexers
         regb_mux : entity work.RegBankMuxIf
             port map(
@@ -225,12 +207,10 @@ begin
                 rst    => arif_rst,
                 en     => arif_en,
                 flag   => flag,
-                rd_a   => rs_rd_a,
-                rd_b   => rs_rd_b,
-                addr_a => rs_addr_a,
-                addr_b => rs_addr_b,
-                din_a  => rs_dout_a,
-                din_b  => rs_dout_b,
+                addr_a => rp_addr_a,
+                addr_b => rp_addr_b,
+                din_a  => rp_dout_a,
+                din_b  => rp_dout_b,
                 ins_i  => ins_o,
                 ins_o  => arif_ins_o
         );
@@ -271,9 +251,6 @@ begin
                 reg_addr  => rm_addr,
                 reg_din   => rm_i,
                 reg_dout  => rm_o,
-                acc_rw    => acc_rw,
-                acc_di    => acc_di,
-                acc_do    => acc_do,
                 ins_i     => arif_ins_o
         );
 
