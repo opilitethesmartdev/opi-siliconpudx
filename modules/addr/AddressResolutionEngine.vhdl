@@ -19,7 +19,6 @@ entity AddressResolutionEngine is
         en  : in std_ulogic;
 
         -- Register singular access
-        rd : out std_ulogic;
         addr : out unsigned(WORDWIDTH - 1 downto 0);        
         din : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
@@ -65,7 +64,6 @@ begin
 
     main : process(all)
     begin
-        rd <= '0';
         addr <= (others => '0');
         cdn <= cd;
         opn <= op;
@@ -73,17 +71,14 @@ begin
         case s is
             when nop => 
             when set =>
-                rd <= '1';
                 addr <= unsigned(i_p(WORDWIDTH - 1 downto 0));
 
                 cdn <= cd + 1;
             when res =>
-                rd <= '1';
                 addr <= unsigned(din(WORDWIDTH - 1 downto 0));
                 
                 cdn <= cd + 1;
-            when push =>        
-                rd <= '1';      
+            when push =>       
                 addr <= unsigned(din(WORDWIDTH - 1 downto 0));  
                  
                 cdn <= cd + 1;
