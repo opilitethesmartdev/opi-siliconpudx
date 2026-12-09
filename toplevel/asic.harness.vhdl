@@ -252,8 +252,15 @@ begin
             );
             
         -- GPSMI
-            --pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
-            --mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PINI_W)-1 downto 0);
-
-
+            gpsmiif : entity work.GPSMIIf
+                port map(
+                    clk        => clk,
+                    rst        => rst,
+                    gpsmi_mm_i => mmoo(MM_A_GPSMIO(0) to MM_A_GPSMIO(MM_A_GPSMIO'length-1)),
+                    gpsmi_mm_u => muoo(MM_A_GPSMIO(0) to MM_A_GPSMIO(MM_A_GPSMIO'length-1)),
+                    gpsmi_mm_o => mmoi(MM_A_GPSMII(0) to MM_A_GPSMII(MM_A_GPSMII'length-1)),
+                    gpsmi_mm_n => muoi(MM_A_GPSMII(0) to MM_A_GPSMII(MM_A_GPSMII'length-1)),
+                    gpsmi_i    => gpsmi_i,
+                    gpsmi_o    => gpsmi_o
+            );
 end architecture rtl;
