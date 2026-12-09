@@ -50,7 +50,7 @@ project:
     - "modules/mmio/gpsmi/GPSMIIf.vhdl"
     - "modules/mmio/gpsmi/GPSMIConverter.vhdl"
     - "modules/mmio/t3/T3HandshakeIf.vhdl"
-    - "modules/uartif/UART2MMIOMuxIf.vhdl"
+    - "modules/uartif/UARTIfMuxIf.vhdl"
     - "modules/uartif/RegisterUARTIf.vhdl"
     - "modules/uartif/TimeoutIf.vhdl"
     - "modules/uartif/TransientStateIf.vhdl"
