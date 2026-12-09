@@ -34,7 +34,9 @@ entity toplevel is
 
         -- MMIO
             mmoi : in  reg_array_t(0 to 2**MMIOD-1);
-            mmoo : out reg_array_t(0 to 2**MMIOD-1)
+            mmoo : out reg_array_t(0 to 2**MMIOD-1);
+            muoi : in  std_ulogic_vector(2**MMIOD-1 downto 0);
+            muoo : out std_ulogic_vector(2**MMIOD-1 downto 0)
         
         -- Debug signals
             --pc_dbg   :  unsigned(INSTD-1 downto 0);
@@ -218,10 +220,43 @@ begin
                 mm_o => mmio,
                 mmuo => mmuo
         );
-        -- Assignments
-        mmii <= mmoi;
-        mmoo <= mmio;
+        -- Border Assignments
+            -- GPSMII
+                for i in 0 to MM_A_GPSMII'length-1 generate
+                    mmii(MM_A_GPSMII(i)) <= mmoi(MM_A_GPSMII(i));
+                    mmui(MM_A_GPSMII(i)) <= muoi(MM_A_GPSMII(i));
+                end generate;
 
+                for i in 0 to MM_A_GPSMIO'length-1 generate
+                    mmoo(MM_A_GPSMII(i)) <= mmio(MM_A_GPSMII(i));
+                    muoo(MM_A_GPSMII(i)) <= mmuo(MM_A_GPSMII(i));
+                end generate;
+
+            -- T3
+                for i in 0 to MM_A_TTT'length-1 generate
+                    mmoo(MM_A_TTT(i)) <= mmio(MM_A_TTT(i));
+                    muoo(MM_A_TTT(i)) <= mmuo(MM_A_TTT(i));
+                end generate;
+
+                mmii(MM_A_T3Q) <= mmoi(MM_A_T3Q);
+                mmui(MM_A_T3Q) <= muoi(MM_A_T3Q);
+
+            -- UART
+                mmii(MM_A_URX) <= mmoi(MM_A_URX);
+                mmui(MM_A_URX) <= muoi(MM_A_URX);
+
+                mmoo(MM_A_UTX) <= mmio(MM_A_UTX);
+                mmoo(MM_A_UCF) <= mmio(MM_A_UCF);
+                muoo(MM_A_UTX) <= mmuo(MM_A_UTX);
+                muoo(MM_A_UCF) <= mmuo(MM_A_UCF);
+
+            -- STATUS
+                mmoo(MM_A_STM) <= mmio(MM_A_STM);
+                muoo(MM_A_STM) <= mmuo(MM_A_STM);
+
+                mmii(MM_A_STP) <= mmoi(MM_A_STP);
+                mmui(MM_A_STP) <= muoi(MM_A_STP);
+        --
     
     -- Address Resolution
         arif : entity work.AddressResolutionIf
