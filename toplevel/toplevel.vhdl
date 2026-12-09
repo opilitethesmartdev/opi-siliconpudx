@@ -245,7 +245,7 @@ begin
                 uart : for i in 0 to MM_A_UXO'length-1 generate
                     mmoo(MM_A_UXO(i)) <= mmio(MM_A_UXO(i));
                     muoo(MM_A_UXO(i)) <= mmuo(MM_A_UXO(i));
-                end generate;
+                end generate uart;
 
                 mmii(MM_A_URX) <= mmoi(MM_A_URX);
                 mmui(MM_A_URX) <= muoi(MM_A_URX);
