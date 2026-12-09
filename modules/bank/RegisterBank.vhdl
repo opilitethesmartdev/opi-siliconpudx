@@ -101,17 +101,16 @@ architecture rtl of RegisterBank is
         signal iso : std_ulogic_vector(WORDWIDTH - 1 downto 0);
 begin 
     -- Signal primitives
-    fdelay : entity work.n_delay
-        generic map(
-            DELAY => 3
-        )
-        port map(
-            clk => clk,
-            rst => rst,
-            i   => phasef,
-            o   => phasestillf
-    ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
-
+        fdelay : entity work.n_delay
+            generic map(
+                DELAY => 3
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => phasef,
+                o   => phasestillf
+        ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
 
     -- SRAMs
         msram0 : entity work.esram
@@ -281,7 +280,7 @@ begin
             variable mmaslice : std_ulogic;
         begin
             -- Defaults
-                mmaslice := and addr(WORDWIDTH-1 downto WORDWIDTH-MMIOD);
+                mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
 
                 m0w <= '0';
                 m0a <= (others => '0');
