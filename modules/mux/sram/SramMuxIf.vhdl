@@ -61,4 +61,5 @@ begin
             t_o <= s0o;
         end if;
     end process mux;
+    
 end architecture;
