@@ -20,6 +20,8 @@ entity UartRxIf is
     port (
         clk: in std_ulogic;
         rst: in std_ulogic;
+        
+        ticks : in std_ulogic_vector(3 downto 0);
 
         -- UART Input
         rx: in std_ulogic;
@@ -71,14 +73,11 @@ begin
     
     -- Clock divider
         clkif : entity work.UartClkIf
-            generic map(
-                CLK_HZ => CLK_HZ,
-                BAUD   => BAUD
-            )
             port map(
                 clk => clk,
                 rst => rst,
                 en  => rx_en,
+                ticks => ticks,
                 cx => open,
                 cy => cd
         );
