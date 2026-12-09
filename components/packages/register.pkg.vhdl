@@ -58,7 +58,7 @@ package register_pkg is
         constant MM_A_DVR : natural := 16#1F#;
 
         constant MM_A_UTX : natural := 16#25#;
-        constant MM_A_UXO : addr_t(0 to 2) := (MM_A_UTX, 16#3D#, 16#3E#, 16#3F#);
+        constant MM_A_UXO : addr_t(0 to 3) := (MM_A_UTX, 16#3D#, 16#3E#, 16#3F#);
         constant MM_A_URX : natural := 16#26#;
 
         constant MM_A_TMI : addr_t(0 to 4) := (16#20#, 16#21#, 16#22#, 16#23#, 16#24#);

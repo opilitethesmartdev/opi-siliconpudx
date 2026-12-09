@@ -56,15 +56,6 @@ end entity asic_harness;
 architecture rtl of asic_harness is
     signal ens : std_ulogic_vector(1 downto 0);
 
-    signal ri_cmd    :  std_ulogic_vector(1 downto 0);
-    signal ri_addr   :  unsigned(WORDWIDTH-1 downto 0);
-    signal ri_i      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal ri_o      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal ru_cmd  :  std_ulogic_vector(1 downto 0);
-    signal ru_addr :  unsigned(WORDWIDTH-1 downto 0);
-    signal ru_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal ru_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
     signal rx_av    :  std_ulogic;
     signal rx_o     :  std_ulogic_vector(UWW-1 downto 0);
     signal rx_ack   :  std_ulogic;
@@ -79,124 +70,136 @@ architecture rtl of asic_harness is
     signal tx_0_i   :  std_ulogic_vector(UWW-1 downto 0);
     signal tx_0_fin :  std_ulogic;
     signal tx_0_rdy :  std_ulogic;
-    
 
-    signal mm_i : reg_array_t(0 to 2**MMIOD-1);
-    signal mm_o : reg_array_t(0 to 2**MMIOD-1) := (others => (others => '0'));   
+    signal ticks : std_ulogic_vector(DIVW - 1 downto 0);
+    
+    signal mmoi    :  reg_array_t(0 to 2**MMIOD-1);
+    signal mmoo    :  reg_array_t(0 to 2**MMIOD-1);
+    signal muoi    :  std_ulogic_vector(2**MMIOD-1 downto 0);
+    signal muoo    :  std_ulogic_vector(2**MMIOD-1 downto 0);
+
+    signal uart_mmstp    :  std_ulogic;
+    signal uart_mustp    :  std_ulogic;
+    signal uart_mmmu     :  std_ulogic;
+    signal uart_mmmo     :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal uart_mmsu     :  std_ulogic_vector(1 downto 0);
+    signal uart_mmmi     :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal uart_mmmc     :  reg_array_t(0 to 2);
+    signal uart_mmuc     :  std_ulogic;
+    
+      
 
 begin  
-    ensync : entity work.sync2w
-        generic map( W => 2)
-        port map(
-            clk => clk,
-            rst => rst,
-            i   => en,
-            o   => ens
-    );
-    
-    i_RegBankMuxIf : entity work.RegBankMuxIf
-        port map(
-            sel        => ens(1),
-            reg_cmd    => ri_cmd,
-            reg_addr   => ri_addr,
-            reg_i      => ri_i,
-            reg_o      => ri_o,
-            reg_0_cmd  => re_cmd,
-            reg_0_addr => re_addr,
-            reg_0_i    => re_i,
-            reg_0_o    => re_o,
-            reg_1_cmd  => ru_cmd,
-            reg_1_addr => ru_addr,
-            reg_1_i    => ru_i,
-            reg_1_o    => ru_o
-    );
+    -- Signal primitives
+        ensync : entity work.sync2w
+            generic map( W => 2)
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => en,
+                o   => ens
+        );
 
-    i_RegisterUARTIf : entity work.RegisterUARTIf
-        port map(
-            clk     => clk,
-            rst     => rst,
-            rx_av   => rx_0_av,
-            rx_o    => rx_0_o,
-            rx_ack  => rx_0_ack,
-            tx_en   => tx_0_en,
-            tx_i    => tx_0_i,
-            tx_rdy  => tx_0_rdy,
-            re_cmd  => ru_cmd,
-            re_addr => ru_addr,
-            re_i    => ru_i,
-            re_o    => ru_o
-    );
+    -- Register UART
+        i_RegisterUARTIf : entity work.RegisterUARTIf
+            port map(
+                clk     => clk,
+                rst     => rst,
+                rx_av   => rx_0_av,
+                rx_o    => rx_0_o,
+                rx_ack  => rx_0_ack,
+                tx_en   => tx_0_en,
+                tx_i    => tx_0_i,
+                tx_rdy  => tx_0_rdy,
+                re_cmd  => re_cmd,
+                re_addr => re_addr,
+                re_i    => re_i,
+                re_o    => re_o
+        );
 
-    i_UART2MMIOMuxIf : entity work.UART2MMIOMuxIf
-        port map(
-            clk      => clk,
-            rst      => rst,
-            sel      => ens(0),
-            rx_av    => rx_av,
-            rx_o     => rx_o,
-            rx_ack   => rx_ack,
-            tx_en    => tx_en,
-            tx_i     => tx_i,
-            tx_fin   => tx_fin,
-            tx_rdy   => tx_rdy,
-            rx_0_av  => rx_0_av,
-            rx_0_o   => rx_0_o,
-            rx_0_ack => rx_0_ack,
-            tx_0_en  => tx_0_en,
-            tx_0_i   => tx_0_i,
-            tx_0_fin => tx_0_fin,
-            tx_0_rdy => tx_0_rdy,
-            cmd_1    => mm_o(8),
-            sta_1    => mm_i(10),
-            rx_1     => mm_i(11),
-            tx_1     => mm_o(9)
-    );
-
-    i_UartIf : entity work.UartIf
-        generic map(
-            CLK_HZ => CLK_HZ,
-            BAUD   => 115200
-        )
-        port map(
-            clk    => clk,
-            rst    => rst,
-            rx     => rx,
-            tx     => tx,
-            rx_av  => rx_av,
-            rx_o   => rx_o,
-            rx_ack => rx_ack,
-            tx_en  => tx_en,
-            tx_i   => tx_i,
-            tx_fin => tx_fin,
-            tx_rdy => tx_rdy
-    );
-
+    -- UART Interfaces
+        i_UartIf : entity work.UartIf
+            port map(
+                clk    => clk,
+                rst    => rst,
+                ticks  => ticks,
+                rx     => rx,
+                tx     => tx,
+                rx_av  => rx_av,
+                rx_o   => rx_o,
+                rx_ack => rx_ack,
+                tx_en  => tx_en,
+                tx_i   => tx_i,
+                tx_fin => tx_fin,
+                tx_rdy => tx_rdy
+        );
+        i_MMuartIf : entity work.MMuartIf
+            port map(
+                clk      => clk,
+                rst      => rst,
+                rx_av    => rx_av,
+                rx_o     => rx_o,
+                rx_ack   => rx_ack,
+                ux_ticks => ticks,
+                tx_en    => tx_en,
+                tx_i     => tx_i,
+                tx_rdy   => tx_rdy,
+                tx_fin   => tx_fin,
+                mmstp    => uart_mmstp,
+                mustp    => uart_mustp,
+                mmmu     => uart_mmmu,
+                mmmo     => uart_mmmo,
+                mmsu     => uart_mmsu,
+                mmmi     => uart_mmmi,
+                mmmc     => uart_mmmc,
+                mmuc     => uart_mmuc
+        );
 
 
     i_toplevel : entity work.toplevel
         port map(
-            clk         => clk,
-            rst         => rst,
-            en          => ens(0),
-            o           => o,
-            ten         => ten,
-            doe         => doe,
-            dmo         => dmo,
-            dmi         => dmi,
-            re_cmd      => ri_cmd,
-            re_addr     => ri_addr,
-            re_i        => ri_i,
-            re_o        => ri_o,
-            mm_i        => mm_i,
-            mm_o        => mm_o
-        );
+            clk     => clk,
+            rst     => rst,
+            en      => en(0),
+            o       => o,
+            ten     => ten,
+            doe     => doe,
+            dmo     => dmo,
+            dmi     => dmi,
+            re_cmd  => re_cmd,
+            re_addr => re_addr,
+            re_i    => re_i,
+            re_o    => re_o,
+            mmoi    => mmoi,
+            mmoo    => mmoo,
+            muoi    => muoi,
+            muoo    => muoo
+    );
+    
     -- MMIO
-        pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
-        mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PINI_W)-1 downto 0);
+        -- UART
+            mmoi(MM_A_STP) <= uart_mmstp & "000" & x"0";
+            muoi(MM_A_STP) <= uart_mustp or uart_mmsu(0);
 
-        t3_x <= mm_o(16);
-        t3_a <= mm_o(17);
-        t3_b <= mm_o(18);
-        mm_i(19) <= t3_q;
+            mmoi(MM_A_URX) <= uart_mmmi;
+            muoi(MM_A_URX) <= uart_mmsu(1);
+
+            uart_mmmo <= mmoo(MM_A_UTX);
+            uart_mmmu <= muoo(MM_A_UTX);
+
+            for i in 1 to MM_A_UXO'length-1 generate
+                uart_mmmc(i-1) <= mmoo(MM_A_UXO(i));
+            end generate;
+
+            uart_mmuc <= or muoo(MM_A_UXO(1) to MM_A_UXO(1)); 
+
+        -- T3
+            --t3_x <= mmoo(MM_A_T3X);
+            --t3_a <= mm_o(17);
+            --t3_b <= mm_o(18);
+            --mm_i(19) <= t3_q;   
+            --pin_o <= mm_o(0)(MM_PINO_W-1 downto 0);
+            --mm_i(1) <= pin_i & padding((WORDWIDTH-MM_PINI_W)-1 downto 0);
+
 
 end architecture rtl;
