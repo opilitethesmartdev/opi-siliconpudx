@@ -48,9 +48,9 @@ end entity RegisterBank;
 
 architecture rtl of RegisterBank is
     -- Internal FSM Signals
-        type ss_t is (res, idl, pc, ww, fd, rd, ld);
+        type ss_t is (res, idl, pc, ww, fd, wr, rd, ld);
         signal ss, ssn : ss_t;
-        signal pcv : std_ulogic;
+        signal phasef, phasestillf : std_ulogic;
     
     -- SRAM Signals
         signal ms0w0 :  std_ulogic;
@@ -94,15 +94,25 @@ architecture rtl of RegisterBank is
         signal sa, saff : unsigned(WORDWIDTH - 1 downto 0); 
         signal si, siff : std_ulogic_vector(WORDWIDTH - 1 downto 0);
         signal so, soff : std_ulogic_vector(WORDWIDTH - 1 downto 0);
-
-        
-        signal fdd, fddff : std_ulogic;
         
         signal isc : std_ulogic_vector(2 downto 0);
         signal isa : unsigned(WORDWIDTH - 1 downto 0); 
         signal isi : std_ulogic_vector(WORDWIDTH - 1 downto 0);
         signal iso : std_ulogic_vector(WORDWIDTH - 1 downto 0);
 begin 
+    -- Signal primitives
+    fdelay : entity work.n_delay
+        generic map(
+            DELAY => 3
+        )
+        port map(
+            clk => clk,
+            rst => rst,
+            i   => phasef,
+            o   => phasestillf
+    ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
+
+
     -- SRAMs
         msram0 : entity work.esram
             generic map(
@@ -161,7 +171,6 @@ begin
                 siff <= (others => '0');   
                 soff <= (others => '0'); 
                 
-                fddff <= '0';
             elsif rising_edge(clk) then
                 ss <= ssn;
 
@@ -169,8 +178,6 @@ begin
                 saff <= sa;
                 siff <= si;
                 soff <= so;
-
-                fddff <= fdd;
             end if;
         end process ff;
         
@@ -179,10 +186,13 @@ begin
             case ss is
                 when res => ssn <= idl;
                 when idl => ssn <= pc when (xor mmsc(1 downto 0)) = '1' else idl;
-                when pc  => ssn <= ww when pcv = '1' else res;
-                when ww  => ssn <= fd when phase.o = d or (phase.advp = f and phase.adv = '1') else ww;
-                when fd  => ssn <= rd when fdd = '1' else fd;
+                when pc  => ssn <= ww;-- when pcv = '1' else res;
+                when ww  => ssn <= fd when phase.o = d or phasestillf = '1' else ww;
+                when fd  => ssn <= rd when scff(1 downto 0) = "10"
+                              else wr when scff(1 downto 0) = "01"
+                              else res;
                 when rd  => ssn <= ld;
+                when wr  => ssn <= ld;
                 when ld  => ssn <= res;
                 when others => ssn <= ss;
             end case;
@@ -194,9 +204,6 @@ begin
             sa <= saff;
             si <= siff;
             so <= soff;
-            fdd <= fddff;
-
-            pcv <= '0';
 
             isc <= (others => '0');
             isa <= (others => '0');
@@ -212,18 +219,17 @@ begin
                     si <= (others => '0');
                     so <= (others => '0');
 
-                    fdd <= '0';
                 when idl =>
-                when pc  =>
                     sc <= mmsc;
                     sa <= mmsa;
                     si <= mmsi;
-                    pcv <= xor mmsc(1 downto 0);
-                    fdd <= '1' when mmsc(1 downto 0) = "10" else '0';
+                when pc  =>
                 when ww  =>
                 when fd  =>
-                    fdd <= '1';
-
+                    isc <= sc;
+                    isa <= sa;
+                    isi <= si;
+                when wr  =>
                     isc <= sc;
                     isa <= sa;
                     isi <= si;
