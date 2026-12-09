@@ -221,19 +221,19 @@ begin
                 mmuo => mmuo
         );
         -- Border Assignments
-            -- GPSMII
-                for i in 0 to MM_A_GPSMII'length-1 generate
+            -- GPSMI
+                gpsmii : for i in 0 to MM_A_GPSMII'length-1 generate
                     mmii(MM_A_GPSMII(i)) <= mmoi(MM_A_GPSMII(i));
                     mmui(MM_A_GPSMII(i)) <= muoi(MM_A_GPSMII(i));
                 end generate;
 
-                for i in 0 to MM_A_GPSMIO'length-1 generate
+                gpsmio : for i in 0 to MM_A_GPSMIO'length-1 generate
                     mmoo(MM_A_GPSMII(i)) <= mmio(MM_A_GPSMII(i));
                     muoo(MM_A_GPSMII(i)) <= mmuo(MM_A_GPSMII(i));
                 end generate;
 
             -- T3
-                for i in 0 to MM_A_TTT'length-1 generate
+                t3 : for i in 0 to MM_A_TTT'length-1 generate
                     mmoo(MM_A_TTT(i)) <= mmio(MM_A_TTT(i));
                     muoo(MM_A_TTT(i)) <= mmuo(MM_A_TTT(i));
                 end generate;
@@ -242,7 +242,7 @@ begin
                 mmui(MM_A_T3Q) <= muoi(MM_A_T3Q);
 
             -- UART
-                for i in 0 to MM_A_UXO'length-1 generate
+                uart : for i in 0 to MM_A_UXO'length-1 generate
                     mmoo(MM_A_UXO(i)) <= mmio(MM_A_UXO(i));
                     muoo(MM_A_UXO(i)) <= mmuo(MM_A_UXO(i));
                 end generate;
