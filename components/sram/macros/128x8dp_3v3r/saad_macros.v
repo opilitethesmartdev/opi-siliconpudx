@@ -1,4 +1,3 @@
-(* blackbox *)
 module SP6TRBlock_128x8(a, d, we, clk, q);
   input wire [6:0] a;
   input wire [7:0] d;
@@ -73,7 +72,6 @@ module SP6TRBlock_512x32(a, d, we, clk, q);
   assign q = mem[a_latch];
 endmodule
 
-(* blackbox *)
 module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2,
   `ifdef USE_POWER_PINS
     vdd,
