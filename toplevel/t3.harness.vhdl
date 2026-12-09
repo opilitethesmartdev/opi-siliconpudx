@@ -48,6 +48,15 @@ architecture rtl of t3_harness is
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
 
+    signal t3_mx  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal t3_ma  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal t3_mb  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal t3_mp  :  std_ulogic;
+    signal t3_mq  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    signal t3_mu  :  std_ulogic;
+
+    
+
 begin
 
     asic : entity work.asic_harness
@@ -56,10 +65,6 @@ begin
             rst     => rst,
             en      => en,
             o       => o,
-            re_cmd  => (others => '0'),
-            re_addr => (others => '0'),
-            re_i    => (others => '0'),
-            re_o    => open,
             ten     => ten,
             doe     => doe,
             dmo     => dmo,
@@ -68,13 +73,32 @@ begin
             gpsmi_i => pin_i,
             rx      => rx,
             tx      => tx,
-            t3_x    => t3_x,
-            t3_a    => t3_a,
-            t3_b    => t3_b,
-            t3_q    => t3_q,
-            t3ps    => t3ps,
-            t3pm    => t3pm
+            t3_mx  => t3_mx,
+            t3_ma  => t3_ma,
+            t3_mb  => t3_mb,
+            t3_mp  => t3_mp,
+            t3_mq  => t3_mq,
+            t3_mu  => t3_mu
     );
+
+    t3if : entity work.T3HandshakeIf
+        port map(
+            clk => clk,
+            rst => rst,
+            mx  => t3_mx,
+            ma  => t3_ma,
+            mb  => t3_mb,
+            mp  => t3_mp,
+            mq  => t3_mq,
+            mu  => t3_mu,
+            sx  => t3_x,
+            sa  => t3_a,
+            sb  => t3_b,
+            sq  => t3_q,
+            mh  => t3pm,
+            sh  => t3ps
+    );
+
 
     rst <= not rst_n;
 

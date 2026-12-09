@@ -20,12 +20,6 @@ entity asic_harness is
         rst : in std_ulogic;
         en : in  std_ulogic;
         o  : out std_ulogic_vector(1 downto 0);
-        
-        -- Register bank external access
-        re_cmd  : in std_ulogic_vector(1 downto 0);
-        re_addr : in unsigned(WORDWIDTH-1 downto 0);
-        re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
 
         -- Memory Interface
         ten  : out std_ulogic;
@@ -41,19 +35,25 @@ entity asic_harness is
         rx : in  std_ulogic;
         tx : out std_ulogic;
 
-        -- T3 Interface
-        t3_x : out std_ulogic_vector(7 downto 0);
-        t3_a : out std_ulogic_vector(7 downto 0);
-        t3_b : out std_ulogic_vector(7 downto 0);
-        t3_q : in  std_ulogic_vector(7 downto 0) := (others => '0');
-        t3ps : in  std_ulogic;
-        t3pm : out std_ulogic
+        -- T3 Master interface
+        t3_mx : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+        t3_ma : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+        t3_mb : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+        t3_mq : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        t3_mp : out std_ulogic;
+        t3_mu : in  std_ulogic
     );
 
 end entity asic_harness;
 
 architecture rtl of asic_harness is
-    signal ens : std_ulogic;
+    signal ens : std_ulogic;  
+
+    -- Register interface 
+        signal re_cmd    :  std_ulogic_vector(1 downto 0);
+        signal re_addr   :  unsigned(WORDWIDTH-1 downto 0);
+        signal re_i      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal re_o      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- UART Mux Interfaces
         signal rx_av    :  std_ulogic;
@@ -233,23 +233,14 @@ begin
 
 
         -- T3
-            t3if : entity work.T3HandshakeIf
-                port map(
-                    clk => clk,
-                    rst => rst,
-                    mx  => mmoo(MM_A_T3X),
-                    ma  => mmoo(MM_A_T3A),
-                    mb  => mmoo(MM_A_T3B),
-                    mp  => muoo(MM_A_T3X),
-                    mq  => mmoi(MM_A_T3Q),
-                    mu  => muoi(MM_A_T3Q),
-                    sx  => t3_x,
-                    sa  => t3_a,
-                    sb  => t3_b,
-                    sq  => t3_q,
-                    mh  => t3pm,
-                    sh  => t3ps
-            );
+            t3_mx <= mmoo(MM_A_T3X);
+            t3_ma <= mmoo(MM_A_T3A);
+            t3_mb <= mmoo(MM_A_T3B);
+            t3_mp <= muoo(MM_A_T3X);
+            
+            mmoi(MM_A_T3Q) <= t3_mq;
+            muoi(MM_A_T3Q) <= t3_mu;
+
             
         -- GPSMI
             gpsmiif : entity work.GPSMIIf

@@ -40,11 +40,6 @@ architecture rtl of tt_um_opi_siliconpudx is
     signal doe :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
-    
-    signal t3_x : std_ulogic_vector(7 downto 0);
-    signal t3_a : std_ulogic_vector(7 downto 0);
-    signal t3_b : std_ulogic_vector(7 downto 0);
-    signal t3_q : std_ulogic_vector(7 downto 0);
 
 begin
     asic : entity work.asic_harness
@@ -53,10 +48,6 @@ begin
             rst     => rst,
             en      => en,
             o       => o,
-            re_cmd  => (others => '0'),
-            re_addr => (others => '0'),
-            re_i    => (others => '0'),
-            re_o    => open,
             ten     => ten,
             doe     => doe,
             dmo     => dmo,
@@ -65,39 +56,13 @@ begin
             gpsmi_i => pin_i,
             rx      => rx,
             tx      => tx,
-            t3_x    => open,
-            t3_a    => open,
-            t3_b    => open,
-            t3_q    => (others => '0'),
-            t3ps    => '0',
-            t3pm    => open
+            t3_mx  => open,
+            t3_ma  => open,
+            t3_mb  => open,
+            t3_mp  => open,
+            t3_mq  => (others => '0'),
+            t3_mu  => '0'
     );
-
-
-
-    --i_asic_harness : entity work.asic_harness
-    --    port map(
-    --        clk         => clk,
-    --        rst         => rst_n,
-    --        en          => en,
-    --        o           => o,
-    --        re_cmd      => (others => '0'),
-    --        re_addr     => (others => '0'),
-    --        re_i        => (others => '0'),
-    --        re_o        => open,
-    --        ten         => ten,
-    --        doe         => doe,
-    --        dmo         => dmo,
-    --        dmi         => dmi,
-    --        pin_o       => pin_o,
-    --        pin_i       => pin_i,
-    --        rx          => rx,
-    --        tx          => tx,
-    --        t3_x       => open,
-    --        t3_a       => open,
-    --        t3_b       => open,
-    --        t3_q       => (others => '0')
-    --    );
 
     rst <= not rst_n;
 
