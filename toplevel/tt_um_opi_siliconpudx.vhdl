@@ -26,7 +26,7 @@ entity tt_um_opi_siliconpudx is
 end entity tt_um_opi_siliconpudx;
 
 architecture rtl of tt_um_opi_siliconpudx is
-    signal rst :  std_ulogic;
+    signal rst, rst_s :  std_ulogic;
     signal o   :  std_ulogic_vector(1 downto 0);
     signal en  :  std_ulogic;
 
@@ -76,6 +76,17 @@ architecture rtl of tt_um_opi_siliconpudx is
     
 
 begin
+    rst_sync : entity work.rst_sync
+        generic map(
+            POL => "ah"
+        )
+        port map(
+            clk => clk,
+            ri  => rst,
+            ro  => rst_s
+        );
+
+
     sram : entity work.SramBank
         port map(
             clk  => clk,
@@ -117,7 +128,7 @@ begin
     asic : entity work.asic_harness
         port map(
             clk     => clk,
-            rst     => rst,
+            rst     => rst_s,
             en      => en,
             o       => o,
             ten     => ten,
@@ -134,43 +145,43 @@ begin
             t3_mp  => open,
             t3_mq  => (others => '0'),
             t3_mu  => '0',
-            ms0w0  => ms0w0,
-            ms0a0  => ms0a0,
-            ms0i0  => ms0i0,
-            ms0o0  => ms0o0,
-            ms0w1  => ms0w1,
-            ms0a1  => ms0a1,
-            ms0i1  => ms0i1,
-            ms0o1  => ms0o1,
-            ms1w0  => ms1w0,
-            ms1a0  => ms1a0,
-            ms1i0  => ms1i0,
-            ms1o0  => ms1o0,
-            ms1w1  => ms1w1,
-            ms1a1  => ms1a1,
-            ms1i1  => ms1i1,
-            ms1o1  => ms1o1,
-            ss0w0  => ss0w0,
-            ss0a0  => ss0a0,
-            ss0i0  => ss0i0,
-            ss0o0  => ss0o0,
-            ss0w1  => ss0w1,
-            ss0a1  => ss0a1,
-            ss0i1  => ss0i1,
-            ss0o1  => ss0o1,
-            ss1w0  => ss1w0,
-            ss1a0  => ss1a0,
-            ss1i0  => ss1i0,
-            ss1o0  => ss1o0,
-            ss1w1  => ss1w1,
-            ss1a1  => ss1a1,
-            ss1i1  => ss1i1,
-            ss1o1  => ss1o1
+                ms0w0  => ms0w0,
+                ms0a0  => ms0a0,
+                ms0i0  => ms0i0,
+                ms0o0  => ms0o0,
+                ms0w1  => ms0w1,
+                ms0a1  => ms0a1,
+                ms0i1  => ms0i1,
+                ms0o1  => ms0o1,
+                ms1w0  => ms1w0,
+                ms1a0  => ms1a0,
+                ms1i0  => ms1i0,
+                ms1o0  => ms1o0,
+                ms1w1  => ms1w1,
+                ms1a1  => ms1a1,
+                ms1i1  => ms1i1,
+                ms1o1  => ms1o1,
+                ss0w0  => ss0w0,
+                ss0a0  => ss0a0,
+                ss0i0  => ss0i0,
+                ss0o0  => ss0o0,
+                ss0w1  => ss0w1,
+                ss0a1  => ss0a1,
+                ss0i1  => ss0i1,
+                ss0o1  => ss0o1,
+                ss1w0  => ss1w0,
+                ss1a0  => ss1a0,
+                ss1i0  => ss1i0,
+                ss1o0  => ss1o0,
+                ss1w1  => ss1w1,
+                ss1a1  => ss1a1,
+                ss1i1  => ss1i1,
+                ss1o1  => ss1o1
         );
 
     rst <= not rst_n;
 
-    uo_out <= '0' & tx & pin_o(3 downto 0) & o;
+    uo_out <= tx & pin_o(5 downto 0) & (or o);
     rx <= ui_in(7);
     en <= ui_in(0);
 
