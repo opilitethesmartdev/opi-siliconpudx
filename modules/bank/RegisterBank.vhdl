@@ -36,6 +36,7 @@ entity RegisterBank is
         mmsa : in  unsigned(WORDWIDTH - 1 downto 0); 
         mmsi : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
         mmso : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        mmsu : out std_ulogic;
 
         -- MMIO Passthrough
         mmmc : out std_ulogic_vector(1 downto 0);
@@ -49,7 +50,7 @@ architecture rtl of RegisterBank is
     -- Internal FSM Signals
         type ss_t is (res, idl, pc, ww, fd, rd, ld);
         signal ss, ssn : ss_t;
-        signal fdd, pcv : std_ulogic;
+        signal pcv : std_ulogic;
     
     -- SRAM Signals
         signal ms0w0 :  std_ulogic;
@@ -87,6 +88,20 @@ architecture rtl of RegisterBank is
         signal m1a :  unsigned(WORDWIDTH-1 downto 0);
         signal m1i :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal m1o :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    
+    -- Secondary Interface FFs    
+        signal sc, scff : std_ulogic_vector(2 downto 0);
+        signal sa, saff : unsigned(WORDWIDTH - 1 downto 0); 
+        signal si, siff : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        signal so, soff : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
+        
+        signal fdd, fddff : std_ulogic;
+        
+        signal isc : std_ulogic_vector(2 downto 0);
+        signal isa : unsigned(WORDWIDTH - 1 downto 0); 
+        signal isi : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        signal iso : std_ulogic_vector(WORDWIDTH - 1 downto 0);
 begin 
     -- SRAMs
         msram0 : entity work.esram
@@ -140,8 +155,22 @@ begin
         begin
             if rst = '1' then
                 ss <= res;
+
+                scff <= (others => '0');
+                saff <= (others => '0');
+                siff <= (others => '0');   
+                soff <= (others => '0'); 
+                
+                fddff <= '0';
             elsif rising_edge(clk) then
                 ss <= ssn;
+
+                scff <= sc;
+                saff <= sa;
+                siff <= si;
+                soff <= so;
+
+                fddff <= fdd;
             end if;
         end process ff;
         
@@ -161,8 +190,48 @@ begin
         
         main: process(all)
         begin
+            sc <= scff;
+            sa <= saff;
+            si <= siff;
+            so <= soff;
+            fdd <= fddff;
+
+            pcv <= '0';
+
+            isc <= (others => '0');
+            isa <= (others => '0');
+            isi <= (others => '0');
+
+            mmsu <= '0';
+            mmso <= (others => '0');
+
             case ss is
                 when res =>
+                    sc <= (others => '0');
+                    sa <= (others => '0');
+                    si <= (others => '0');
+                    so <= (others => '0');
+
+                    fdd <= '0';
+                when idl =>
+                when pc  =>
+                    sc <= mmsc;
+                    sa <= mmsa;
+                    si <= mmsi;
+                    pcv <= xor mmsc(1 downto 0);
+                    fdd <= '1' when mmsc(1 downto 0) = "10" else '0';
+                when ww  =>
+                when fd  =>
+                    fdd <= '1';
+
+                    isc <= sc;
+                    isa <= sa;
+                    isi <= si;
+                when rd  =>
+                    so <= iso;
+                when ld  =>
+                    mmsu <= '1';
+                    mmso <= soff when scff(1 downto 0) = "10";
                 when others =>
             end case;
         end process main;
@@ -205,28 +274,29 @@ begin
         arb : process(all)
             variable mmaslice : std_ulogic;
         begin
-            mmaslice := and addr(WORDWIDTH-1 downto WORDWIDTH-MMIOD);
+            -- Defaults
+                mmaslice := and addr(WORDWIDTH-1 downto WORDWIDTH-MMIOD);
 
-            m0w <= '0';
-            m0a <= (others => '0');
-            m0i <= (others => '0');
+                m0w <= '0';
+                m0a <= (others => '0');
+                m0i <= (others => '0');
 
-            m1w <= '0';
-            m1a <= (others => '0');
-            m1i <= (others => '0');
+                m1w <= '0';
+                m1a <= (others => '0');
+                m1i <= (others => '0');
 
-            mmmc <= "00";
-            mmma <= (others => '0');
-            mmmi <= (others => '0');
+                mmmc <= "00";
+                mmma <= (others => '0');
+                mmmi <= (others => '0');
 
-            ssw <= '0';
-            ssa <= (others => '0');
-            ssi <= (others => '0');
+                ssw <= '0';
+                ssa <= (others => '0');
+                ssi <= (others => '0');
 
-            dout_a <= (others => '0');
-            dout_b <= (others => '0');
-            dout <= (others => '0');
-            mmso <= (others => '0');
+                dout_a <= (others => '0');
+                dout_b <= (others => '0');
+                dout <= (others => '0');
+                iso <= (others => '0');
 
 
             case phase.o is
@@ -254,16 +324,16 @@ begin
                         dout <= m0o;
                     end if;
                 when others => -- d / f
-                    if mmsc(2) = '1' then
-                        m0w <= '1' when mmsc(1 downto 0) = "01" else '0';
-                        m0a <= mmsa;
-                        m0i <= mmsi;
-                        mmso <= m0o;
+                    if isc(2) = '1' then
+                        m0w <= '1' when isc(1 downto 0) = "01" else '0';
+                        m0a <= isa;
+                        m0i <= isi;
+                        iso <= m0o;
                     else
-                        ssw <= '1' when mmsc(1 downto 0) = "01" else '0';
-                        ssa <= mmsa(6 downto 0);
-                        ssi <= mmsi;
-                        mmso <= sso;
+                        ssw <= '1' when isc(1 downto 0) = "01" else '0';
+                        ssa <= isa(6 downto 0);
+                        ssi <= isi;
+                        iso <= sso;
                     end if;
             end case;
         end process arb;
