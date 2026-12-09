@@ -70,7 +70,7 @@ begin
     rx <= ui_in(7);
     en <= ui_in(0);
 
-    pin_i <= ui_in(6 downto 1);
+    pin_i <= ui_in(5 downto 1);
 
     uio_out <= dmo;
     uio_oe <= doe;
