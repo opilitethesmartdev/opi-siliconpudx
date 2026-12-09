@@ -344,7 +344,6 @@ begin
                 o           => rotint
         );
 
-
     -- SRAM Phase Arbiter
         arb : process(all)
             variable mmaslice : std_ulogic;
@@ -406,7 +405,7 @@ begin
                         iso <= mao;
                     else
                         saw <= '1' when isc(1 downto 0) = "01" else '0';
-                        saa <= isa(6 downto 0);
+                        saa <= isa;
                         sai <= isi;
                         iso <= sao;
                     end if;
