@@ -15,8 +15,9 @@ entity RegisterBank is
         clk : in std_ulogic;
         rst : in std_ulogic;
         
-        -- External phase
+        -- External control
         phase : in phase_rec_t;
+        rotate : in std_ulogic;
         
         -- Mirror mode
         rw   : in  std_ulogic_vector(1 downto 0);
@@ -42,7 +43,49 @@ entity RegisterBank is
         mmmc : out std_ulogic_vector(1 downto 0);
         mmma : out unsigned(MMIOD-1 downto 0);
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
-        mmmo : in  std_ulogic_vector(WORDWIDTH-1 downto 0)
+        mmmo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        -- SRAM Access (master)
+            ms0w0 : out std_ulogic;
+            ms0a0 : out unsigned(6 downto 0);
+            ms0i0 : out std_ulogic_vector(7 downto 0);
+            ms0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms0w1 : out std_ulogic;
+            ms0a1 : out unsigned(6 downto 0);
+            ms0i1 : out std_ulogic_vector(7 downto 0);
+            ms0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w0 : out std_ulogic;
+            ms1a0 : out unsigned(6 downto 0);
+            ms1i0 : out std_ulogic_vector(7 downto 0);
+            ms1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w1 : out std_ulogic;
+            ms1a1 : out unsigned(6 downto 0);
+            ms1i1 : out std_ulogic_vector(7 downto 0);
+            ms1o1 : in  std_ulogic_vector(7 downto 0);
+
+        -- SRAM Access (secondary)
+            ss0w0 : out std_ulogic;
+            ss0a0 : out unsigned(6 downto 0);
+            ss0i0 : out std_ulogic_vector(7 downto 0);
+            ss0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss0w1 : out std_ulogic;
+            ss0a1 : out unsigned(6 downto 0);
+            ss0i1 : out std_ulogic_vector(7 downto 0);
+            ss0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w0 : out std_ulogic;
+            ss1a0 : out unsigned(6 downto 0);
+            ss1i0 : out std_ulogic_vector(7 downto 0);
+            ss1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w1 : out std_ulogic;
+            ss1a1 : out unsigned(6 downto 0);
+            ss1i1 : out std_ulogic_vector(7 downto 0);
+            ss1o1 : in  std_ulogic_vector(7 downto 0)
     );
 end entity RegisterBank;
 
@@ -52,33 +95,7 @@ architecture rtl of RegisterBank is
         signal ss, ssn : ss_t;
         signal phasef, phasestillf : std_ulogic;
     
-    -- SRAM Signals
-        signal ms0w0 :  std_ulogic;
-        signal ms0a0 :  unsigned(6 downto 0);
-        signal ms0i0 :  std_ulogic_vector(7 downto 0);
-        signal ms0o0 :  std_ulogic_vector(7 downto 0);
-
-        signal ms0w1 :  std_ulogic;
-        signal ms0a1 :  unsigned(6 downto 0);
-        signal ms0i1 :  std_ulogic_vector(7 downto 0);
-        signal ms0o1 :  std_ulogic_vector(7 downto 0);
-        
-        signal ms1w0 :  std_ulogic;
-        signal ms1a0 :  unsigned(6 downto 0);
-        signal ms1i0 :  std_ulogic_vector(7 downto 0);
-        signal ms1o0 :  std_ulogic_vector(7 downto 0);
-
-        signal ms1w1 :  std_ulogic;
-        signal ms1a1 :  unsigned(6 downto 0);
-        signal ms1i1 :  std_ulogic_vector(7 downto 0);
-        signal ms1o1 :  std_ulogic_vector(7 downto 0);
-
-        signal ssw :  std_ulogic;
-        signal ssa :  unsigned(6 downto 0);
-        signal ssi :  std_ulogic_vector(7 downto 0);
-        signal sso :  std_ulogic_vector(7 downto 0);
-    
-    -- Internal SRAM Mux signals
+    -- Internal SRAM Merge signals
         signal m0w :  std_ulogic;
         signal m0a :  unsigned(WORDWIDTH-1 downto 0);
         signal m0i :  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -88,6 +105,37 @@ architecture rtl of RegisterBank is
         signal m1a :  unsigned(WORDWIDTH-1 downto 0);
         signal m1i :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal m1o :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal s0w :  std_ulogic;
+        signal s0a :  unsigned(WORDWIDTH-1 downto 0);
+        signal s0i :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal s0o :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal s1w :  std_ulogic;
+        signal s1a :  unsigned(WORDWIDTH-1 downto 0);
+        signal s1i :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal s1o :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    
+    -- Internal SRAM Mux signals
+        signal maw :  std_ulogic;
+        signal maa :  unsigned(WORDWIDTH-1 downto 0);
+        signal mai :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mao :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal mbw :  std_ulogic;
+        signal mba :  unsigned(WORDWIDTH-1 downto 0);
+        signal mbi :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mbo :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal saw :  std_ulogic;
+        signal saa :  unsigned(WORDWIDTH-1 downto 0);
+        signal sai :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal sao :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal sbw :  std_ulogic;
+        signal sba :  unsigned(WORDWIDTH-1 downto 0);
+        signal sbi :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal sbo :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     
     -- Secondary Interface FFs    
         signal sc, scff : std_ulogic_vector(2 downto 0);
@@ -99,6 +147,9 @@ architecture rtl of RegisterBank is
         signal isa : unsigned(WORDWIDTH - 1 downto 0); 
         signal isi : std_ulogic_vector(WORDWIDTH - 1 downto 0);
         signal iso : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
+    -- Internal state controls
+        signal rotint : std_ulogic;
 begin 
     -- Signal primitives
         fdelay : entity work.n_delay
@@ -111,53 +162,6 @@ begin
                 i   => phasef,
                 o   => phasestillf
         ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
-
-    -- SRAMs
-        msram0 : entity work.esram
-            generic map(
-                IS_DP => true
-            )
-            port map(
-                clk   => clk,
-                wren0 => ms0w0,
-                addr0 => ms0a0,
-                di0   => ms0i0,
-                do0   => ms0o0,
-                wren1 => ms0w1,
-                addr1 => ms0a1,
-                di1   => ms0i1,
-                do1   => ms0o1
-        );
-        msram1 : entity work.esram
-            generic map(
-                IS_DP => true
-            )
-            port map(
-                clk   => clk,
-                wren0 => ms1w0,
-                addr0 => ms1a0,
-                di0   => ms1i0,
-                do0   => ms1o0,
-                wren1 => ms1w1,
-                addr1 => ms1a1,
-                di1   => ms1i1,
-                do1   => ms1o1
-        );
-        ssram : entity work.esram
-            generic map(
-                IS_DP => false
-            )
-            port map(
-                clk   => clk,
-                wren0 => ssw,
-                addr0 => ssa,
-                di0   => ssi,
-                do0   => sso,
-                wren1 => '0',
-                addr1 => (others => '0'),
-                di1   => (others => '0'),
-                do1   => open
-        );
     
     -- Secondary Interface
         ff: process(rst, clk)
@@ -241,7 +245,7 @@ begin
             end case;
         end process main;
     -- SRAM Mergers
-        merge0 : entity work.SramMergeIf
+        mergem0 : entity work.SramMergeIf
             port map(
                 clk => clk,
                 rst => rst,
@@ -258,7 +262,7 @@ begin
                 s1i => ms1i0,
                 s1o => ms1o0
         );
-        merge1 : entity work.SramMergeIf
+        mergem1 : entity work.SramMergeIf
             port map(
                 clk => clk,
                 rst => rst,
@@ -275,6 +279,72 @@ begin
                 s1i => ms1i1,
                 s1o => ms1o1
         );
+        merges0 : entity work.SramMergeIf
+            port map(
+                clk => clk,
+                rst => rst,
+                t_w => s0w,
+                t_a => s0a,
+                t_i => s0i,
+                t_o => s0o,
+                s0w => ss0w0,
+                s0a => ss0a0,
+                s0i => ss0i0,
+                s0o => ss0o0,
+                s1w => ss1w0,
+                s1a => ss1a0,
+                s1i => ss1i0,
+                s1o => ss1o0
+        );
+        merges1 : entity work.SramMergeIf
+            port map(
+                clk => clk,
+                rst => rst,
+                t_w => s1w,
+                t_a => s1a,
+                t_i => s1i,
+                t_o => s1o,
+                s0w => ss0w1,
+                s0a => ss0a1,
+                s0i => ss0i1,
+                s0o => ss0o1,
+                s1w => ss1w1,
+                s1a => ss1a1,
+                s1i => ss1i1,
+                s1o => ss1o1
+        );
+    -- SRAM Crossover Mux
+        muxif : entity work.SramCrossoverIf
+            port map(
+                sel => rotint,
+                taw => maw,
+                taa => maa,
+                tai => mai,
+                tao => mao,
+                tbw => mbw,
+                tba => mba,
+                tbi => mbi,
+                tbo => mbo,
+                saw => saw,
+                saa => saa,
+                sai => sai,
+                sao => sao,
+                sbw => sbw,
+                sba => sba,
+                sbi => sbi,
+                sbo => sbo
+        );
+
+        muxguard : entity work.PhasedUpdateGuardIf
+            port map(
+                clk         => clk,
+                rst         => rst,
+                phase_allow => phasef,
+                trq         => rotate,
+                o           => rotint
+        );
+
+
     -- SRAM Phase Arbiter
         arb : process(all)
             variable mmaslice : std_ulogic;
@@ -282,21 +352,21 @@ begin
             -- Defaults
                 mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
 
-                m0w <= '0';
-                m0a <= (others => '0');
-                m0i <= (others => '0');
+                maw <= '0';
+                maa <= (others => '0');
+                mai <= (others => '0');
 
-                m1w <= '0';
-                m1a <= (others => '0');
-                m1i <= (others => '0');
+                mbw <= '0';
+                mba <= (others => '0');
+                mbi <= (others => '0');
 
                 mmmc <= "00";
                 mmma <= (others => '0');
                 mmmi <= (others => '0');
 
-                ssw <= '0';
-                ssa <= (others => '0');
-                ssi <= (others => '0');
+                saw <= '0';
+                saa <= (others => '0');
+                sai <= (others => '0');
 
                 dout_a <= (others => '0');
                 dout_b <= (others => '0');
@@ -306,16 +376,16 @@ begin
 
             case phase.o is
                 when a =>
-                    m0w <= '0';
-                    m0a <= addr_a;
-                    m0i <= (others => '0');
+                    maw <= '0';
+                    maa <= addr_a;
+                    mai <= (others => '0');
 
-                    m1w <= '0';
-                    m1a <= addr_b;
-                    m1i <= (others => '0');
+                    mbw <= '0';
+                    mba <= addr_b;
+                    mbi <= (others => '0');
 
-                    dout_a <= m0o;
-                    dout_b <= m1o;
+                    dout_a <= mao;
+                    dout_b <= mbo;
                 when e =>
                     if mmaslice = '1' then
                         mmmc <= rw;
@@ -323,22 +393,22 @@ begin
                         mmmi <= din;
                         dout <= mmmo;
                     else
-                        m0w <= '1' when rw = "01" else '0';
-                        m0a <= addr;
-                        m0i <= din;
-                        dout <= m0o;
+                        maw <= '1' when rw = "01" else '0';
+                        maa <= addr;
+                        mai <= din;
+                        dout <= mao;
                     end if;
                 when others => -- d / f
                     if isc(2) = '1' then
-                        m0w <= '1' when isc(1 downto 0) = "01" else '0';
-                        m0a <= isa;
-                        m0i <= isi;
-                        iso <= m0o;
+                        maw <= '1' when isc(1 downto 0) = "01" else '0';
+                        maa <= isa;
+                        mai <= isi;
+                        iso <= mao;
                     else
-                        ssw <= '1' when isc(1 downto 0) = "01" else '0';
-                        ssa <= isa(6 downto 0);
-                        ssi <= isi;
-                        iso <= sso;
+                        saw <= '1' when isc(1 downto 0) = "01" else '0';
+                        saa <= isa(6 downto 0);
+                        sai <= isi;
+                        iso <= sao;
                     end if;
             end case;
         end process arb;

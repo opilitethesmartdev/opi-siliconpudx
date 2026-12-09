@@ -28,7 +28,49 @@ entity t3_harness is
         t3_b : out std_ulogic_vector(7 downto 0);
         t3_q : in  std_ulogic_vector(7 downto 0);
         t3ps : in  std_ulogic;
-        t3pm : out std_ulogic
+        t3pm : out std_ulogic;
+
+        -- SRAM Access (master)
+            ms0w0 : out std_ulogic;
+            ms0a0 : out unsigned(6 downto 0);
+            ms0i0 : out std_ulogic_vector(7 downto 0);
+            ms0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms0w1 : out std_ulogic;
+            ms0a1 : out unsigned(6 downto 0);
+            ms0i1 : out std_ulogic_vector(7 downto 0);
+            ms0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w0 : out std_ulogic;
+            ms1a0 : out unsigned(6 downto 0);
+            ms1i0 : out std_ulogic_vector(7 downto 0);
+            ms1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w1 : out std_ulogic;
+            ms1a1 : out unsigned(6 downto 0);
+            ms1i1 : out std_ulogic_vector(7 downto 0);
+            ms1o1 : in  std_ulogic_vector(7 downto 0);
+
+        -- SRAM Access (secondary)
+            ss0w0 : out std_ulogic;
+            ss0a0 : out unsigned(6 downto 0);
+            ss0i0 : out std_ulogic_vector(7 downto 0);
+            ss0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss0w1 : out std_ulogic;
+            ss0a1 : out unsigned(6 downto 0);
+            ss0i1 : out std_ulogic_vector(7 downto 0);
+            ss0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w0 : out std_ulogic;
+            ss1a0 : out unsigned(6 downto 0);
+            ss1i0 : out std_ulogic_vector(7 downto 0);
+            ss1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w1 : out std_ulogic;
+            ss1a1 : out unsigned(6 downto 0);
+            ss1i1 : out std_ulogic_vector(7 downto 0);
+            ss1o1 : in  std_ulogic_vector(7 downto 0)
     );
 end entity t3_harness;
 
@@ -55,8 +97,6 @@ architecture rtl of t3_harness is
     signal t3_mq  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal t3_mu  :  std_ulogic;
 
-    
-
 begin
 
     asic : entity work.asic_harness
@@ -78,7 +118,39 @@ begin
             t3_mb  => t3_mb,
             t3_mp  => t3_mp,
             t3_mq  => t3_mq,
-            t3_mu  => t3_mu
+            t3_mu  => t3_mu,
+                ms0w0  => ms0w0,
+                ms0a0  => ms0a0,
+                ms0i0  => ms0i0,
+                ms0o0  => ms0o0,
+                ms0w1  => ms0w1,
+                ms0a1  => ms0a1,
+                ms0i1  => ms0i1,
+                ms0o1  => ms0o1,
+                ms1w0  => ms1w0,
+                ms1a0  => ms1a0,
+                ms1i0  => ms1i0,
+                ms1o0  => ms1o0,
+                ms1w1  => ms1w1,
+                ms1a1  => ms1a1,
+                ms1i1  => ms1i1,
+                ms1o1  => ms1o1,
+                ss0w0  => ss0w0,
+                ss0a0  => ss0a0,
+                ss0i0  => ss0i0,
+                ss0o0  => ss0o0,
+                ss0w1  => ss0w1,
+                ss0a1  => ss0a1,
+                ss0i1  => ss0i1,
+                ss0o1  => ss0o1,
+                ss1w0  => ss1w0,
+                ss1a0  => ss1a0,
+                ss1i0  => ss1i0,
+                ss1o0  => ss1o0,
+                ss1w1  => ss1w1,
+                ss1a1  => ss1a1,
+                ss1i1  => ss1i1,
+                ss1o1  => ss1o1
     );
 
     t3if : entity work.T3HandshakeIf

@@ -36,10 +36,49 @@ entity toplevel is
             mmoi : in  reg_array_t(0 to 2**MMIOD-1);
             mmoo : out reg_array_t(0 to 2**MMIOD-1);
             muoi : in  std_ulogic_vector(2**MMIOD-1 downto 0);
-            muoo : out std_ulogic_vector(2**MMIOD-1 downto 0)
+            muoo : out std_ulogic_vector(2**MMIOD-1 downto 0);
         
-        -- Debug signals
-            --pc_dbg   :  unsigned(INSTD-1 downto 0);
+        -- SRAM Access (master)
+            ms0w0 : out std_ulogic;
+            ms0a0 : out unsigned(6 downto 0);
+            ms0i0 : out std_ulogic_vector(7 downto 0);
+            ms0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms0w1 : out std_ulogic;
+            ms0a1 : out unsigned(6 downto 0);
+            ms0i1 : out std_ulogic_vector(7 downto 0);
+            ms0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w0 : out std_ulogic;
+            ms1a0 : out unsigned(6 downto 0);
+            ms1i0 : out std_ulogic_vector(7 downto 0);
+            ms1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w1 : out std_ulogic;
+            ms1a1 : out unsigned(6 downto 0);
+            ms1i1 : out std_ulogic_vector(7 downto 0);
+            ms1o1 : in  std_ulogic_vector(7 downto 0);
+
+        -- SRAM Access (secondary)
+            ss0w0 : out std_ulogic;
+            ss0a0 : out unsigned(6 downto 0);
+            ss0i0 : out std_ulogic_vector(7 downto 0);
+            ss0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss0w1 : out std_ulogic;
+            ss0a1 : out unsigned(6 downto 0);
+            ss0i1 : out std_ulogic_vector(7 downto 0);
+            ss0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w0 : out std_ulogic;
+            ss1a0 : out unsigned(6 downto 0);
+            ss1i0 : out std_ulogic_vector(7 downto 0);
+            ss1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w1 : out std_ulogic;
+            ss1a1 : out unsigned(6 downto 0);
+            ss1i1 : out std_ulogic_vector(7 downto 0);
+            ss1o1 : in  std_ulogic_vector(7 downto 0)
     );
 
 end entity toplevel;
@@ -104,9 +143,7 @@ architecture rtl of toplevel is
         signal mmio :  reg_array_t(0 to 2**MMIOD-1);
         signal mmui :  std_ulogic_vector(2**MMIOD-1 downto 0);
         signal mmuo :  std_ulogic_vector(2**MMIOD-1 downto 0);
-
-    
-
+  
 begin
     -- Signal primitives
         enedge : entity work.edgendr
@@ -169,6 +206,7 @@ begin
                 clk    => clk,
                 rst    => rst,
                 phase  => p,
+                rotate => '0',
                 rw     => reg_cmd,
                 addr   => reg_addr,
                 din    => reg_i,
@@ -185,8 +223,41 @@ begin
                 mmmc   => mmmc,
                 mmma   => mmma,
                 mmmi   => mmmi,
-                mmmo   => mmmo
-        );
+                mmmo   => mmmo,
+                    ms0w0  => ms0w0,
+                    ms0a0  => ms0a0,
+                    ms0i0  => ms0i0,
+                    ms0o0  => ms0o0,
+                    ms0w1  => ms0w1,
+                    ms0a1  => ms0a1,
+                    ms0i1  => ms0i1,
+                    ms0o1  => ms0o1,
+                    ms1w0  => ms1w0,
+                    ms1a0  => ms1a0,
+                    ms1i0  => ms1i0,
+                    ms1o0  => ms1o0,
+                    ms1w1  => ms1w1,
+                    ms1a1  => ms1a1,
+                    ms1i1  => ms1i1,
+                    ms1o1  => ms1o1,
+                    ss0w0  => ss0w0,
+                    ss0a0  => ss0a0,
+                    ss0i0  => ss0i0,
+                    ss0o0  => ss0o0,
+                    ss0w1  => ss0w1,
+                    ss0a1  => ss0a1,
+                    ss0i1  => ss0i1,
+                    ss0o1  => ss0o1,
+                    ss1w0  => ss1w0,
+                    ss1a0  => ss1a0,
+                    ss1i0  => ss1i0,
+                    ss1o0  => ss1o0,
+                    ss1w1  => ss1w1,
+                    ss1a1  => ss1a1,
+                    ss1i1  => ss1i1,
+                    ss1o1  => ss1o1
+            );
+
 
     -- Multiplexers
         regb_mux : entity work.RegBankMuxIf
@@ -207,19 +278,19 @@ begin
         );
     -- MMIO
         -- Bank
-        mmiob : entity work.MMIOBankIf
-            port map(
-                clk  => clk,
-                rst  => rst,
-                rw   => mmmc,
-                addr => mmma,
-                mmmi => mmmi,
-                mmmo => mmmo,
-                mm_i => mmii,
-                mmui => mmui,
-                mm_o => mmio,
-                mmuo => mmuo
-        );
+            mmiob : entity work.MMIOBankIf
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    rw   => mmmc,
+                    addr => mmma,
+                    mmmi => mmmi,
+                    mmmo => mmmo,
+                    mm_i => mmii,
+                    mmui => mmui,
+                    mm_o => mmio,
+                    mmuo => mmuo
+            );
         -- Border Assignments
             -- GPSMI
                 gpsmii : for i in 0 to MM_A_GPSMII'length-1 generate

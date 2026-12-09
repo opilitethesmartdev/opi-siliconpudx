@@ -38,7 +38,7 @@ project:
     - "modules/addr/AddressResolutionIf.vhdl"
     - "modules/mux/reg/RegBankMuxIf.vhdl"
     - "modules/mux/reg/SramMergeIf.vhdl"
-    - "modules/mux/sram/SRAMMuxIf.vhdl"
+    - "modules/mux/reg/SramMuxIf.vhdl"
     - "modules/serialif/spconverter.vhdl"
     - "modules/serialif/HostSerialIf.vhdl"
     - "modules/SerialMemory/SerialInstructionIf.vhdl"
