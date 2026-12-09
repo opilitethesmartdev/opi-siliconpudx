@@ -67,7 +67,7 @@ package register_pkg is
         constant MM_A_MLX : natural := 16#2d#;
         constant MM_A_MLA : natural := 16#2e#;
         constant MM_A_MLB : natural := 16#2f#;
-        constant MM_A_MLI : addr_t(0 to 2) := (MM_A_RSC, MM_A_RSA, MM_A_RSI, MM_A_RSO);
+        constant MM_A_MLI : addr_t(0 to 2) := (MM_A_MLX, MM_A_MLA, MM_A_MLB);
         constant MM_A_MLO : addr_t(0 to 3) := (16#34#, 16#35#, 16#36#, 16#37#);
         
         constant MM_A_BPX : natural := 16#30#;
