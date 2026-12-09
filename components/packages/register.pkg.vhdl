@@ -58,8 +58,8 @@ package register_pkg is
         constant MM_A_DVR : natural := 16#1F#;
 
         constant MM_A_UTX : natural := 16#25#;
-        constant MM_A_UCF : natural := 16#26#;
-        constant MM_A_URX : natural := 16#27#;
+        constant MM_A_UXO : addr_t(0 to 2) := (MM_A_UTX, 16#3D#, 16#3E#, 16#3F#);
+        constant MM_A_URX : natural := 16#26#;
 
         constant MM_A_TMI : addr_t(0 to 4) := (16#20#, 16#21#, 16#22#, 16#23#, 16#24#);
         constant MM_A_TMC : addr_t(0 to 4) := (16#28#, 16#29#, 16#2A#, 16#2B#, 16#2C#);
@@ -80,8 +80,8 @@ package register_pkg is
         constant MM_A_JPS : natural := 16#39#;
         constant MM_A_JPI : addr_t(0 to 1) := (MM_A_JPH, MM_A_JPS);
         
-        constant MM_A_RNG : natural := 16#3A#;
+        constant MM_A_RNG : natural := 16#27#;
         constant MM_A_STM : natural := 16#3B#;
         constant MM_A_STP : natural := 16#3C#;
-        constant MM_A_MSL : natural := 16#3C#;
+        constant MM_A_MSL : natural := 16#3D#;
 end package register_pkg;

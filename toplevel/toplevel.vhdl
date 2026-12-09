@@ -242,13 +242,13 @@ begin
                 mmui(MM_A_T3Q) <= muoi(MM_A_T3Q);
 
             -- UART
+                for i in 0 to MM_A_UXO'length-1 generate
+                    mmoo(MM_A_UXO(i)) <= mmio(MM_A_UXO(i));
+                    muoo(MM_A_UXO(i)) <= mmuo(MM_A_UXO(i));
+                end generate;
+
                 mmii(MM_A_URX) <= mmoi(MM_A_URX);
                 mmui(MM_A_URX) <= muoi(MM_A_URX);
-
-                mmoo(MM_A_UTX) <= mmio(MM_A_UTX);
-                mmoo(MM_A_UCF) <= mmio(MM_A_UCF);
-                muoo(MM_A_UTX) <= mmuo(MM_A_UTX);
-                muoo(MM_A_UCF) <= mmuo(MM_A_UCF);
 
             -- STATUS
                 mmoo(MM_A_STM) <= mmio(MM_A_STM);

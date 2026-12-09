@@ -21,7 +21,7 @@ entity UartRxIf is
         clk: in std_ulogic;
         rst: in std_ulogic;
         
-        ticks : in std_ulogic_vector(3 downto 0);
+        ticks : in std_ulogic_vector(DIVW-1 downto 0);
 
         -- UART Input
         rx: in std_ulogic;
