@@ -96,8 +96,6 @@ architecture rtl of asic_harness is
         signal mmoo    :  reg_array_t(0 to 2**MMIOD-1);
         signal muoi    :  std_ulogic_vector(2**MMIOD-1 downto 0);
         signal muoo    :  std_ulogic_vector(2**MMIOD-1 downto 0);
-    
-      
 
 begin  
     -- Signal primitives
@@ -224,11 +222,11 @@ begin
             uart_mmmo <= mmoo(MM_A_UTX);
             uart_mmmu <= muoo(MM_A_UTX);
 
-            for i in 1 to MM_A_UXO'length-1 generate
+            uart : for i in 1 to MM_A_UXO'length-1 generate
                 uart_mmmc(i-1) <= mmoo(MM_A_UXO(i));
             end generate;
 
-            uart_mmuc <= or muoo(MM_A_UXO(1) to MM_A_UXO(1));
+            uart_mmuc <= or muoo(MM_A_UXO(3) downto MM_A_UXO(1));
 
 
 
@@ -248,9 +246,9 @@ begin
                     clk        => clk,
                     rst        => rst,
                     gpsmi_mm_i => mmoo(MM_A_GPSMIO(0) to MM_A_GPSMIO(MM_A_GPSMIO'length-1)),
-                    gpsmi_mm_u => muoo(MM_A_GPSMIO(0) to MM_A_GPSMIO(MM_A_GPSMIO'length-1)),
+                    gpsmi_mm_u => muoo(MM_A_GPSMIO(MM_A_GPSMIO'length-1) downto MM_A_GPSMIO(0)),
                     gpsmi_mm_o => mmoi(MM_A_GPSMII(0) to MM_A_GPSMII(MM_A_GPSMII'length-1)),
-                    gpsmi_mm_n => muoi(MM_A_GPSMII(0) to MM_A_GPSMII(MM_A_GPSMII'length-1)),
+                    gpsmi_mm_n => muoi(MM_A_GPSMII(MM_A_GPSMII'length-1) downto MM_A_GPSMII(0)),
                     gpsmi_i    => gpsmi_i,
                     gpsmi_o    => gpsmi_o
             );

@@ -228,8 +228,8 @@ begin
                 end generate;
 
                 gpsmio : for i in 0 to MM_A_GPSMIO'length-1 generate
-                    mmoo(MM_A_GPSMII(i)) <= mmio(MM_A_GPSMII(i));
-                    muoo(MM_A_GPSMII(i)) <= mmuo(MM_A_GPSMII(i));
+                    mmoo(MM_A_GPSMIO(i)) <= mmio(MM_A_GPSMIO(i));
+                    muoo(MM_A_GPSMIO(i)) <= mmuo(MM_A_GPSMIO(i));
                 end generate;
 
             -- T3

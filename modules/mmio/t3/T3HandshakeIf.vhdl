@@ -48,6 +48,9 @@ architecture rtl of T3HandshakeIf is
         signal ia, iaff : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal ib, ibff : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal iq, iqff : std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+    -- Share signals
+        signal mhs, mhm : std_ulogic;
 begin
     -- Master-out FSM
         mff: process(rst, clk)
@@ -83,6 +86,11 @@ begin
             ia <= iaff;
             ib <= ibff;
 
+            mhm <= '0';
+            sx <= (others => '0');
+            sa <= (others => '0');
+            sb <= (others => '0');
+
             case m_s is
                 when mr =>
                     ix <= (others => '0');
@@ -93,7 +101,7 @@ begin
                     ia <= ma;
                     ib <= mb;
                 when was =>
-                    mh <= '1';
+                    mhm <= '1';
                     sx <= ixff;
                     sa <= iaff;
                     sb <= ibff;
@@ -123,13 +131,17 @@ begin
                 when ld  => ssn <= ack;
                 when ack => ssn <= int when sh = '0' else ack;
                 when int => ssn <= sr;
-                when others => msn <= m_s;
+                when others => ssn <= ss;
             end case;
         end process sfsm;
         
         mains: process(all)
         begin
             iq <= iqff;
+
+            mhs <= '0';
+            mu  <= '0';
+            mq  <= (others => '0');
 
             case ss is
                 when sr =>
@@ -138,7 +150,7 @@ begin
                 when ld =>
                     iq <= sq;
                 when ack =>
-                    mh <= '1';
+                    mhs <= '1';
                 when int =>
                     mu <= '1';
                     mq <= iqff;
@@ -146,5 +158,6 @@ begin
             end case;
         end process mains;
     
-    
+    -- Combinatorial logic
+        mh <= mhm or mhs;
 end architecture rtl;
