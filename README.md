@@ -176,5 +176,5 @@ MMIO Address map:
 0x20 | [TM0][TM1][TM2][TM3][TM4][UTX][UCF](URX)
 0x28 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
 0x30 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-0x38 | [JPH][JPS][RNG][STA]--------------------
+0x38 | [JPH][JPS][RNG][STM](STP)[MSL]----------
 ```

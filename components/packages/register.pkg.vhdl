@@ -81,5 +81,7 @@ package register_pkg is
         constant MM_A_JPI : addr_t(0 to 1) := (MM_A_JPH, MM_A_JPS);
         
         constant MM_A_RNG : natural := 16#3A#;
-        constant MM_A_STA : natural := 16#3B#;
+        constant MM_A_STM : natural := 16#3B#;
+        constant MM_A_STP : natural := 16#3C#;
+        constant MM_A_MSL : natural := 16#3C#;
 end package register_pkg;
