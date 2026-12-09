@@ -18,6 +18,7 @@ project:
   source_sources: # Note: used by custom VHDL merger script (see .github\\scripts)
     - "components/ff.pkg.vhdl"
     - "components/clkif.vhdl"
+    - "components/rst_sync.vhdl"
     - "components/packages/sm.pkg.vhdl"
     - "components/packages/hsc.pkg.vhdl"
     - "components/packages/uart.pkg.vhdl"
