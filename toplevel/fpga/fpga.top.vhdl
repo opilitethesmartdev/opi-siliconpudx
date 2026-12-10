@@ -91,7 +91,7 @@ begin
         harness : entity work.fpga_harness
             port map(
                 clk     => clk,
-                rst     => rst,
+                rst     => rst_s,
                 en      => ena_s,
                 o       => o,
                 ten     => ten,
@@ -105,7 +105,7 @@ begin
                 gpsmi_o => gpsmi_o,
                 gpsmi_i => gpsmi_i
             );
-            
+
     -- UART Mux
         mux : entity work.UartMuxIf
             port map(
