@@ -542,7 +542,7 @@
     end entity n_delay;
 
     architecture bhv of n_delay is
-        signal shift : std_ulogic_vector(0 to DELAY) := (others => '0');
+        signal shift : std_ulogic_vector(0 to DELAY-1) := (others => '0');
     begin
         seq : process (clk, rst)
         begin
@@ -554,6 +554,7 @@
                     shift(1 to DELAY-1) <= shift(0 to DELAY-2);
                 elsif DELAY = 1 then
                     shift(1) <= i;
+                else
                 end if;
             end if;
         end process seq;

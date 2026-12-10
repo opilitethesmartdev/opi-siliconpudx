@@ -31,75 +31,113 @@ entity toplevel is
             re_addr : in unsigned(WORDWIDTH-1 downto 0);
             re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
             re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
-        
-        -- Debug signals
-            --pc_dbg   :  unsigned(INSTD-1 downto 0);
-        
+
         -- MMIO
-            mm_d : in std_ulogic_vector(2**MMIOD-1 downto 0) := x"00000000";
-            mm_i : in  reg_array_t(0 to 2**MMIOD-1);
-            mm_o : out reg_array_t(0 to 2**MMIOD-1)
+            mmoi : in  reg_array_t(0 to 2**MMIOD-1);
+            mmoo : out reg_array_t(0 to 2**MMIOD-1);
+            muoi : in  std_ulogic_vector(2**MMIOD-1 downto 0);
+            muoo : out std_ulogic_vector(2**MMIOD-1 downto 0);
+        
+        -- SRAM Access (master)
+            ms0w0 : out std_ulogic;
+            ms0a0 : out unsigned(6 downto 0);
+            ms0i0 : out std_ulogic_vector(7 downto 0);
+            ms0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms0w1 : out std_ulogic;
+            ms0a1 : out unsigned(6 downto 0);
+            ms0i1 : out std_ulogic_vector(7 downto 0);
+            ms0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w0 : out std_ulogic;
+            ms1a0 : out unsigned(6 downto 0);
+            ms1i0 : out std_ulogic_vector(7 downto 0);
+            ms1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ms1w1 : out std_ulogic;
+            ms1a1 : out unsigned(6 downto 0);
+            ms1i1 : out std_ulogic_vector(7 downto 0);
+            ms1o1 : in  std_ulogic_vector(7 downto 0);
+
+        -- SRAM Access (secondary)
+            ss0w0 : out std_ulogic;
+            ss0a0 : out unsigned(6 downto 0);
+            ss0i0 : out std_ulogic_vector(7 downto 0);
+            ss0o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss0w1 : out std_ulogic;
+            ss0a1 : out unsigned(6 downto 0);
+            ss0i1 : out std_ulogic_vector(7 downto 0);
+            ss0o1 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w0 : out std_ulogic;
+            ss1a0 : out unsigned(6 downto 0);
+            ss1i0 : out std_ulogic_vector(7 downto 0);
+            ss1o0 : in  std_ulogic_vector(7 downto 0);
+
+            ss1w1 : out std_ulogic;
+            ss1a1 : out unsigned(6 downto 0);
+            ss1i1 : out std_ulogic_vector(7 downto 0);
+            ss1o1 : in  std_ulogic_vector(7 downto 0)
     );
 
 end entity toplevel;
 
 architecture rtl of toplevel is
     -- State control signals
-        signal c_n      : std_ulogic; -- negative clock
+        signal c_n      : std_ulogic;
         signal p        : phase_rec_t;
-
-        signal flag : std_ulogic_vector(1 downto 0);
-        --signal frst : std_ulogic;
 
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
         signal enre, enrst, ena :  std_ulogic;
 
-    -- Register bank source
-        signal reg_cmd    :  std_ulogic_vector(1 downto 0);
-        signal reg_addr   :  unsigned(WORDWIDTH-1 downto 0);
+    -- Register bank (mirror mode) master
+        signal reg_cmd  :  std_ulogic_vector(1 downto 0);
+        signal reg_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal reg_o   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
-    -- Register bank (mirror mode)
+        signal reg_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- Register bank (mirror mode) internal
         signal rm_cmd  :  std_ulogic_vector(1 downto 0);
         signal rm_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal rm_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rm_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    -- Register bank (singular mode)
-        signal rs_rd_a   :  std_ulogic;
-        signal rs_rd_b   :  std_ulogic;
-        signal rs_addr_a :  unsigned(REGD-1 downto 0);
-        signal rs_addr_b :  unsigned(REGD-1 downto 0);
-        signal rs_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal rs_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- Register bank (parallel mode)
+        signal rp_addr_a :  unsigned(WORDWIDTH-1 downto 0);
+        signal rp_addr_b :  unsigned(WORDWIDTH-1 downto 0);
+        signal rp_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal rp_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-    -- Instruction bank
-        signal ins_o        :  inst_rec_t;
-    
     -- Program Counter If
         signal pc_cmd   :  std_ulogic_vector(1 downto 0);
         signal pc_ovr   :  unsigned(INSTD-1 downto 0);
         signal pc_out   :  unsigned(INSTD-1 downto 0);
 
     -- Address Resolution If
-        signal arif_en    :  std_ulogic;
-        signal arif_rst   :  std_ulogic;
+        signal flag : std_ulogic_vector(1 downto 0);
+        signal arif_en  :  std_ulogic;
+        signal arif_rst :  std_ulogic;
         signal arif_ins_o :  inst_rec_t;
 
     -- Execution Unit
         signal exu_en       :  std_ulogic;
 
-    -- Accumulator If
-        signal acc_rw  :  std_ulogic_vector(1 downto 0);
-        signal acc_di  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal acc_do  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    
     -- Serial Instruction If
+        signal ins_o        :  inst_rec_t;
         signal sif_pre :  std_ulogic;
 
+    -- MMIO Signals
+        signal mmmc   :  std_ulogic_vector(1 downto 0);
+        signal mmma   :  unsigned(MMIOD-1 downto 0);
+        signal mmmi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal mmmo   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
+        signal mmii :  reg_array_t(0 to 2**MMIOD-1);
+        signal mmio :  reg_array_t(0 to 2**MMIOD-1);
+        signal mmui :  std_ulogic_vector(2**MMIOD-1 downto 0);
+        signal mmuo :  std_ulogic_vector(2**MMIOD-1 downto 0);
+  
 begin
     -- Signal primitives
         enedge : entity work.edgendr
@@ -131,9 +169,7 @@ begin
                 en  => ena,
                 i   => flag,
                 o   => o
-        ); --frst <= rst or enre;
-
-
+        );
 
     -- State Entities
         phaseif : entity work.FSMPhaseIf
@@ -163,32 +199,60 @@ begin
             port map(
                 clk    => clk,
                 rst    => rst,
-                cmd    => reg_cmd,
+                phase  => p,
+                rotate => mmuo(MM_A_MSL),
+                rw     => reg_cmd,
                 addr   => reg_addr,
                 din    => reg_i,
                 dout   => reg_o,
-                rd_a   => rs_rd_a,
-                rd_b   => rs_rd_b,
-                addr_a => rs_addr_a,
-                addr_b => rs_addr_b,
-                dout_a => rs_dout_a,
-                dout_b => rs_dout_b,
-                mm_i   => mm_i,
-                mm_o   => mm_o,
-                mm_d   => mm_d
-        );
+                addr_a => rp_addr_a,
+                dout_a => rp_dout_a,
+                addr_b => rp_addr_b,
+                dout_b => rp_dout_b,
+                mmsc   => mmio(MM_A_RSC)(2 downto 0),
+                mmsa   => unsigned(mmio(MM_A_RSA)),
+                mmsi   => mmio(MM_A_RSI),
+                mmso   => mmii(MM_A_RSO),
+                mmsu   => mmui(MM_A_RSO),
+                mmmc   => mmmc,
+                mmma   => mmma,
+                mmmi   => mmmi,
+                mmmo   => mmmo,
+                    ms0w0  => ms0w0,
+                    ms0a0  => ms0a0,
+                    ms0i0  => ms0i0,
+                    ms0o0  => ms0o0,
+                    ms0w1  => ms0w1,
+                    ms0a1  => ms0a1,
+                    ms0i1  => ms0i1,
+                    ms0o1  => ms0o1,
+                    ms1w0  => ms1w0,
+                    ms1a0  => ms1a0,
+                    ms1i0  => ms1i0,
+                    ms1o0  => ms1o0,
+                    ms1w1  => ms1w1,
+                    ms1a1  => ms1a1,
+                    ms1i1  => ms1i1,
+                    ms1o1  => ms1o1,
+                    ss0w0  => ss0w0,
+                    ss0a0  => ss0a0,
+                    ss0i0  => ss0i0,
+                    ss0o0  => ss0o0,
+                    ss0w1  => ss0w1,
+                    ss0a1  => ss0a1,
+                    ss0i1  => ss0i1,
+                    ss0o1  => ss0o1,
+                    ss1w0  => ss1w0,
+                    ss1a0  => ss1a0,
+                    ss1i0  => ss1i0,
+                    ss1o0  => ss1o0,
+                    ss1w1  => ss1w1,
+                    ss1a1  => ss1a1,
+                    ss1i1  => ss1i1,
+                    ss1o1  => ss1o1
+            );
 
-        accif : entity work.AccumulatorIf
-            port map(
-                clk => clk,
-                rst => rst,
-                rw   => acc_rw,
-                d_i  => acc_di,
-                d_o  => acc_do
-        );
 
-
-    
     -- Multiplexers
         regb_mux : entity work.RegBankMuxIf
             port map(
@@ -206,6 +270,84 @@ begin
                 reg_1_i    => rm_i,
                 reg_1_o    => rm_o
         );
+    -- MMIO
+        -- Bank
+            mmiob : entity work.MMIOBankIf
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    rw   => mmmc,
+                    addr => mmma,
+                    mmmi => mmmi,
+                    mmmo => mmmo,
+                    mm_i => mmii,
+                    mmui => mmui,
+                    mm_o => mmio,
+                    mmuo => mmuo
+            );
+        -- Border Assignments
+            -- GPSMI
+                gpsmii : for i in 0 to MM_A_GPSMII'length-1 generate
+                    mmii(MM_A_GPSMII(i)) <= mmoi(MM_A_GPSMII(i));
+                    mmui(MM_A_GPSMII(i)) <= muoi(MM_A_GPSMII(i));
+                end generate;
+
+                gpsmio : for i in 0 to MM_A_GPSMIO'length-1 generate
+                    mmoo(MM_A_GPSMIO(i)) <= mmio(MM_A_GPSMIO(i));
+                    muoo(MM_A_GPSMIO(i)) <= mmuo(MM_A_GPSMIO(i));
+                end generate;
+
+            -- T3
+                mmoo(MM_A_T3A) <= mmio(MM_A_T3A);
+                muoo(MM_A_T3A) <= mmuo(MM_A_T3A);
+                mmoo(MM_A_T3B) <= mmio(MM_A_T3B);
+                muoo(MM_A_T3B) <= mmuo(MM_A_T3B);
+
+                mmii(MM_A_T3Q) <= mmoi(MM_A_T3Q);
+                mmui(MM_A_T3Q) <= muoi(MM_A_T3Q);
+
+            -- UART
+                uart : for i in 0 to MM_A_UXO'length-1 generate
+                    mmoo(MM_A_UXO(i)) <= mmio(MM_A_UXO(i));
+                    muoo(MM_A_UXO(i)) <= mmuo(MM_A_UXO(i));
+                end generate uart;
+
+                mmii(MM_A_URX) <= mmoi(MM_A_URX);
+                mmui(MM_A_URX) <= muoi(MM_A_URX);
+
+            -- STATUS
+                mmoo(MM_A_STM) <= mmio(MM_A_STM);
+                muoo(MM_A_STM) <= mmuo(MM_A_STM);
+
+                mmii(MM_A_STP) <= mmoi(MM_A_STP);
+                mmui(MM_A_STP) <= muoi(MM_A_STP);
+        -- Memory Mapped Modules
+            bitwise_mmm : entity work.BitwiseOperationsEngine
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    mmmu => mmuo(MM_A_BPX),
+                    mmsu => mmui(MM_A_BPO),
+                    mmmx => mmio(MM_A_BPX),
+                    mmma => mmio(MM_A_BPA),
+                    mmmb => mmio(MM_A_BPB),
+                    mmmq => mmii(MM_A_BPO)
+            );
+
+            hdiv_mmm : entity work.HardwareDivisionIf
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    mmmu => mmui(MM_A_DVB),
+                    mmma => mmio(MM_A_DVA),
+                    mmmb => mmio(MM_A_DVB),
+                    mmmr => mmii(MM_A_DVR),
+                    mmmo => mmii(MM_A_DVO),
+                    msur => mmui(MM_A_DVR),
+                    msuo => mmui(MM_A_DVO)
+            );
+
+
     
     -- Address Resolution
         arif : entity work.AddressResolutionIf
@@ -214,12 +356,10 @@ begin
                 rst    => arif_rst,
                 en     => arif_en,
                 flag   => flag,
-                rd_a   => rs_rd_a,
-                rd_b   => rs_rd_b,
-                addr_a => rs_addr_a,
-                addr_b => rs_addr_b,
-                din_a  => rs_dout_a,
-                din_b  => rs_dout_b,
+                addr_a => rp_addr_a,
+                addr_b => rp_addr_b,
+                din_a  => rp_dout_a,
+                din_b  => rp_dout_b,
                 ins_i  => ins_o,
                 ins_o  => arif_ins_o
         );
@@ -260,20 +400,17 @@ begin
                 reg_addr  => rm_addr,
                 reg_din   => rm_i,
                 reg_dout  => rm_o,
-                acc_rw    => acc_rw,
-                acc_di    => acc_di,
-                acc_do    => acc_do,
                 ins_i     => arif_ins_o
         );
 
 
     -- Logic
-    c_n <= not clk;
+        c_n <= not clk;
 
-    arif_en <= adva or pa;
-    arif_rst <= rst or enre;
+        arif_en <= adva or pa;
+        arif_rst <= rst or enre;
 
-    exu_en <= pe;-- or adve;
+        exu_en <= pe;-- or adve;
 
-    sif_pre <= (or pc_cmd) or adve;
+        sif_pre <= (or pc_cmd) or adve;
 end architecture rtl;

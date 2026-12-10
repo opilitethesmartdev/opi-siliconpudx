@@ -4,7 +4,10 @@ source $::env(SCRIPTS_DIR)/openroad/common/pdn_cfg.tcl
 define_pdn_grid \
     -macro \
     -instances { \
-        i_asic_harness.i_toplevel.regb.sram.dp_sram \
+        sram.esram_a.dp_sram \
+        sram.esram_b.dp_sram \
+        sram.esram_c.dp_sram \
+        sram.esram_d.dp_sram \
         } \
     -name sram_grid \
     -starts_with POWER \
@@ -14,3 +17,6 @@ define_pdn_grid \
 add_pdn_connect \
     -grid sram_grid \
     -layers "$::env(PDN_VERTICAL_LAYER) Metal3"
+
+# Preserve the live OpenDB/DEF if pdngen aborts, for the always-run layout renderer.
+source [file normalize [file join [file dirname [info script]] ../.github/scripts/pdn_debug_capture.tcl]]

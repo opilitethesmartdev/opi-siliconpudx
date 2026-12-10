@@ -11,7 +11,7 @@ use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
 
-entity SRAMMuxIf is
+entity SRAM_MuxIf is
     generic(
         AW : natural := 8
     );
@@ -39,9 +39,9 @@ entity SRAMMuxIf is
         ram_1_din  : in std_ulogic_vector(IBWIDTH - 1 downto 0);
         ram_1_dout : out std_ulogic_vector(IBWIDTH - 1 downto 0)
     );
-end entity SRAMMuxIf;
+end entity SRAM_MuxIf;
 
-architecture rtl of SRAMMuxIf is
+architecture rtl of SRAM_MuxIf is
 begin
     ram_en   <= ram_0_en   when sel = '0' else ram_1_en;
     ram_wren <= ram_0_wren when sel = '0' else ram_1_wren;

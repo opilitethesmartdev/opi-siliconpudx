@@ -13,13 +13,11 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity UartIf is
-    generic(
-        CLK_HZ : natural := 27_000_000;
-        BAUD   : natural := 115200
-    );
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
+        
+        ticks : in std_ulogic_vector(DIVW-1 downto 0);
         
         -- UART Interface
         rx: in  std_ulogic;
@@ -41,13 +39,10 @@ end entity UartIf;
 architecture rtl of UartIf is
 begin
     txif : entity work.UartTxIf
-        generic map(
-            CLK_HZ => CLK_HZ,
-            BAUD   => BAUD
-        )
         port map(
             clk => clk,
             rst => rst,
+            ticks => ticks,
             tx  => tx,
             en  => tx_en,
             i   => tx_i,
@@ -55,13 +50,10 @@ begin
             rdy => tx_rdy
     );
     rxif : entity work.UartRxIf
-        generic map(
-            CLK_HZ => CLK_HZ,
-            BAUD   => BAUD
-        )
         port map(
             clk => clk,
             rst => rst,
+            ticks => ticks,
             rx  => rx,
             av  => rx_av,
             o   => rx_o,
