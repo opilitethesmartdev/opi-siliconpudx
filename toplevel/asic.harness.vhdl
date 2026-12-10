@@ -208,8 +208,6 @@ begin
                 tx_1_rdy => tx_1_rdy
         );
 
-
-
     i_toplevel : entity work.toplevel
         port map(
             clk     => clk,

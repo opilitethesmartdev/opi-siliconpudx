@@ -84,8 +84,8 @@ begin
                 dmo => dmo,
                 doe => soe,
                 dmi => dmi,
-                rx  => rx1,
-                tx  => tx1
+                rx  => rx0,
+                tx  => tx0
             );
 
         harness : entity work.fpga_harness
@@ -98,13 +98,14 @@ begin
                 doe     => moe,
                 dmo     => dmo,
                 dmi     => dmi,
-                rx      => rx0,
-                tx      => tx0,
+                rx      => rx1,
+                tx      => tx1,
                 pin_o   => pin_o,
                 pin_i   => (others => '0'),
                 gpsmi_o => gpsmi_o,
                 gpsmi_i => gpsmi_i
             );
+            
     -- UART Mux
         mux : entity work.UartMuxIf
             port map(
@@ -116,7 +117,6 @@ begin
                 rx_1 => rx1,
                 tx_1 => tx1
         );
-
     
     leds <= not(ena_s & sel_s & rst_s & pin_o(2 downto 0));
     
