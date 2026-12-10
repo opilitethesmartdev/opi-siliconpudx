@@ -156,7 +156,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p pdn_debug_render
-          failure_def="$(find runs/wokwi -type f -name 'pdn_debug_failure.def' 2>/dev/null | sort -V | tail -n 1)"
+          failure_def="$(find . -type f -name 'pdn_debug_failure.def' -not -path './.git/*' 2>/dev/null | sort -V | tail -n 1)"
           if [ -n "$failure_def" ]; then
             def="$failure_def"
             echo "Using live PDN-failure DEF: $def"
