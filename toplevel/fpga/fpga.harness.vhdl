@@ -189,6 +189,8 @@ begin
                 gpsmi_i    => gpsmiii(GPSMI_WO-1)
         );
         pin_o <= pinio(3 downto 0); 
+        gpsmi_o <= gpsmioi(GPSMI_WO - 2 downto 0);
+        gpsmiii <= gpsmi_i;
 
     -- Combinatorial logic
         o <= or oi;
