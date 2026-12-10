@@ -159,7 +159,17 @@ jobs:
           mkdir -p pdn_debug_render
           odb="$(find runs/wokwi -type f -name '*.odb' 2>/dev/null | sort -V | tail -n 1)"
           if [ -z "$odb" ]; then
-            echo "No saved OpenROAD database found." | tee pdn_debug_render/README.txt
+            echo "No saved OpenROAD database found; emitting a placeholder image." | tee pdn_debug_render/README.txt
+            cat > pdn_debug_render/last_openroad_checkpoint.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+            <rect width="1200" height="700" fill="#171b22"/>
+            <rect x="80" y="80" width="1040" height="540" fill="#242b35" stroke="#e5e7eb" stroke-width="4"/>
+            <text x="600" y="320" fill="#f3f4f6" font-family="sans-serif" font-size="38" text-anchor="middle">No OpenROAD checkpoint available</text>
+            <text x="600" y="380" fill="#cbd5e1" font-family="sans-serif" font-size="24" text-anchor="middle">No SRAM placement data to display</text>
+          </svg>
+          SVG
+            python3 -m pip install --quiet cairosvg --break-system-packages
+            python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/last_openroad_checkpoint.svg', write_to='pdn_debug_render/last_openroad_checkpoint.png', scale=1)"
             exit 0
           fi
 
