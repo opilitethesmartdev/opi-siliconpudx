@@ -68,7 +68,7 @@ begin
         slsync : entity work.sync2
             port map(
                 clk => clk,
-                rst => rst,
+                rst => rst_s,
                 i   => sln,
                 o   => sel_s
         ); sln <= not sl;
