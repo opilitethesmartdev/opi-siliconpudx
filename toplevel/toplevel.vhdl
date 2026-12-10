@@ -327,7 +327,19 @@ begin
 
                 mmii(MM_A_STP) <= mmoi(MM_A_STP);
                 mmui(MM_A_STP) <= muoi(MM_A_STP);
-        --
+        -- Memory Mapped Modules
+            bitwise_mmm : entity work.BitwiseOperationsEngine
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    mmmu => mmui(MM_A_BPX),
+                    mmsu => mmuo(MM_A_BPO),
+                    mmmx => mmio(MM_A_BPX),
+                    mmma => mmio(MM_A_BPA),
+                    mmmb => mmio(MM_A_BPB),
+                    mmmq => mmii(MM_A_BPO)
+            );
+
     
     -- Address Resolution
         arif : entity work.AddressResolutionIf
