@@ -163,49 +163,29 @@ jobs:
             exit 0
           fi
 
-          echo "Rendering checkpoint: $odb"
-          printf '%s\n' "$odb" > pdn_debug_render/source_odb.txt
+          echo "Exporting checkpoint: $odb"
+          printf '%s\\n' "$odb" > pdn_debug_render/source_odb.txt
           cat > render_checkpoint.tcl <<'TCL'
           read_db $::env(ODB_FILE)
-          save_image -resolution 0.5 pdn_debug_render/last_openroad_checkpoint.png
+          write_def pdn_debug_render/checkpoint.def
           TCL
-          # OpenROAD's save_image uses the Qt GUI renderer. Give it a
-          # virtual X server; the LibreLane container itself has no display.
-          sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri
-          # Xvfb must expose GLX; force Mesa's CPU renderer because Actions
-          # runners do not provide a GPU to the LibreLane container.
-          Xvfb :99 -screen 0 2400x1600x24 +extension GLX +render -noreset -ac -nolisten tcp &
-          XVFB_PID=$!
-          trap 'kill "$XVFB_PID" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if [ -S /tmp/.X11-unix/X99 ]; then
-              break
-            fi
-            sleep 1
-          done
-          if [ ! -S /tmp/.X11-unix/X99 ]; then
-            echo "Xvfb did not create its display socket."
-            exit 1
-          fi
 
-          echo "=== X server GLX support ==="
-          DISPLAY=:99 xdpyinfo -queryExtensions | grep -i GLX || true
-          DISPLAY=:99 glxinfo -B || true
-
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
-            -v /tmp/.X11-unix:/tmp/.X11-unix \
-            -w "$GITHUB_WORKSPACE" \
-            -e DISPLAY=:99 \
-            -e LIBGL_ALWAYS_SOFTWARE=1 \
-            -e GALLIUM_DRIVER=llvmpipe \
-            -e QT_XCB_GL_INTEGRATION=xcb_glx \
-            -e ODB_FILE="$GITHUB_WORKSPACE/$odb" \
-            --entrypoint openroad \
-            ghcr.io/librelane/librelane:3.0.14 \
+          # write_def is headless: no Qt, X server, or OpenGL required.
+          docker run --rm \\
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \\
+            -w "$GITHUB_WORKSPACE" \\
+            -e ODB_FILE="$GITHUB_WORKSPACE/$odb" \\
+            --entrypoint openroad \\
+            ghcr.io/librelane/librelane:3.0.14 \\
             -no_init -exit "$GITHUB_WORKSPACE/render_checkpoint.tcl"
 
+          python3 .github/scripts/render_def.py \\
+            pdn_debug_render/checkpoint.def \\
+            components/sram/macros/128x8dp_3v3r/saad_macros.lef \\
+            pdn_debug_render/last_openroad_checkpoint.svg
+          python3 -m pip install --quiet cairosvg --break-system-packages
+          python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/last_openroad_checkpoint.svg', write_to='pdn_debug_render/last_openroad_checkpoint.png', scale=2)"
+          
       - name: Upload PDN debug render
         if: always()
         uses: actions/upload-artifact@v7
