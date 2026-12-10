@@ -91,7 +91,7 @@ architecture rtl of toplevel is
         signal advf, adva, adve : std_ulogic;
         signal pf, pa, pe       : std_ulogic;
         
-        signal enre, enrst, ena :  std_ulogic;
+        signal enre, enrst, ena, enu :  std_ulogic;
 
     -- Register bank (mirror mode) master
         signal reg_cmd  :  std_ulogic_vector(1 downto 0);
@@ -169,6 +169,16 @@ begin
                 en  => ena,
                 i   => flag,
                 o   => o
+        );
+        enfedge : entity work.edgendr
+            generic map(
+                polarity => "dual"
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => ena,
+                o   => enu
         );
 
     -- State Entities
@@ -319,8 +329,9 @@ begin
                 mmoo(MM_A_STM) <= mmio(MM_A_STM);
                 muoo(MM_A_STM) <= mmuo(MM_A_STM);
 
-                mmii(MM_A_STP) <= mmoi(MM_A_STP);
-                mmui(MM_A_STP) <= muoi(MM_A_STP);
+                mmii(MM_A_STP)(WORDWIDTH-1 downto 2) 
+                    <= mmoi(MM_A_STP)(WORDWIDTH-1 downto 2);
+                mmui(MM_A_STP) <= muoi(MM_A_STP) or enu;
         -- Memory Mapped Modules
             bitwise_mmm : entity work.BitwiseOperationsEngine
                 port map(
@@ -347,6 +358,8 @@ begin
                     msuo => mmui(MM_A_DVO)
             );
 
+        -- Status registers
+            mmii(MM_A_STP)(1 downto 0) <= o;
 
     
     -- Address Resolution

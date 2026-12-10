@@ -89,7 +89,6 @@ architecture rtl of t3_harness is
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
 
-    signal t3_mx  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal t3_ma  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal t3_mb  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal t3_mp  :  std_ulogic;
