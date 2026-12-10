@@ -173,10 +173,7 @@ jobs:
           # write_def is headless: no Qt, X server, or OpenGL required.
           docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" -e ODB_FILE="$GITHUB_WORKSPACE/$odb" --entrypoint openroad ghcr.io/librelane/librelane:3.0.14 -no_init -exit "$GITHUB_WORKSPACE/render_checkpoint.tcl"
 
-          python3 .github/scripts/render_def.py \\
-            pdn_debug_render/checkpoint.def \\
-            components/sram/macros/128x8dp_3v3r/saad_macros.lef \\
-            pdn_debug_render/last_openroad_checkpoint.svg
+          python3 .github/scripts/render_def.py pdn_debug_render/checkpoint.def components/sram/macros/128x8dp_3v3r/saad_macros.lef pdn_debug_render/last_openroad_checkpoint.svg
           python3 -m pip install --quiet cairosvg --break-system-packages
           python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/last_openroad_checkpoint.svg', write_to='pdn_debug_render/last_openroad_checkpoint.png', scale=2)"
           
