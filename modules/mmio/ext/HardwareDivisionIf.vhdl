@@ -76,10 +76,10 @@ begin
         main: process(all)
         begin
             case s is
-                when res => sn <= idl;
-                when idl => sn <= cal when mmmu = '1' else idl;
-                when cal => sn <= wb when cff = 7 else cal;
-                when wb  => sn <= res;
+                when res =>
+                when idl =>
+                when cal =>
+                when wb  =>
                 when others =>
             end case;
         end process main;
