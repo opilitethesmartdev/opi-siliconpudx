@@ -169,26 +169,15 @@ jobs:
           read_db $::env(ODB_FILE)
           save_image -web -width 2400 pdn_debug_render/last_openroad_checkpoint.png
           TCL
-          # LibreLane runs inside ghcr.io/librelane/librelane, so its
-          # Nix-provided OpenROAD binary is not installed on the host runner.
-          # Re-enter the same image and mount the workspace at the same path.
+          # Invoke OpenROAD directly: the LibreLane image is minimal and
+          # does not contain /bin/bash.
           docker run --rm \
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
             -w "$GITHUB_WORKSPACE" \
             -e ODB_FILE="$GITHUB_WORKSPACE/$odb" \
-            -e GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
-            --entrypoint /bin/bash \
+            --entrypoint openroad \
             ghcr.io/librelane/librelane:3.0.14 \
-            -lc '
-              set -e
-              OR_BIN="$(command -v openroad || true)"
-              if [ -z "$OR_BIN" ]; then
-                OR_BIN="$(find /nix/store -path "*/bin/openroad" -executable -print -quit)"
-              fi
-              test -n "$OR_BIN"
-              echo "Using OpenROAD: $OR_BIN"
-              "$OR_BIN" -no_init -exit "$GITHUB_WORKSPACE/render_checkpoint.tcl"
-            '
+            -no_init -exit "$GITHUB_WORKSPACE/render_checkpoint.tcl"
 
       - name: Upload PDN debug render
         if: always()
