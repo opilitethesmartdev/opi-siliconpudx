@@ -39,6 +39,12 @@ entity RegisterBank is
         mmso : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         mmsu : out std_ulogic;
 
+        -- External Access
+        exc : in  std_ulogic_vector(2 downto 0);
+        exa : in  unsigned(WORDWIDTH - 1 downto 0); 
+        exi : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        exo : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
         -- MMIO Passthrough
         mmmc : out std_ulogic_vector(1 downto 0);
         mmma : out unsigned(MMIOD-1 downto 0);
@@ -423,7 +429,7 @@ begin
                         mai <= din;
                         dout <= mao;
                     end if;
-                when others => -- d / f
+                when f =>
                     if isc(2) = '1' then
                         maw <= '1' when isc(1 downto 0) = "01" else '0';
                         maa <= isa;
@@ -434,6 +440,26 @@ begin
                         saa <= isa;
                         sai <= isi;
                         iso <= sao;
+                    end if;
+                when others => -- d
+                    mmaslice := and exa(WORDWIDTH-1 downto MMIOD);
+                    if exc(2) = '1' then
+                        if mmaslice = '1' then
+                            mmmc <= exc(1 downto 0);
+                            mmma <= exa(MMIOD-1 downto 0);
+                            mmmi <= exi;
+                            exo <= mmmo;
+                        else
+                            maw <= '1' when exc(1 downto 0) = "01" else '0';
+                            maa <= exa;
+                            mai <= exi;
+                            exo <= mao;
+                        end if;
+                    else
+                        saw <= '1' when exc(1 downto 0) = "01" else '0';
+                        saa <= exa;
+                        sai <= exi;
+                        exo <= sao;
                     end if;
             end case;
         end process arb;

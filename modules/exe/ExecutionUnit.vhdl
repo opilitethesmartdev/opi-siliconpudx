@@ -130,7 +130,7 @@ begin
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0);
                             reg_din  <= ins_i.param1;
-                        when x"1" => pc_cmd <= "10";
+                        when x"1" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0);
                             reg_din  <= ins_i.param1;

@@ -91,10 +91,10 @@ architecture rtl of asic_harness is
     signal ens : std_ulogic;  
 
     -- Register interface 
-        signal re_cmd    :  std_ulogic_vector(1 downto 0);
-        signal re_addr   :  unsigned(WORDWIDTH-1 downto 0);
-        signal re_i      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal re_o      :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal exc   :  std_ulogic_vector(2 downto 0);
+        signal exa   :  unsigned(WORDWIDTH-1 downto 0);
+        signal exi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal exo   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- UART Mux Interfaces
         signal rx_av    :  std_ulogic;
@@ -151,18 +151,18 @@ begin
     -- Register UART
         i_RegisterUARTIf : entity work.RegisterUARTIf
             port map(
-                clk     => clk,
-                rst     => rst,
-                rx_av   => rx_0_av,
-                rx_o    => rx_0_o,
-                rx_ack  => rx_0_ack,
-                tx_en   => tx_0_en,
-                tx_i    => tx_0_i,
-                tx_rdy  => tx_0_rdy,
-                re_cmd  => re_cmd,
-                re_addr => re_addr,
-                re_i    => re_i,
-                re_o    => re_o
+                clk    => clk,
+                rst    => rst,
+                rx_av  => rx_0_av,
+                rx_o   => rx_0_o,
+                rx_ack => rx_0_ack,
+                tx_en  => tx_0_en,
+                tx_i   => tx_0_i,
+                tx_rdy => tx_0_rdy,
+                exc    => exc,
+                exa    => exa,
+                exi    => exi,
+                exo    => exo
         );
 
     -- UART Interfaces
@@ -208,57 +208,58 @@ begin
                 tx_1_rdy => tx_1_rdy
         );
 
-    i_toplevel : entity work.toplevel
-        port map(
-            clk     => clk,
-            rst     => rst,
-            en      => ens,
-            o       => o,
-            ten     => ten,
-            doe     => doe,
-            dmo     => dmo,
-            dmi     => dmi,
-            re_cmd  => re_cmd,
-            re_addr => re_addr,
-            re_i    => re_i,
-            re_o    => re_o,
-            mmoi    => mmoi,
-            mmoo    => mmoo,
-            muoi    => muoi,
-            muoo    => muoo,
-                ms0w0  => ms0w0,
-                ms0a0  => ms0a0,
-                ms0i0  => ms0i0,
-                ms0o0  => ms0o0,
-                ms0w1  => ms0w1,
-                ms0a1  => ms0a1,
-                ms0i1  => ms0i1,
-                ms0o1  => ms0o1,
-                ms1w0  => ms1w0,
-                ms1a0  => ms1a0,
-                ms1i0  => ms1i0,
-                ms1o0  => ms1o0,
-                ms1w1  => ms1w1,
-                ms1a1  => ms1a1,
-                ms1i1  => ms1i1,
-                ms1o1  => ms1o1,
-                ss0w0  => ss0w0,
-                ss0a0  => ss0a0,
-                ss0i0  => ss0i0,
-                ss0o0  => ss0o0,
-                ss0w1  => ss0w1,
-                ss0a1  => ss0a1,
-                ss0i1  => ss0i1,
-                ss0o1  => ss0o1,
-                ss1w0  => ss1w0,
-                ss1a0  => ss1a0,
-                ss1i0  => ss1i0,
-                ss1o0  => ss1o0,
-                ss1w1  => ss1w1,
-                ss1a1  => ss1a1,
-                ss1i1  => ss1i1,
-                ss1o1  => ss1o1
-    );
+    -- Toplevel
+        i_toplevel : entity work.toplevel
+            port map(
+                clk     => clk,
+                rst     => rst,
+                en      => ens,
+                o       => o,
+                ten     => ten,
+                doe     => doe,
+                dmo     => dmo,
+                dmi     => dmi,
+                exc     => exc,
+                exa     => exa,
+                exi     => exi,
+                exo     => exo,
+                mmoi    => mmoi,
+                mmoo    => mmoo,
+                muoi    => muoi,
+                muoo    => muoo,
+                    ms0w0  => ms0w0,
+                    ms0a0  => ms0a0,
+                    ms0i0  => ms0i0,
+                    ms0o0  => ms0o0,
+                    ms0w1  => ms0w1,
+                    ms0a1  => ms0a1,
+                    ms0i1  => ms0i1,
+                    ms0o1  => ms0o1,
+                    ms1w0  => ms1w0,
+                    ms1a0  => ms1a0,
+                    ms1i0  => ms1i0,
+                    ms1o0  => ms1o0,
+                    ms1w1  => ms1w1,
+                    ms1a1  => ms1a1,
+                    ms1i1  => ms1i1,
+                    ms1o1  => ms1o1,
+                    ss0w0  => ss0w0,
+                    ss0a0  => ss0a0,
+                    ss0i0  => ss0i0,
+                    ss0o0  => ss0o0,
+                    ss0w1  => ss0w1,
+                    ss0a1  => ss0a1,
+                    ss0i1  => ss0i1,
+                    ss0o1  => ss0o1,
+                    ss1w0  => ss1w0,
+                    ss1a0  => ss1a0,
+                    ss1i0  => ss1i0,
+                    ss1o0  => ss1o0,
+                    ss1w1  => ss1w1,
+                    ss1a1  => ss1a1,
+                    ss1i1  => ss1i1,
+                    ss1o1  => ss1o1
+        );
     
     -- MMIO
         -- UART

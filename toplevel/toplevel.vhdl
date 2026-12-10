@@ -25,12 +25,12 @@ entity toplevel is
             doe  : out std_ulogic_vector(SM_W - 1 downto 0);
             dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
             dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
-        
-        -- Register bank external access
-            re_cmd  : in std_ulogic_vector(1 downto 0);
-            re_addr : in unsigned(WORDWIDTH-1 downto 0);
-            re_i : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
-            re_o : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        -- Register Bank External Access
+            exc : in  std_ulogic_vector(2 downto 0);
+            exa : in  unsigned(WORDWIDTH - 1 downto 0); 
+            exi : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
+            exo : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- MMIO
             mmoi : in  reg_array_t(0 to 2**MMIOD-1);
@@ -92,13 +92,7 @@ architecture rtl of toplevel is
         signal pf, pa, pe       : std_ulogic;
         
         signal enre, enrst, ena, enu :  std_ulogic;
-
-    -- Register bank (mirror mode) master
-        signal reg_cmd  :  std_ulogic_vector(1 downto 0);
-        signal reg_addr :  unsigned(WORDWIDTH-1 downto 0);
-        signal reg_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal reg_o    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    -- Register bank (mirror mode) internal
+    -- Register bank (mirror mode)
         signal rm_cmd  :  std_ulogic_vector(1 downto 0);
         signal rm_addr :  unsigned(WORDWIDTH-1 downto 0);
         signal rm_i    :  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -211,10 +205,10 @@ begin
                 rst    => rst,
                 phase  => p,
                 rotate => mmuo(MM_A_MSL),
-                rw     => reg_cmd,
-                addr   => reg_addr,
-                din    => reg_i,
-                dout   => reg_o,
+                rw     => rm_cmd,
+                addr   => rm_addr,
+                din    => rm_i,
+                dout   => rm_o,
                 addr_a => rp_addr_a,
                 dout_a => rp_dout_a,
                 addr_b => rp_addr_b,
@@ -223,6 +217,10 @@ begin
                 mmsa   => unsigned(mmio(MM_A_RSA)),
                 mmsi   => mmio(MM_A_RSI),
                 mmso   => mmii(MM_A_RSO),
+                exc    => exc,
+                exa    => exa,
+                exi    => exi,
+                exo    => exo,
                 mmsu   => mmui(MM_A_RSO),
                 mmmc   => mmmc,
                 mmma   => mmma,
@@ -261,25 +259,6 @@ begin
                     ss1i1  => ss1i1,
                     ss1o1  => ss1o1
             );
-
-
-    -- Multiplexers
-        regb_mux : entity work.RegBankMuxIf
-            port map(
-                sel        => ena,
-                reg_cmd    => reg_cmd,
-                reg_addr   => reg_addr,
-                reg_i      => reg_i,
-                reg_o      => reg_o,
-                reg_0_cmd  => re_cmd, 
-                reg_0_addr => re_addr,
-                reg_0_i    => re_i,
-                reg_0_o    => re_o,
-                reg_1_cmd  => rm_cmd,
-                reg_1_addr => rm_addr,
-                reg_1_i    => rm_i,
-                reg_1_o    => rm_o
-        );
     -- MMIO
         -- Bank
             mmiob : entity work.MMIOBankIf
