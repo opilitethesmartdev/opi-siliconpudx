@@ -63,7 +63,7 @@ begin
     cfgff : process(rst, clk)
     begin
         if rst = '1' then
-            ux_ticks <= std_ulogic_vector(to_unsigned(217, DIVW));
+            ux_ticks <= std_ulogic_vector(to_unsigned(234, DIVW));
         elsif rising_edge(clk) then
             if mmuc = '1' then
                 ux_ticks <= mmmc(0) & mmmc(1) & mmmc(2);
