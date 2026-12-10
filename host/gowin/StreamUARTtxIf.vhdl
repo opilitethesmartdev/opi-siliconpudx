@@ -24,7 +24,7 @@ entity StreamUARTtxIf is
         -- UART TX Application Interface
         tx_en  : out std_ulogic;
         tx_i   : out std_ulogic_vector(UWW-1 downto 0);
-        tx_ack : out std_ulogic;
+        tx_rdy : in  std_ulogic;
         tx_fin : in  std_ulogic;
 
         -- Application Interface
@@ -32,7 +32,7 @@ entity StreamUARTtxIf is
         str_len : in unsigned(CW-1 - 1 downto 0);
         str_buf : in uart_t(0 to BUFD-1);
 
-        str_ack  : in std_ulogic;
+        str_rdy  : out std_ulogic;
         str_done : out std_ulogic
     );
 end entity StreamUARTtxIf;
@@ -75,7 +75,7 @@ begin
                     when dly => sn <= str;
                     when str => sn <= w4b;
                     when w4b => sn <= eva when tx_fin = '1' else w4b;
-                    when fin => sn <= res when str_ack = '1' else fin;
+                    when fin => sn <= res;
                     when others => sn <= s;
                 end case;
             end process fsm;
@@ -87,10 +87,10 @@ begin
                 bufn <= buf;
 
                 tx_en <= '0';
-                tx_ack <= '0';
                 tx_i <= (others => '0');
 
                 str_done <= '0';
+                str_rdy  <= '0';
 
                 case s is
                     when res =>
@@ -100,9 +100,10 @@ begin
                     when nop =>
                         len <= str_len;
                         bufn <= str_buf;
+
+                        str_rdy <= '1';
                     when lda =>
                     when eva =>
-                        tx_ack <= '1';
                     when dly =>
                     when str =>
                         tx_en <= '1';
@@ -110,7 +111,6 @@ begin
 
                         c <= cff + 1;
                     when w4b =>
-                        --tx_ack <= tx_fin;
                     when fin =>
                         str_done <= '1';
                     when others =>

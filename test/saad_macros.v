@@ -1,4 +1,3 @@
-(* blackbox *)
 module SP6TRBlock_128x8(a, d, we, clk, q);
   input wire [6:0] a;
   input wire [7:0] d;
@@ -19,7 +18,6 @@ module SP6TRBlock_128x8(a, d, we, clk, q);
   assign q = mem[a_latch];
 endmodule
 
-(* blackbox *)
 module SP6TRBlock_256x16(a, d, we, clk, q);
   input wire [7:0] a;
   input wire [15:0] d;
@@ -43,7 +41,6 @@ module SP6TRBlock_256x16(a, d, we, clk, q);
   assign q = mem[a_latch];
 endmodule
 
-(* blackbox *)
 module SP6TRBlock_512x32(a, d, we, clk, q);
   input wire [8:0] a;
   input wire [31:0] d;
@@ -73,7 +70,6 @@ module SP6TRBlock_512x32(a, d, we, clk, q);
   assign q = mem[a_latch];
 endmodule
 
-(* blackbox *)
 module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2, vss, vdd);
   input wire [6:0] a1;
   input wire [6:0] a2;
@@ -114,7 +110,6 @@ module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2, vss, vdd);
   assign q2 = mem[a2_latch];
 endmodule
 
-(* blackbox *)
 module DP8TRBlock_256x16(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2);
   input wire [7:0] a1;
   input wire [7:0] a2;
@@ -158,7 +153,6 @@ module DP8TRBlock_256x16(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2);
   assign q2 = mem[a2_latch];
 endmodule
 
-(* blackbox *)
 module DP8TRBlock_512x32(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2);
   input wire [8:0] a1;
   input wire [8:0] a2;

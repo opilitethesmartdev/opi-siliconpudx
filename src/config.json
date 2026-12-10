@@ -1,10 +1,4 @@
 {
-  "meta": {
-    "flow": "Classic",
-    "substituting_steps": {
-      "KLayout.Render": null
-    }
-  },
   "//": "Only export pin area in LEF (without any connected nets)",
   "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 40,
@@ -57,10 +51,10 @@
     }
   },
   "PDN_MACRO_CONNECTIONS": [
-    ".*dp_sram VPWR VGND vdd vss"
+    ".*sram VPWR VGND vdd vss"
   ],
-  "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
+  "RUN_KLAYOUT_XOR": 1,
+  "RUN_KLAYOUT_DRC": 1,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
@@ -84,6 +78,9 @@
   "MAGIC_EXT_ABSTRACT": true,
   "MAGIC_EXT_ABSTRACT_CELLS": [
     "gf180mcu_fd_sc_mcu7t5v0__.*"
+  ],
+  "EXTRA_EXCLUDED_CELLS": [
+    "gf180mcu_fd_sc_mcu7t5v0__dly*"
   ],
   "MAGIC_DRC_USE_GDS": false,
   "MAGIC_GDS_FLATGLOB": [
@@ -113,6 +110,47 @@
     "xdec32_*",
     "sa_*"
   ],
-  "ERROR_ON_MAGIC_DRC": false,
-  "ERROR_ON_ILLEGAL_OVERLAPS": false
+  "ERROR_ON_MAGIC_DRC": true,
+  "ERROR_ON_ILLEGAL_OVERLAPS": true,
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.RepairAntennas": "Odb.InsertECOBuffers",
+      "+Odb.InsertECOBuffers": "OpenROAD.RepairAntennas"
+    }
+  },
+  "INSERT_ECO_BUFFERS": [
+    {
+      "target": "_1674_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1684_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1693_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1702_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1713_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1725_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1735_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    },
+    {
+      "target": "_1742_/ZN",
+      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
+    }
+  ]
 }

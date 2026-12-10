@@ -22,10 +22,8 @@ entity AddressResolutionIf is
         flag : out std_ulogic_vector(1 downto 0); -- [stp][ndf]
 
         -- Register singular access
-        rd_a   : out std_ulogic;
-        rd_b   : out std_ulogic;
-        addr_a : out unsigned(REGD - 1 downto 0);        
-        addr_b : out unsigned(REGD - 1 downto 0);        
+        addr_a : out unsigned(WORDWIDTH - 1 downto 0);        
+        addr_b : out unsigned(WORDWIDTH - 1 downto 0);        
         din_a  : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
         din_b  : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
@@ -56,7 +54,6 @@ begin
             clk  => clk,
             rst  => rerst,
             en   => en_0,
-            rd   => rd_a,
             addr => addr_a,
             din  => din_a,
             i_d  => i_d_0,
@@ -68,7 +65,6 @@ begin
             clk  => clk,
             rst  => rerst,
             en   => en_1,
-            rd   => rd_b,
             addr => addr_b,
             din  => din_b,
             i_d  => i_d_1,
@@ -113,8 +109,8 @@ begin
         end if;
     end process;
 
-    flag(1) <= '1' when ins_i.cmd = stp and endl = '1' else '0';
-    flag(0) <= '1' when ins_i.cmd = ndf and endl = '1' else '0';
+    flag(1) <= '1' when ins_o.cmd = stp and endl = '1' else '0';
+    flag(0) <= '1' when ins_o.cmd = ndf and endl = '1' else '0';
 
     en_0 <= '0' when ins_i.depth0 = 0 or (or flag) = '1' else en;
     en_1 <= '0' when ins_i.depth1 = 0 or (or flag) = '1' else en;

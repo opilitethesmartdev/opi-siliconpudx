@@ -5,7 +5,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 **Author: opilitethesmartdev**
 
 ## Features: 
-- Simplified ISA: 5 base commands + 4 additions 
+- Simplified ISA: 5 base commands + 3 additions 
   - Base ISA from the Matchstick PC (WDR Computer Club)
   - Extended for actual MCU use
 - Pointer indirection:
@@ -46,13 +46,15 @@ stp        // stop program
 ```
 ndf        // undefined command (throws error when reached)
 nop        // do nothing
+mss        // hardware miss, only used by external memory controller
+           // WARNING: Do NOT use it in the user code. This instruction
+                       will NOT update the Program Counter and WILL soft-lock you
 ```
 **Extensions:**
 ```
 wrr A, B   // override register A to value B
 
-tgb A, B   // toggle bit(s) B on register A
-plb A, B   // pulse  bit(s) B on register A
+bop A, B   // bit operation on bit b B of register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
@@ -121,9 +123,9 @@ stp  ---   ---
 ndf  ---   ---
 nop  ---   ---
 wrr  reg   lit
-tgb  lit   lit
-plb  lit   lit
+bop  reg   lit
 izb  reg   lit
+mss  ---   ---
 ```
 
 ## Host UART Interface
@@ -158,7 +160,21 @@ code   cmd
  0x5   jmp 
  0x6   stp 
  0x7   wrr 
- 0x8   tgb 
- 0x9   plb 
- 0xA   izb 
+ 0x8   bop 
+ 0x9   izb 
+ 0xA   mss 
+```
+
+## Memory Mapped IO
+MMIO Address map on **TTT**
+```
+     | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
+0x00 | (G0I)(G1I)(G2I)(G3I)(G4I)[WDE][WJL][WJH]
+0x08 | [G0O][G1O][G2O][G3O][G4O][G5O][WIL][WIH]
+0x10 | [T3X][T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)
+0x18 | [IM0][IM1][IQV][IQP][DVA][DVB](DVO)(DVR)
+0x20 | [TM0][TM1][TM2][TM3][TM4][UTX](URX)[RNG]
+0x28 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
+0x30 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
+0x38 | [JPH][JPS][STM](STP)[MSL][UF0][UF1][UF2]
 ```
