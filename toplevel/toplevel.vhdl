@@ -340,6 +340,21 @@ begin
                     mmmq => mmii(MM_A_BPO)
             );
 
+            hdiv_mmm : entity work.HardwareDivisionIf
+                port map(
+                    clk  => clk,
+                    rst  => rst,
+                    mmmu => mmui(MM_A_DVB),
+                    mmma => mmio(MM_A_DVA),
+                    mmmb => mmio(MM_A_DVB),
+                    mmmr => mmii(MM_A_DVR),
+                    mmmo => mmii(MM_A_DVO),
+                    msur => mmuo(MM_A_DVR),
+                    msuo => mmuo(MM_A_DVO)
+            );
+
+
+
     
     -- Address Resolution
         arif : entity work.AddressResolutionIf
