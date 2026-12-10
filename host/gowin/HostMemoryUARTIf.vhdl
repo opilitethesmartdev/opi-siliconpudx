@@ -145,7 +145,7 @@ begin
             variable RD_LEN : unsigned(CW-1 downto 0);
         begin
             msg12merge := msgff(1) & msgff(2);
-            WR_LEN := to_unsigned(7, CW);
+            WR_LEN := to_unsigned(6, CW);
             RD_LEN := to_unsigned(3, CW);
 
             str <= strff;
@@ -176,12 +176,12 @@ begin
 
                     cmdv <= '1' when --msg_len >= 2 
                                 (msg(0) = x"FC" and msg_len = 3) or
-                                (msg(0) = x"FD" and msg_len = 7)
+                                (msg(0) = x"FD" and msg_len = 6)
                                     -- or msg(0) = x"FE")
                                 else '0';
                 when opf =>
                     case to_integer(lenff) is
-                        when 7 =>
+                        when 6 =>
                             if msgff(0) = x"FD" then -- instruction write
                                 ram_en <= '1';
                                 ram_wren <= '1';
@@ -207,7 +207,7 @@ begin
                     end case;
                 when wb  =>
                     case to_integer(lenff) is
-                        when 7 =>
+                        when 6 =>
                             if msgff(0) = x"FD" then -- instruction write
                                 str_en <= '1';
                                 str_len <= to_unsigned(1, CW-1);
