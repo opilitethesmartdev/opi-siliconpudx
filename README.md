@@ -166,15 +166,15 @@ code   cmd
 ```
 
 ## Memory Mapped IO
-MMIO Address map:
+MMIO Address map on **TTT**
 ```
      | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
 0x00 | (G0I)(G1I)(G2I)(G3I)(G4I)[WDE][WJL][WJH]
 0x08 | [G0O][G1O][G2O][G3O][G4O][G5O][WIL][WIH]
-0x10 | [T3X][T3A][T3B](T3Q)[RLC][RLA][RLI](RLO)
-0x18 | [JPH][JPS][IM0][IM1][IQV][IQP][UTX](URX)
-0x20 | [TM0][TM1][TM2][TM3][TM4][ROC][ROI](ROO)
+0x10 | [T3X][T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)
+0x18 | [IM0][IM1][IQV][IQP][DVA][DVB](DVO)(DVR)
+0x20 | [TM0][TM1][TM2][TM3][TM4][UTX](URX)[RNG]
 0x28 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
 0x30 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-0x38 | [DVA][DVB](DVO)(DVR)[RNG][STA][CF0][CF1]
+0x38 | [JPH][JPS][STM](STP)[MSL][UF0][UF1][UF2]
 ```

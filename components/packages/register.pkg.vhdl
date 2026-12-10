@@ -21,83 +21,67 @@ package register_pkg is
         constant GPSMI_WO : natural := 6;
     
     -- MMIO Addresses
-        constant MM_A_GPSMI0I : natural := 0;
-        constant MM_A_GPSMI1I : natural := 1;
-        constant MM_A_GPSMI2I : natural := 2;
-        constant MM_A_GPSMI3I : natural := 3;
-        constant MM_A_GPSMI4I : natural := 4;
+        type addr_t is array(natural range<>) of natural;
 
-        constant MM_A_GPSMI0O : natural := 8;
-        constant MM_A_GPSMI1O : natural := 9;
-        constant MM_A_GPSMI2O : natural := 10;
-        constant MM_A_GPSMI3O : natural := 11;
-        constant MM_A_GPSMI4O : natural := 12;
-        constant MM_A_GPSMI5O : natural := 13;
+        constant MM_A_GPSMII : addr_t(0 to 4) := (16#00#, 16#01#, 16#02#, 16#03#, 16#04#);
 
-        constant MM_A_WDE : natural := 5;
-        constant MM_A_WJL : natural := 6;
-        constant MM_A_WJH : natural := 7;
-        constant MM_A_WIL : natural := 14;
-        constant MM_A_WIH : natural := 15;
+        constant MM_A_GPSMIO : addr_t(0 to 5) := (16#08#, 16#09#, 16#0A#, 16#0B#, 16#0C#, 16#0D#);
 
-        constant MM_A_T3X : natural := 16;
-        constant MM_A_T3A : natural := 17;
-        constant MM_A_T3B : natural := 18;
-        constant MM_A_T3Q : natural := 19;
-        
-        constant MM_A_RLC : natural := 20;
-        constant MM_A_RLA : natural := 21;
-        constant MM_A_RLI : natural := 22;
-        constant MM_A_RLO : natural := 23;
-        
-        constant MM_A_JPH : natural := 24;
-        constant MM_A_JPS : natural := 25;
-        
-        constant MM_A_IM0 : natural := 26;
-        constant MM_A_IM1 : natural := 27;
-        constant MM_A_IQV : natural := 28;
-        constant MM_A_IQP : natural := 29;
-        
-        constant MM_A_UTX : natural := 30;
-        constant MM_A_URX : natural := 31;
+        constant MM_A_WDE : natural := 16#05#;
+        constant MM_A_WJL : natural := 16#06#;
+        constant MM_A_WJH : natural := 16#07#;
+        constant MM_A_WIL : natural := 16#0E#;
+        constant MM_A_WIH : natural := 16#0F#;
+        constant MM_A_WDG : addr_t(0 to 4) := (MM_A_WDE, MM_A_WJL, MM_A_WJH, MM_A_WIL, MM_A_WIH);
 
-        constant MM_A_TM0 : natural := 32;
-        constant MM_A_TM1 : natural := 33;
-        constant MM_A_TM2 : natural := 34;
-        constant MM_A_TM3 : natural := 35;
-        constant MM_A_TM4 : natural := 36;
+        constant MM_A_T3X : natural := 16#10#;
+        constant MM_A_T3A : natural := 16#11#;
+        constant MM_A_T3B : natural := 16#12#;
+        constant MM_A_TTT : addr_t(0 to 2) := (MM_A_T3X, MM_A_T3A, MM_A_T3B);
+        constant MM_A_T3Q : natural := 16#13#;
+        
+        constant MM_A_RSC : natural := 16#14#;
+        constant MM_A_RSA : natural := 16#15#;
+        constant MM_A_RSI : natural := 16#16#;
+        constant MM_A_RGS : addr_t(0 to 2) := (MM_A_RSC, MM_A_RSA, MM_A_RSI);
+        constant MM_A_RSO : natural := 16#17#;
+        
+        constant MM_A_IM0 : natural := 16#18#;
+        constant MM_A_IM1 : natural := 16#19#;
+        constant MM_A_IQV : natural := 16#1A#;
+        constant MM_A_IQP : natural := 16#1B#;
+        constant MM_A_IRQ : addr_t(0 to 3) := (MM_A_IM0, MM_A_IM1, MM_A_IQV, MM_A_IQP);
+        
+        constant MM_A_DVA : natural := 16#1C#;
+        constant MM_A_DVB : natural := 16#1D#;
+        constant MM_A_DVO : natural := 16#1E#;
+        constant MM_A_DVR : natural := 16#1F#;
 
-        constant MM_A_TC0 : natural := 40;
-        constant MM_A_TC1 : natural := 41;
-        constant MM_A_TC2 : natural := 42;
-        constant MM_A_TC3 : natural := 43;
-        constant MM_A_TC4 : natural := 44;
+        constant MM_A_UTX : natural := 16#25#;
+        constant MM_A_UXO : addr_t(0 to 3) := (MM_A_UTX, 16#3D#, 16#3E#, 16#3F#);
+        constant MM_A_URX : natural := 16#26#;
+
+        constant MM_A_TMI : addr_t(0 to 4) := (16#20#, 16#21#, 16#22#, 16#23#, 16#24#);
+        constant MM_A_TMC : addr_t(0 to 4) := (16#28#, 16#29#, 16#2A#, 16#2B#, 16#2C#);
         
-        constant MM_A_ROC : natural := 37;
-        constant MM_A_ROI : natural := 38;
-        constant MM_A_ROO : natural := 39;
+        constant MM_A_MLX : natural := 16#2d#;
+        constant MM_A_MLA : natural := 16#2e#;
+        constant MM_A_MLB : natural := 16#2f#;
+        constant MM_A_MLI : addr_t(0 to 2) := (MM_A_MLX, MM_A_MLA, MM_A_MLB);
+        constant MM_A_MLO : addr_t(0 to 3) := (16#34#, 16#35#, 16#36#, 16#37#);
         
-        constant MM_A_MLX : natural := 45;
-        constant MM_A_MLA : natural := 46;
-        constant MM_A_MLB : natural := 47;
+        constant MM_A_BPX : natural := 16#30#;
+        constant MM_A_BPA : natural := 16#31#;
+        constant MM_A_BPB : natural := 16#32#;
+        constant MM_A_BLP : addr_t(0 to 2) := (MM_A_BPX, MM_A_BPA, MM_A_BPB);
+        constant MM_A_BPO : natural := 16#33#;
         
-        constant MM_A_ML0 : natural := 52;
-        constant MM_A_ML1 : natural := 53;
-        constant MM_A_ML2 : natural := 54;
-        constant MM_A_ML3 : natural := 55;
+        constant MM_A_JPH : natural := 16#38#;
+        constant MM_A_JPS : natural := 16#39#;
+        constant MM_A_JPI : addr_t(0 to 1) := (MM_A_JPH, MM_A_JPS);
         
-        constant MM_A_BPX : natural := 48;
-        constant MM_A_BPA : natural := 49;
-        constant MM_A_BPB : natural := 50;
-        constant MM_A_BPO : natural := 51;
-        
-        constant MM_A_DVA : natural := 56;
-        constant MM_A_DVB : natural := 57;
-        constant MM_A_DVO : natural := 58;
-        constant MM_A_DVR : natural := 59;
-        
-        constant MM_A_RNG : natural := 60;
-        --constant MM_A_ : natural := 60;
-        --constant MM_A_ : natural := 60;
-        constant MM_A_STA : natural := 63;
+        constant MM_A_RNG : natural := 16#27#;
+        constant MM_A_STM : natural := 16#3B#;
+        constant MM_A_STP : natural := 16#3C#;
+        constant MM_A_MSL : natural := 16#3D#;
 end package register_pkg;

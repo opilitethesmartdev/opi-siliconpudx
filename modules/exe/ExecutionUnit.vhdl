@@ -26,11 +26,6 @@ entity ExecutionUnit is
         reg_addr : out unsigned(WORDWIDTH - 1 downto 0); 
         reg_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         reg_dout : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        
-        -- Accumulator interface
-        acc_rw : out std_ulogic_vector(1 downto 0); --[read][write]; xor = en; and = soft rst
-        acc_di : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        acc_do : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- Current instruction
         ins_i : in inst_rec_t
@@ -43,7 +38,10 @@ architecture rtl of ExecutionUnit is
 begin
     phaseff: process(clk)
     begin
-        if rising_edge(clk) then
+        if rst = '1' then
+            phase <= (others => '0');
+            tempff <= (others => '0');
+        elsif rising_edge(clk) then
             if en = '1' then
                 phase <= phase + 1;
                 tempff <= temp;
@@ -71,9 +69,6 @@ begin
         reg_din  <= (others => '0');
         
         temp <= tempff;
-
-        acc_rw  <= "00";
-        acc_di <= (others => '0');
 
         if en = '1' then
             case ins_i.cmd is

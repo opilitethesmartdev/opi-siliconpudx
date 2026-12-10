@@ -30,69 +30,113 @@ entity GPSMIConverter is
 end entity GPSMIConverter;
 
 architecture rtl of GPSMIConverter is
+    signal gpsmiio : std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal shift : std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal cnt : unsigned(3 downto 0);
 
-    signal tb : std_ulogic;
+    signal tb, fn, gpsmiii : std_ulogic;
 begin
     proc_out : if DIR = 1 generate
-        process(rst, clk)
+        enff : entity work.sr_ff
+            port map(
+                clk => clk,
+                s   => gpsmi_o_en,
+                r   => fn,
+                o   => tb
+        );    
+
+    dshift : entity work.n_shift
+        generic map(
+            DELAY => 1,
+            WIDTH => WORDWIDTH
+        )
+        port map(
+            clk => clk,
+            rst => rst,
+            i   => gpsmi_mm_i,
+            o   => gpsmiio
+    );
+
+
+        p : process(rst, clk)
         begin
             if rst = '1' then
                 shift <= (others => '0');
                 cnt <= (others => '0');
                 gpsmi_o <= '0';
+                fn <= '0';
             elsif rising_edge(clk) then
-                if gpsmi_o_en = '1' then
-                    cnt <= cnt + 1;
+                if tb = '1' then
                     if cnt = 0 then
-                        shift <= gpsmi_mm_i;
-
+                        shift <= gpsmiio;
+                        cnt <= cnt + 1;
                         gpsmi_o <= '1';
                     elsif cnt < 8 then
                         shift <= '0' & shift(WORDWIDTH-1 downto 1);
                         cnt <= cnt + 1;
-
                         gpsmi_o <= shift(0);
+
+                        fn <= '1' when cnt = 7 else '0';
                     else
+                        gpsmi_o <= '0';
                     end if;
                 else
                     shift <= (others => '0');
                     cnt <= (others => '0');
                     gpsmi_o <= '0';
+                    fn <= '0';
                 end if;
             end if;
-        end process;
-    end generate;      
+        end process p;
+    end generate proc_out;      
 
     proc_in : if DIR = 0 generate
-        process(rst, clk)
+        enff : entity work.sr_ff
+            port map(
+                clk => clk,
+                s   => gpsmi_i,
+                r   => fn,
+                o   => tb
+        );
+
+        inshift : entity work.n_shift1b
+            generic map(
+                DELAY => 1
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                i   => gpsmi_i,
+                o   => gpsmiii
+        );
+
+
+        p : process(rst, clk)
         begin
             if rst = '1' then
-                tb <= '0';
+                fn <= '0';
                 cnt <= (others => '0');
                 shift <= (others => '0');
                 gpsmi_mm_o <= (others => '0');
                 gpsmi_u <= '0';
             elsif rising_edge(clk) then
                 if tb = '1' then
-                    tb <= '1';
                     cnt <= cnt + 1;
-                    shift <= gpsmi_i & shift(WORDWIDTH-1 downto 1);
+                    shift <= gpsmiii & shift(WORDWIDTH-1 downto 1);
 
-                    if cnt = 8 then
-                        tb <= '0';
+                    fn <= '1' when cnt = 8 else '0';  
+                    if cnt = 9 then
                         gpsmi_mm_o <= shift;
                         gpsmi_u <= '1';
                     end if;
                 else
-                    tb <= gpsmi_i;
+                    fn <= '0';
                     cnt <= (others => '0');
                     shift <= (others => '0');
                     gpsmi_mm_o <= (others => '0');
                     gpsmi_u <= '0';
                 end if;
             end if;
-        end process;
-    end generate;
+        end process p;
+    end generate proc_in;
 end architecture rtl;

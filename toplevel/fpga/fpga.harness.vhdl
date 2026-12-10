@@ -1,282 +1,197 @@
 ----------------------------------------------------------------------------
 -- Project		:	OPI-siliconPUdx
 -- Authors		:	opilitethesmartdev
--- Description	:	FPGA harness
+-- Description	:	FPGA ASIC harness
 ----------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 use work.sm_pkg.all;
-use work.core_pkg.all;
 use work.uart_pkg.all;
+use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity fpga_harness is
-    generic(
-        AW : natural := 8
-    );
-    port(
-        -- Fundamental signals
+    port (
         clk : in std_ulogic;
         rst : in std_ulogic;
         en  : in std_ulogic;
-        sel : in std_ulogic;
+        o   : out std_ulogic;
+
+        -- Memory Interface
+        ten  : out std_ulogic;
+        doe  : out std_ulogic_vector(SM_W - 1 downto 0);
+        dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
+        dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
 
         -- UART
         rx : in  std_ulogic;
         tx : out std_ulogic;
 
-        -- FPGA LED
-        led : out std_ulogic_vector(5 downto 0);
-
-        -- FPGA IO
+        -- GPIO
         pin_o : out std_ulogic_vector(3 downto 0);
-        pin_i : in  std_ulogic_vector(3 downto 0)
-    );
+        pin_i : in  std_ulogic_vector(3 downto 0);
 
+        -- IOs
+        gpsmi_o : out std_ulogic_vector(GPSMI_WO-2 downto 0);
+        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-2 downto 0)
+
+    );
 end entity fpga_harness;
 
 architecture rtl of fpga_harness is
-    signal o, eni : std_ulogic_vector(1 downto 0);
-    signal rst_n, ena, sel_n, sel_s  :  std_ulogic;
-
-    -- SRAM Signals
-        -- Source SRAM
-            signal ram_sel  :  std_ulogic;
-            signal ram_en   :  std_ulogic;
-            signal ram_wren :  std_ulogic;
-            signal ram_addr :  unsigned(AW-1 downto 0);
-            signal ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-            signal ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
-
-        -- Toplevel SRAM Access
-            signal ram_a_en   :  std_ulogic;
-            signal ram_a_wren :  std_ulogic;
-            signal ram_a_addr :  unsigned(AW-1 downto 0);
-            signal ram_a_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-            signal ram_a_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
-
-        -- Host Serial Communication SRAM Access
-            signal hsc_ram_en   :  std_ulogic;
-            signal hsc_ram_wren :  std_ulogic;
-            signal hsc_ram_addr :  unsigned(AW-1 downto 0);
-            signal hsc_ram_din  :  std_ulogic_vector(IBWIDTH-1 downto 0);
-            signal hsc_ram_dout :  std_ulogic_vector(IBWIDTH-1 downto 0);
+    signal oi : std_ulogic_vector(1 downto 0);
+    -- GPSMI / GPIO Signal
+        signal gpsmioi :  std_ulogic_vector(GPSMI_WO-1 downto 0);
+        signal gpsmiii :  std_ulogic_vector(GPSMI_WI-1 downto 0);
     
-    -- MMIO GPIO
-        signal pin_on : std_ulogic_vector(5-1 downto 0);
-        signal pin_in : std_ulogic_vector(5-1 downto 0);
-
-    -- Serial memory signals
-        -- Memory Interface
-            signal ten :  std_ulogic;
-            signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
-            signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
-                signal doem :  std_ulogic_vector(SM_W-1 downto 0);
-                signal does :  std_ulogic_vector(SM_W-1 downto 0);
-
-        -- Request Application Interface
-            signal req_en  :  std_ulogic;
-            signal req_ad  :  std_ulogic_vector(SM_AW-1 downto 0);
-            signal req_ack :  std_ulogic;
-            signal req_ins :  std_ulogic_vector(SM_DW-1 downto 0);
-
-    -- UART Interface signals
-        signal rx_av  : std_ulogic;
-        signal rx_o   : std_ulogic_vector(UWW-1 downto 0);
-        signal rx_ack : std_ulogic;
-
-        signal tx_en  : std_ulogic;
-        signal tx_i   : std_ulogic_vector(UWW-1 downto 0);
-        signal tx_fin : std_ulogic;
-        signal tx_rdy : std_ulogic;
+        signal pinio : std_ulogic_vector(WORDWIDTH-1 downto 0);
+        signal pinii : std_ulogic_vector(WORDWIDTH-1 downto 0);
+    -- SRAM Ports
+        signal ms0w0   :  std_ulogic;
+        signal ms0a0   :  unsigned(6 downto 0);
+        signal ms0i0   :  std_ulogic_vector(7 downto 0);
+        signal ms0o0   :  std_ulogic_vector(7 downto 0);
+        signal ms0w1   :  std_ulogic;
+        signal ms0a1   :  unsigned(6 downto 0);
+        signal ms0i1   :  std_ulogic_vector(7 downto 0);
+        signal ms0o1   :  std_ulogic_vector(7 downto 0);
+        signal ms1w0   :  std_ulogic;
+        signal ms1a0   :  unsigned(6 downto 0);
+        signal ms1i0   :  std_ulogic_vector(7 downto 0);
+        signal ms1o0   :  std_ulogic_vector(7 downto 0);
+        signal ms1w1   :  std_ulogic;
+        signal ms1a1   :  unsigned(6 downto 0);
+        signal ms1i1   :  std_ulogic_vector(7 downto 0);
+        signal ms1o1   :  std_ulogic_vector(7 downto 0);
+        signal ss0w0   :  std_ulogic;
+        signal ss0a0   :  unsigned(6 downto 0);
+        signal ss0i0   :  std_ulogic_vector(7 downto 0);
+        signal ss0o0   :  std_ulogic_vector(7 downto 0);
+        signal ss0w1   :  std_ulogic;
+        signal ss0a1   :  unsigned(6 downto 0);
+        signal ss0i1   :  std_ulogic_vector(7 downto 0);
+        signal ss0o1   :  std_ulogic_vector(7 downto 0);
+        signal ss1w0   :  std_ulogic;
+        signal ss1a0   :  unsigned(6 downto 0);
+        signal ss1i0   :  std_ulogic_vector(7 downto 0);
+        signal ss1o0   :  std_ulogic_vector(7 downto 0);
+        signal ss1w1   :  std_ulogic;
+        signal ss1a1   :  unsigned(6 downto 0);
+        signal ss1i1   :  std_ulogic_vector(7 downto 0);
+        signal ss1o1   :  std_ulogic_vector(7 downto 0);
     
-    -- UART Mux Signals
-        signal rx_0 :  std_ulogic;
-        signal tx_0 :  std_ulogic;
-        signal rx_1 :  std_ulogic;
-        signal tx_1 :  std_ulogic;
-        
-      
 begin
-    -- Signal primitives
-        selsync : entity work.sync2
-            port map(
-                clk => clk,
-                rst => rst_n,
-                i   => sel_n,
-                o   => sel_s
-        ); 
-        sel_n <= not sel;
-
-    -- sPUdx
-        i_asic_harness : entity work.asic_harness
-            generic map (CLK_HZ => 27_000_000)
-            port map(
-                clk         => clk,
-                rst         => rst_n,
-                en          => eni,
-                o           => o,
-                re_cmd      => (others => '0'),
-                re_addr     => (others => '0'),
-                re_i        => (others => '0'),
-                re_o        => open,
-                ten         => ten,
-                doe         => doem,
-                dmo         => dmo,
-                dmi         => dmi,
-                pin_o       => pin_on,
-                pin_i       => pin_in,
-                rx          => rx_1,
-                tx          => tx_1
-            );
-
-    -- UART If
-        i_HostMemoryUARTIf : entity work.HostMemoryUARTIf
-            generic map(
-                AW    => AW,
-                CW    => 5,
-                RBUFD => 8,
-                TBUFD => 8
-            )
-            port map(
-                clk      => clk,
-                rst      => rst_n,
-                rx_av    => rx_av,
-                rx_o     => rx_o,
-                rx_ack   => rx_ack,
-                tx_en    => tx_en,
-                tx_i     => tx_i,
-                tx_rdy   => tx_rdy,
-                tx_fin   => tx_fin,
-                ram_en   => hsc_ram_en,
-                ram_wren => hsc_ram_wren,
-                ram_addr => hsc_ram_addr,
-                ram_din  => hsc_ram_din,
-                ram_dout => hsc_ram_dout
-            );
-
-        i_UartIf : entity work.UartIf
-            generic map(
-                CLK_HZ => 27_000_000,
-                BAUD   => 115200
-            )
-            port map(
-                clk    => clk,
-                rst    => rst_n,
-                rx     => rx_0,
-                tx     => tx_0,
-                rx_av  => rx_av,
-                rx_o   => rx_o,
-                rx_ack => rx_ack,
-                tx_en  => tx_en,
-                tx_i   => tx_i,
-                tx_fin => tx_fin,
-                tx_rdy => tx_rdy
-            );
-        
-        i_UartMuxIf : entity work.UartMuxIf
-            port map(
-                sel  => sel_s,
-                rx   => rx,
-                tx   => tx,
-                rx_0 => rx_0,
-                tx_0 => tx_0,
-                rx_1 => rx_1,
-                tx_1 => tx_1
-            );        
-
-    -- Serial Memory Interfaces
-        i_SerialMemorySlaveIf : entity work.SerialMemorySlaveIf
+    -- ASIC Entities
+        asic : entity work.asic_harness
             port map(
                 clk     => clk,
-                rst     => rst_n,
+                rst     => rst,
+                en      => en,
+                o       => oi,
                 ten     => ten,
-                doe     => does,
-                dso     => dmi,
-                dsi     => dmo,
-                req_en  => req_en,
-                req_ad  => req_ad,
-                req_ack => req_ack,
-                req_ins => req_ins
+                doe     => doe,
+                dmo     => dmo,
+                dmi     => dmi,
+                gpsmi_o => gpsmioi,
+                gpsmi_i => gpsmiii,
+                rx      => rx,
+                tx      => tx,
+                t3_mx   => open,
+                t3_ma   => open,
+                t3_mb   => open,
+                t3_mq   => (others => '0'),
+                t3_mp   => open,
+                t3_mu   => '0',
+                    ms0w0   => ms0w0,
+                    ms0a0   => ms0a0,
+                    ms0i0   => ms0i0,
+                    ms0o0   => ms0o0,
+                    ms0w1   => ms0w1,
+                    ms0a1   => ms0a1,
+                    ms0i1   => ms0i1,
+                    ms0o1   => ms0o1,
+                    ms1w0   => ms1w0,
+                    ms1a0   => ms1a0,
+                    ms1i0   => ms1i0,
+                    ms1o0   => ms1o0,
+                    ms1w1   => ms1w1,
+                    ms1a1   => ms1a1,
+                    ms1i1   => ms1i1,
+                    ms1o1   => ms1o1,
+                    ss0w0   => ss0w0,
+                    ss0a0   => ss0a0,
+                    ss0i0   => ss0i0,
+                    ss0o0   => ss0o0,
+                    ss0w1   => ss0w1,
+                    ss0a1   => ss0a1,
+                    ss0i1   => ss0i1,
+                    ss0o1   => ss0o1,
+                    ss1w0   => ss1w0,
+                    ss1a0   => ss1a0,
+                    ss1i0   => ss1i0,
+                    ss1o0   => ss1o0,
+                    ss1w1   => ss1w1,
+                    ss1a1   => ss1a1,
+                    ss1i1   => ss1i1,
+                    ss1o1   => ss1o1
             );
-
-        i_SramMemoryIf : entity work.SramMemoryIf
-            generic map(
-                AW => AW
-            )
-            port map(
-                clk      => clk,
-                rst      => rst_n,
-                req_en   => req_en,
-                req_ad   => req_ad,
-                req_ack  => req_ack,
-                req_ins  => req_ins,
-                ram_en   => ram_a_en,
-                ram_wren => ram_a_wren,
-                ram_addr => ram_a_addr,
-                ram_din  => ram_a_din,
-                ram_dout => ram_a_dout
-            );
-
-    -- SRAM Entities
-        sram_muxif : entity work.SRAMMuxIf
-            generic map(
-                AW => AW
-            )
-            port map(
-                sel        => ram_sel,
-                ram_en     => ram_en,
-                ram_wren   => ram_wren,
-                ram_addr   => ram_addr,
-                ram_din    => ram_din,
-                ram_dout   => ram_dout,
-                ram_0_en   => hsc_ram_en,
-                ram_0_wren => hsc_ram_wren,
-                ram_0_addr => hsc_ram_addr,
-                ram_0_din  => hsc_ram_din,
-                ram_0_dout => hsc_ram_dout,
-                ram_1_en   => ram_a_en,
-                ram_1_wren => ram_a_wren,
-                ram_1_addr => ram_a_addr,
-                ram_1_din  => ram_a_din,
-                ram_1_dout => ram_a_dout
-            );  
-        
-        i_ext_sram : entity work.ext_sram
-            generic map(
-                WORDWIDTH => IBWIDTH,
-                WORDDEPTH => AW
-            )
+    
+        sram : entity work.SramBank
             port map(
                 clk  => clk,
-                en   => ram_en,
-                wren => ram_wren,
-                addr => ram_addr,
-                din  => ram_din,
-                dout => ram_dout
-            );
-
-    -- FPGA Controls interface
-        i_FPGAControlsIf : entity work.FPGAControlsIf
+                saw0 => ms0w0,
+                saa0 => ms0a0,
+                sai0 => ms0i0,
+                sao0 => ms0o0,
+                saw1 => ms0w1,
+                saa1 => ms0a1,
+                sai1 => ms0i1,
+                sao1 => ms0o1,
+                sbw0 => ms1w0,
+                sba0 => ms1a0,
+                sbi0 => ms1i0,
+                sbo0 => ms1o0,
+                sbw1 => ms1w1,
+                sba1 => ms1a1,
+                sbi1 => ms1i1,
+                sbo1 => ms1o1,
+                scw0 => ss0w0,
+                sca0 => ss0a0,
+                sci0 => ss0i0,
+                sco0 => ss0o0,
+                scw1 => ss0w1,
+                sca1 => ss0a1,
+                sci1 => ss0i1,
+                sco1 => ss0o1,
+                sdw0 => ss1w0,
+                sda0 => ss1a0,
+                sdi0 => ss1i0,
+                sdo0 => ss1o0,
+                sdw1 => ss1w1,
+                sda1 => ss1a1,
+                sdi1 => ss1i1,
+                sdo1 => ss1o1
+            ); 
+    -- GPSMI converter
+        gpsmio : entity work.GPSMIConverter
+            generic map( DIR => 0 )
             port map(
-                clk   => clk,
-                rst_i => rst,
-                ena_i => en,
-                rst   => rst_n,
-                ena   => ena
+                clk        => clk,
+                rst        => rst,
+                gpsmi_o_en => '0',
+                gpsmi_mm_i => (others => '0'),
+                gpsmi_o    => open,
+                gpsmi_mm_o => pinio,
+                gpsmi_u    => open,
+                gpsmi_i    => gpsmiii(GPSMI_WI-1)
         );
- 
+        pin_o <= pinio(3 downto 0); 
+        gpsmi_o <= gpsmioi(GPSMI_WO - 2 downto 0);
+        gpsmiii(GPSMI_WI - 2 downto 0) <= gpsmi_i;
 
     -- Combinatorial logic
-        led <= not (ena & rst_n & o & sel_s & pin_on(5-1));
-
-        ram_sel <= ena;
-
-        eni <= sel_s & ena;
-        pin_in <= not pin_i & padding(WORDWIDTH-5-1 downto 0);
-        pin_o <= not pin_on(3 downto 0);
-
+        o <= or oi;
 end architecture rtl;

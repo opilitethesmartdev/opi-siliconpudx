@@ -8,7 +8,7 @@ project:
   clock_hz:     25000000 # Clock frequency in Hz (or 0 if not applicable):  25 MHz
 
   # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "2x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "4x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
 
   top_module: "tt_um_opi_siliconpudx"
 
@@ -18,26 +18,31 @@ project:
   source_sources: # Note: used by custom VHDL merger script (see .github\\scripts)
     - "components/ff.pkg.vhdl"
     - "components/clkif.vhdl"
+    - "components/rst_sync.vhdl"
     - "components/packages/sm.pkg.vhdl"
     - "components/packages/hsc.pkg.vhdl"
     - "components/packages/uart.pkg.vhdl"
     - "components/packages/core.pkg.vhdl"
     - "components/packages/instruction.pkg.vhdl"
     - "components/packages/register.pkg.vhdl"
-    - "components/sram/dp.sram.macro.vhdl"
+    - "components/sram/sram.enhanced.vhdl"
     - "components/sram/sram.macro.vhdl"
     - "components/uart/UartClkIf.vhdl"
     - "components/uart/UartIf.vhdl"
     - "components/uart/UartMuxIf.vhdl"
     - "components/uart/UartRxIf.vhdl"
     - "components/uart/UartTxIf.vhdl"
+    - "modules/int/InterruptLoaderIf.vhdl"
     - "modules/phase/FSMPhaseIf.vhdl"
+    - "modules/phase/PhasedUpdateGuardIf.vhdl"
     - "modules/exe/ExecutionUnit.vhdl"
     - "modules/exe/ProgramCounterIf.vhdl"
     - "modules/addr/AddressResolutionEngine.vhdl"
     - "modules/addr/AddressResolutionIf.vhdl"
     - "modules/mux/reg/RegBankMuxIf.vhdl"
-    - "modules/mux/sram/SRAMMuxIf.vhdl"
+    - "modules/mux/sram/SramMergeIf.vhdl"
+    - "modules/mux/sram/SramMuxIf.vhdl"
+    - "modules/mux/sram/SramCrossoverIf.vhdl"
     - "modules/serialif/spconverter.vhdl"
     - "modules/serialif/HostSerialIf.vhdl"
     - "modules/SerialMemory/SerialInstructionIf.vhdl"
@@ -45,13 +50,18 @@ project:
     - "modules/bank/AccumulatorIf.vhdl"
     - "modules/bank/InstructionBankIf.vhdl"
     - "modules/bank/RegisterBank.vhdl"
-    #- "modules/uartif/HostUARTIf.vhdl"
-    #- "modules/uartif/CmdBufferUARTrxIf.vhdl"
-    #- "modules/uartif/SimpleCmdUARTrxIf.vhdl"
-    - "modules/uartif/UART2MMIOMuxIf.vhdl"
+    - "modules/mmio/MMIOBankIf.vhdl"
+    - "modules/mmio/gpsmi/GPSMIIf.vhdl"
+    - "modules/mmio/gpsmi/GPSMIConverter.vhdl"
+    - "modules/mmio/t3/T3HandshakeIf.vhdl"
+    - "modules/mmio/ext/BitwiseOperationsEngine.vhdl"
+    - "modules/mmio/ext/HardwareDivisionIf.vhdl"
+    - "modules/uartif/MMuartIf.vhdl"
+    - "modules/uartif/UARTIfMuxIf.vhdl"
     - "modules/uartif/RegisterUARTIf.vhdl"
     - "modules/uartif/TimeoutIf.vhdl"
     - "modules/uartif/TransientStateIf.vhdl"
+    - "toplevel/SramBank.vhdl"
     - "toplevel/toplevel.vhdl"
     - "toplevel/t3.harness.vhdl"
     - "toplevel/asic.harness.vhdl"
@@ -61,13 +71,13 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "RSV_MUX"
-  ui[1]: "ena"
-  ui[2]: "GPSMI0I"
-  ui[3]: "GPSMI1I"
-  ui[4]: "GPSMI2I"
-  ui[5]: "GPSMI3I"
-  ui[6]: "GPSMI4I"
+  ui[0]: "ena/RSV_MUX"
+  ui[1]: "GPSMI0I"
+  ui[2]: "GPSMI1I"
+  ui[3]: "GPSMI2I"
+  ui[4]: "GPSMI3I"
+  ui[5]: "GPSMI4I"
+  ui[6]: "GPSMI5I/ena"
   ui[7]: "rx"
 
   # Outputs
