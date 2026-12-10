@@ -152,5 +152,7 @@
       "target": "_1742_/ZN",
       "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
     }
-  ]
+  ],
+  "RT_MAX_LAYER": "Metal3",
+  "//_RT_MAX_LAYER": "Diagnostic experiment: cap signal routing at Metal3 to prevent Via3 access on narrow SRAM Metal3 pins."
 }
