@@ -28,8 +28,8 @@ entity fpga_top is
         leds : out std_ulogic_vector(5 downto 0);
 
         -- IOs
-        gpsmi_o : out std_ulogic_vector(GPSMI_WO-2 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-2 downto 0)
+        gpsmi_o : out std_ulogic_vector(GPSMI_W-2 downto 0);
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-2 downto 0)
 
     );
 end entity fpga_top;

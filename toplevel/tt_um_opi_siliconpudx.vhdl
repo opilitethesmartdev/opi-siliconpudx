@@ -33,8 +33,8 @@ architecture rtl of tt_um_opi_siliconpudx is
     signal tx : std_ulogic;
     signal rx : std_ulogic;
 
-    signal pin_o : std_ulogic_vector(GPSMI_WO-1 downto 0);
-    signal pin_i : std_ulogic_vector(GPSMI_WI-1 downto 0);
+    signal pin_o : std_ulogic_vector(GPSMI_W-1 downto 0);
+    signal pin_i : std_ulogic_vector(GPSMI_W-1 downto 0);
 
     signal ten :  std_ulogic;
     signal doe :  std_ulogic_vector(SM_W-1 downto 0);
@@ -139,7 +139,6 @@ begin
             gpsmi_i => pin_i,
             rx      => rx,
             tx      => tx,
-            t3_mx  => open,
             t3_ma  => open,
             t3_mb  => open,
             t3_mp  => open,

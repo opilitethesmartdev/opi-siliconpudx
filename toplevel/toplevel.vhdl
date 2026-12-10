@@ -298,10 +298,10 @@ begin
                 end generate;
 
             -- T3
-                t3 : for i in 0 to MM_A_TTT'length-1 generate
-                    mmoo(MM_A_TTT(i)) <= mmio(MM_A_TTT(i));
-                    muoo(MM_A_TTT(i)) <= mmuo(MM_A_TTT(i));
-                end generate;
+                mmoo(MM_A_T3A) <= mmio(MM_A_T3A);
+                muoo(MM_A_T3A) <= mmuo(MM_A_T3A);
+                mmoo(MM_A_T3B) <= mmio(MM_A_T3B);
+                muoo(MM_A_T3B) <= mmuo(MM_A_T3B);
 
                 mmii(MM_A_T3Q) <= mmoi(MM_A_T3Q);
                 mmui(MM_A_T3Q) <= muoi(MM_A_T3Q);

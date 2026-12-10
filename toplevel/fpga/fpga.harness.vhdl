@@ -35,8 +35,8 @@ entity fpga_harness is
         pin_i : in  std_ulogic_vector(3 downto 0);
 
         -- IOs
-        gpsmi_o : out std_ulogic_vector(GPSMI_WO-2 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-2 downto 0)
+        gpsmi_o : out std_ulogic_vector(GPSMI_W-2 downto 0);
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-2 downto 0)
 
     );
 end entity fpga_harness;
@@ -44,8 +44,8 @@ end entity fpga_harness;
 architecture rtl of fpga_harness is
     signal oi : std_ulogic_vector(1 downto 0);
     -- GPSMI / GPIO Signal
-        signal gpsmioi :  std_ulogic_vector(GPSMI_WO-1 downto 0);
-        signal gpsmiii :  std_ulogic_vector(GPSMI_WI-1 downto 0);
+        signal gpsmioi :  std_ulogic_vector(GPSMI_W-1 downto 0);
+        signal gpsmiii :  std_ulogic_vector(GPSMI_W-1 downto 0);
     
         signal pinio : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal pinii : std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -99,7 +99,6 @@ begin
                 gpsmi_i => gpsmiii,
                 rx      => rx,
                 tx      => tx,
-                t3_mx   => open,
                 t3_ma   => open,
                 t3_mb   => open,
                 t3_mq   => (others => '0'),
@@ -186,11 +185,11 @@ begin
                 gpsmi_o    => open,
                 gpsmi_mm_o => pinio,
                 gpsmi_u    => open,
-                gpsmi_i    => gpsmiii(GPSMI_WI-1)
+                gpsmi_i    => gpsmiii(GPSMI_W-1)
         );
         pin_o <= pinio(3 downto 0); 
-        gpsmi_o <= gpsmioi(GPSMI_WO - 2 downto 0);
-        gpsmiii(GPSMI_WI - 2 downto 0) <= gpsmi_i;
+        gpsmi_o <= gpsmioi(GPSMI_W - 2 downto 0);
+        gpsmiii(GPSMI_W - 2 downto 0) <= gpsmi_i;
 
     -- Combinatorial logic
         o <= or oi;

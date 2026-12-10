@@ -23,7 +23,6 @@ entity t3_harness is
         uio_oe  : out std_ulogic_vector(7 downto 0);
 
         -- T3 Interface
-        t3_x : out std_ulogic_vector(7 downto 0);
         t3_a : out std_ulogic_vector(7 downto 0);
         t3_b : out std_ulogic_vector(7 downto 0);
         t3_q : in  std_ulogic_vector(7 downto 0);
@@ -82,8 +81,8 @@ architecture rtl of t3_harness is
     signal tx : std_ulogic;
     signal rx : std_ulogic;
 
-    signal pin_o : std_ulogic_vector(GPSMI_WO-1 downto 0);
-    signal pin_i : std_ulogic_vector(GPSMI_WI-1 downto 0);
+    signal pin_o : std_ulogic_vector(GPSMI_W-1 downto 0);
+    signal pin_i : std_ulogic_vector(GPSMI_W-1 downto 0);
 
     signal ten :  std_ulogic;
     signal doe :  std_ulogic_vector(SM_W-1 downto 0);
@@ -113,7 +112,6 @@ begin
             gpsmi_i => pin_i,
             rx      => rx,
             tx      => tx,
-            t3_mx  => t3_mx,
             t3_ma  => t3_ma,
             t3_mb  => t3_mb,
             t3_mp  => t3_mp,
@@ -157,13 +155,11 @@ begin
         port map(
             clk => clk,
             rst => rst,
-            mx  => t3_mx,
             ma  => t3_ma,
             mb  => t3_mb,
             mp  => t3_mp,
             mq  => t3_mq,
             mu  => t3_mu,
-            sx  => t3_x,
             sa  => t3_a,
             sb  => t3_b,
             sq  => t3_q,

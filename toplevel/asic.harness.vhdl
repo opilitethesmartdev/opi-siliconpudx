@@ -28,15 +28,14 @@ entity asic_harness is
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
 
         -- IOs
-        gpsmi_o : out std_ulogic_vector(GPSMI_WO-1 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-1 downto 0);
+        gpsmi_o : out std_ulogic_vector(GPSMI_W-1 downto 0);
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-1 downto 0);
 
         -- UART
         rx : in  std_ulogic;
         tx : out std_ulogic;
 
         -- T3 Master interface
-        t3_mx : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         t3_ma : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         t3_mb : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         t3_mq : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -302,13 +301,10 @@ begin
 
             uart_mmuc <= or muoo(MM_A_UXO(3) downto MM_A_UXO(1));
 
-
-
         -- T3
-            t3_mx <= mmoo(MM_A_T3X);
             t3_ma <= mmoo(MM_A_T3A);
             t3_mb <= mmoo(MM_A_T3B);
-            t3_mp <= muoo(MM_A_T3X);
+            t3_mp <= muoo(MM_A_T3A);
             
             mmoi(MM_A_T3Q) <= t3_mq;
             muoi(MM_A_T3Q) <= t3_mu;

@@ -17,7 +17,6 @@ entity T3HandshakeIf is
         rst : in std_ulogic;
 
         -- Master interface
-        mx : in std_ulogic_vector(WORDWIDTH-1 downto 0);
         ma : in std_ulogic_vector(WORDWIDTH-1 downto 0);
         mb : in std_ulogic_vector(WORDWIDTH-1 downto 0);
         mp : in  std_ulogic;
@@ -44,7 +43,6 @@ architecture rtl of T3HandshakeIf is
         signal ss, ssn : ss_t;
     
     -- FF Signals
-        signal ix, ixff : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal ia, iaff : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal ib, ibff : std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal iq, iqff : std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -58,13 +56,11 @@ begin
             if rst = '1' then
                 m_s <= mr;
 
-                ixff <= (others => '0');
                 iaff <= (others => '0');
                 ibff <= (others => '0');
             elsif rising_edge(clk) then
                 m_s <= msn;
 
-                ixff <= ix;
                 iaff <= ia;
                 ibff <= ib;
             end if;
@@ -82,7 +78,6 @@ begin
         
         mainm: process(all)
         begin
-            ix <= ixff;
             ia <= iaff;
             ib <= ibff;
 
@@ -93,16 +88,13 @@ begin
 
             case m_s is
                 when mr =>
-                    ix <= (others => '0');
                     ia <= (others => '0');
                     ib <= (others => '0');
                 when idl =>
-                    ix <= mx;
                     ia <= ma;
                     ib <= mb;
                 when was =>
                     mhm <= '1';
-                    sx <= ixff;
                     sa <= iaff;
                     sb <= ibff;
                 when others =>

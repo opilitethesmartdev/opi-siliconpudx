@@ -16,13 +16,13 @@ entity GPSMIIf is
         clk : in std_ulogic;
         rst : in std_ulogic;
 
-        gpsmi_mm_i : in  reg_array_t(0 to GPSMI_WO-1);
-        gpsmi_mm_u : in std_ulogic_vector(GPSMI_WO-1 downto 0);
-        gpsmi_mm_o : out reg_array_t(0 to GPSMI_WI-1);
-        gpsmi_mm_n : out std_ulogic_vector(GPSMI_WI-1 downto 0);
+        gpsmi_mm_i : in  reg_array_t(0 to GPSMI_W-1);
+        gpsmi_mm_u : in std_ulogic_vector(GPSMI_W-1 downto 0);
+        gpsmi_mm_o : out reg_array_t(0 to GPSMI_W-1);
+        gpsmi_mm_n : out std_ulogic_vector(GPSMI_W-1 downto 0);
 
-        gpsmi_i : in  std_ulogic_vector(GPSMI_WI-1 downto 0);
-        gpsmi_o : out std_ulogic_vector(GPSMI_WO-1 downto 0)
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-1 downto 0);
+        gpsmi_o : out std_ulogic_vector(GPSMI_W-1 downto 0)
         
     );
 end entity GPSMIIf;
@@ -30,7 +30,7 @@ end entity GPSMIIf;
 architecture rtl of GPSMIIf is
     
 begin
-    in_gpsmi : for i in 0 to GPSMI_WI-1 generate
+    in_gpsmi : for i in 0 to GPSMI_W-1 generate
         gpsmi : entity work.GPSMIConverter
             generic map(
                 DIR => 0
@@ -47,7 +47,7 @@ begin
         );
     end generate;
 
-    out_gpsmi : for i in 0 to GPSMI_WO-1 generate
+    out_gpsmi : for i in 0 to GPSMI_W-1 generate
         gpsmi : entity work.GPSMIConverter
             generic map(
                 DIR => 1
