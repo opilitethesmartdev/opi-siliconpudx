@@ -71,14 +71,15 @@ begin
         end process fsm;
         
         main: process(all)
-            variable count : integer;
         begin
-            count := 0;
 
             x <= xff;
             a <= aff;
             b <= bff;
             q <= qff;
+
+            mmsu <= '0';
+            mmmq <= (others => '0');
 
             case s is
                 when res =>
@@ -225,6 +226,8 @@ begin
                         when others =>
                     end case;
                 when wb  =>
+                        mmsu <= '1';
+                        mmmq <= qff;
                 when others =>
             end case;
         end process main;
