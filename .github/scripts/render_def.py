@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render placed SRAM macros from an OpenROAD DEF checkpoint without a GUI."""
+"""Render an OpenROAD DEF die and any placed SRAM macros without a GUI."""
 import re
 import sys
 from pathlib import Path
@@ -45,18 +45,17 @@ for item in re.finditer(r"-\s+(\S+)\s+DP8TRBlock_128x8\b(.*?);", components.grou
     w, h = (mh, mw) if orient in ("E", "W", "FE", "FW") else (mw, mh)
     placed.append((inst, x, y, w, h, orient))
 
-if not placed:
-    fail("No placed DP8TRBlock_128x8 instances found in DEF")
-
+# An empty macro list is a valid checkpoint: still render the die boundary.
 pad = max(10.0, max(die_w, die_h)*0.025)
 width, height = die_w+2*pad, die_h+2*pad
 def sx(x): return x-dx1*scale+pad
 def sy(y): return die_h-(y-dy1*scale)+pad
 parts = [
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{width*2:.1f}mm" height="{height*2:.1f}mm" viewBox="0 0 {width:.3f} {height:.3f}">',
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{width*2:.1f}mm" height="{height*2:.1f}mm" viewBox="0 0 {width:.3f} {height:.3f">',
     '<rect width="100%" height="100%" fill="#171b22"/>',
     f'<rect x="{pad:.3f}" y="{pad:.3f}" width="{die_w:.3f}" height="{die_h:.3f}" fill="#242b35" stroke="#e5e7eb" stroke-width="1.2"/>',
     f'<text x="{pad:.3f}" y="{pad-3:.3f}" fill="#f3f4f6" font-family="sans-serif" font-size="5">Die {die_w:.2f} × {die_h:.2f} µm · DBU {dbu}/µm</text>',
+    f'<text x="{pad+3:.3f}" y="{pad+12:.3f}" fill="#cbd5e1" font-family="sans-serif" font-size="6">{len(placed)} placed SRAM macros</text>',
 ]
 for inst, x, y, w, h, orient in placed:
     xx, yy = sx(x), sy(y+h)
@@ -64,5 +63,6 @@ for inst, x, y, w, h, orient in placed:
     parts.append(f'<text x="{xx+w/2:.3f}" y="{yy+h/2:.3f}" fill="#111827" font-family="sans-serif" font-size="8" text-anchor="middle" dominant-baseline="middle">{inst}</text>')
     parts.append(f'<text x="{xx+w/2:.3f}" y="{yy+h/2+9:.3f}" fill="#111827" font-family="sans-serif" font-size="5" text-anchor="middle">({x:.1f}, {y:.1f}) {orient}</text>')
 parts.append('</svg>')
+svg_path.parent.mkdir(parents=True, exist_ok=True)
 svg_path.write_text("\n".join(parts))
-print(f"Rendered {len(placed)} SRAM macros; die {die_w:.2f} x {die_h:.2f} um; macro LEF size {mw:.3f} x {mh:.3f} um")
+print(f"Rendered die {die_w:.2f} x {die_h:.2f} um with {len(placed)} placed SRAM macros; macro LEF size {mw:.3f} x {mh:.3f} um")
