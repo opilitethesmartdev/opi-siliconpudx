@@ -27,11 +27,11 @@ entity RegisterUARTIf is
         tx_i   : out std_ulogic_vector(UWW-1 downto 0);
         tx_rdy : in  std_ulogic;
 
-        -- Register bank interface
-        re_cmd  : out std_ulogic_vector(1 downto 0);
-        re_addr : out unsigned(WORDWIDTH-1 downto 0);
-        re_i : out std_ulogic_vector(WORDWIDTH-1 downto 0);
-        re_o : in  std_ulogic_vector(WORDWIDTH-1 downto 0)
+        -- Register Bank
+        exc : out std_ulogic_vector(2 downto 0);
+        exa : out unsigned(WORDWIDTH - 1 downto 0); 
+        exi : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        exo : in  std_ulogic_vector(WORDWIDTH - 1 downto 0)
         
     );
 end entity RegisterUARTIf;
@@ -97,9 +97,9 @@ begin
             cmd <= cmdff;
             p <= pff;
 
-            re_cmd  <= "00";
-            re_addr <= (others => '0');
-            re_i    <= (others => '0');
+            exc <= "00";
+            exa <= (others => '0');
+            exi <= (others => '0');
 
             tx_en <= '0';
             tx_i  <= (others => '0');
@@ -117,7 +117,7 @@ begin
                     rx_ack <= '1';
                     rxn(0) <= rx_o;
 
-                    cmdv <= '1' when rx_o(UWW-1 downto 1) = "0101101";
+                    cmdv <= '1' when rx_o(UWW-1 downto 3) = "01011";
                     cmd <= rx_o(0) when cmdv = '1';
                 when wa  =>
                 when la  =>
@@ -133,19 +133,19 @@ begin
                     p <= '1';
                     case rxff(0) is
                         when x"5A" =>
-                            re_cmd  <= "10" when pff = '1';
-                            re_addr <= unsigned(rxff(1)) when pff = '1';
+                            exc  <= "10" when pff = '1';
+                            exa <= unsigned(rxff(1)) when pff = '1';
                         when x"5B" =>
-                            re_cmd  <= "01";
-                            re_addr <= unsigned(rxff(1));
-                            re_i    <= rxff(2);
+                            exc  <= "01";
+                            exa <= unsigned(rxff(1));
+                            exi    <= rxff(2);
                         when others =>
                     end case;
                 when rd  =>
                     p <= '0';
                     case rxff(0) is
                         when x"5A" =>
-                            txn <= re_o;
+                            txn <= exo;
                         when x"5B" =>
                             txn <= x"FF";
                         when others =>
