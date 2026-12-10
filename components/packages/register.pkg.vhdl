@@ -22,7 +22,7 @@ package register_pkg is
     -- MMIO Addresses
         type addr_t is array(natural range<>) of natural;
 
-constant MM_A_GPSMII : addr_t(0 to 5) := (16#00#, 16#01#, 16#02#, 16#03#, 16#04#, 16#05#);
+        constant MM_A_GPSMII : addr_t(0 to 5) := (16#00#, 16#01#, 16#02#, 16#03#, 16#04#, 16#05#);
 
         constant MM_A_GPSMIO : addr_t(0 to 5) := (16#08#, 16#09#, 16#0A#, 16#0B#, 16#0C#, 16#0D#);
 
