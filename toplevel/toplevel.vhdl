@@ -349,10 +349,9 @@ begin
                     mmmb => mmio(MM_A_DVB),
                     mmmr => mmii(MM_A_DVR),
                     mmmo => mmii(MM_A_DVO),
-                    msur => mmuo(MM_A_DVR),
-                    msuo => mmuo(MM_A_DVO)
+                    msur => mmui(MM_A_DVR),
+                    msuo => mmui(MM_A_DVO)
             );
-
 
 
     
