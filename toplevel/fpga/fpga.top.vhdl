@@ -29,7 +29,7 @@ entity fpga_top is
 
         -- IOs
         gpsmi_o : out std_ulogic_vector(GPSMI_W-2 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_W-2 downto 0)
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-1 downto 0)
 
     );
 end entity fpga_top;

@@ -36,7 +36,7 @@ entity fpga_harness is
 
         -- IOs
         gpsmi_o : out std_ulogic_vector(GPSMI_W-2 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_W-2 downto 0)
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-1 downto 0)
 
     );
 end entity fpga_harness;
@@ -45,10 +45,10 @@ architecture rtl of fpga_harness is
     signal oi : std_ulogic_vector(1 downto 0);
     -- GPSMI / GPIO Signal
         signal gpsmioi :  std_ulogic_vector(GPSMI_W-1 downto 0);
-        signal gpsmiii :  std_ulogic_vector(GPSMI_W-1 downto 0);
     
         signal pinio : std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal pinii : std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        signal pinup : std_ulogic;
     -- SRAM Ports
         signal ms0w0   :  std_ulogic;
         signal ms0a0   :  unsigned(6 downto 0);
@@ -96,7 +96,7 @@ begin
                 dmo     => dmo,
                 dmi     => dmi,
                 gpsmi_o => gpsmioi,
-                gpsmi_i => gpsmiii,
+                gpsmi_i => gpsmi_i,
                 rx      => rx,
                 tx      => tx,
                 t3_ma   => open,
@@ -184,12 +184,22 @@ begin
                 gpsmi_mm_i => (others => '0'),
                 gpsmi_o    => open,
                 gpsmi_mm_o => pinio,
-                gpsmi_u    => open,
-                gpsmi_i    => gpsmiii(GPSMI_W-1)
-        );
-        pin_o <= pinio(3 downto 0); 
+                gpsmi_u    => pinup,
+                gpsmi_i    => gpsmioi(GPSMI_W-1)
+            );
+
+        gpioff : entity work.den_ffn
+            generic map(
+                W => 4
+            )
+            port map(
+                clk => clk,
+                rst => rst,
+                en  => en,
+                i   => pinio(3 downto 0),
+                o   => pin_o
+            );
         gpsmi_o <= gpsmioi(GPSMI_W - 2 downto 0);
-        gpsmiii(GPSMI_W - 2 downto 0) <= gpsmi_i;
 
     -- Combinatorial logic
         o <= or oi;
