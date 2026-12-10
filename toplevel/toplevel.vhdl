@@ -108,12 +108,6 @@ architecture rtl of toplevel is
         signal rp_addr_b :  unsigned(WORDWIDTH-1 downto 0);
         signal rp_dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal rp_dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    -- Register bank secondary 
-        signal mmsc   :  std_ulogic_vector(2 downto 0);
-        signal mmsa   :  unsigned(WORDWIDTH-1 downto 0);
-        signal mmsi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal mmso   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal mmsu   :  std_ulogic;
 
     -- Program Counter If
         signal pc_cmd   :  std_ulogic_vector(1 downto 0);
@@ -206,7 +200,7 @@ begin
                 clk    => clk,
                 rst    => rst,
                 phase  => p,
-                rotate => '0',
+                rotate => mmuo(MM_A_MSL),
                 rw     => reg_cmd,
                 addr   => reg_addr,
                 din    => reg_i,
@@ -215,11 +209,11 @@ begin
                 dout_a => rp_dout_a,
                 addr_b => rp_addr_b,
                 dout_b => rp_dout_b,
-                mmsc   => mmsc,
-                mmsa   => mmsa,
-                mmsi   => mmsi,
-                mmso   => mmso,
-                mmsu   => mmsu,
+                mmsc   => mmio(MM_A_RSC)(2 downto 0),
+                mmsa   => unsigned(mmio(MM_A_RSA)),
+                mmsi   => mmio(MM_A_RSI),
+                mmso   => mmii(MM_A_RSO),
+                mmsu   => mmui(MM_A_RSO),
                 mmmc   => mmmc,
                 mmma   => mmma,
                 mmmi   => mmmi,
