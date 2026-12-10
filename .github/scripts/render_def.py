@@ -51,7 +51,7 @@ width, height = die_w+2*pad, die_h+2*pad
 def sx(x): return x-dx1*scale+pad
 def sy(y): return die_h-(y-dy1*scale)+pad
 parts = [
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{width*2:.1f}mm" height="{height*2:.1f}mm" viewBox="0 0 {width:.3f} {height:.3f">',
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{width*2:.1f}mm" height="{height*2:.1f}mm" viewBox="0 0 {width:.3f} {height:.3f}">',
     '<rect width="100%" height="100%" fill="#171b22"/>',
     f'<rect x="{pad:.3f}" y="{pad:.3f}" width="{die_w:.3f}" height="{die_h:.3f}" fill="#242b35" stroke="#e5e7eb" stroke-width="1.2"/>',
     f'<text x="{pad:.3f}" y="{pad-3:.3f}" fill="#f3f4f6" font-family="sans-serif" font-size="5">Die {die_w:.2f} × {die_h:.2f} µm · DBU {dbu}/µm</text>',
