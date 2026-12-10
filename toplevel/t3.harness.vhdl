@@ -16,7 +16,7 @@ entity t3_harness is
         -- Tiny Tapeout standard signals
         clk     : in  std_ulogic;
         rst_n   : in  std_ulogic;
-        ui_in   : in  std_ulogic_vector(7 downto 1); -- ui_in(0) is for common mux
+        ui_in   : in  std_ulogic_vector(7 downto 0); -- ui_in(0) is for common mux
         uo_out  : out std_ulogic_vector(7 downto 0);
         uio_in  : in  std_ulogic_vector(7 downto 0);
         uio_out : out std_ulogic_vector(7 downto 0);
