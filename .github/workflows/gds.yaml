@@ -160,7 +160,14 @@ jobs:
           if [ -n "$failure_def" ]; then
             def="$failure_def"
             echo "Using live PDN-failure DEF: $def"
-            printf '%s\\n' "$def" > pdn_debug_render/source_checkpoint.txt
+            printf '%s\n' "$def" > pdn_debug_render/source_checkpoint.txt
+            failure_odb="$(find . -type f -name 'pdn_debug_failure.odb' -not -path './.git/*' 2>/dev/null | sort -V | tail -n 1)"
+            if [ -n "$failure_odb" ]; then
+              cp "$failure_odb" pdn_debug_render/pdn_debug_failure.odb
+              echo "Included live PDN-failure ODB: $failure_odb"
+            else
+              echo "No live PDN-failure ODB found; DEF-only checkpoint."
+            fi
           else
             odb="$(find runs/wokwi -type f -name '*.odb' 2>/dev/null | sort -V | tail -n 1)"
             if [ -z "$odb" ]; then
@@ -168,7 +175,7 @@ jobs:
               exit 0
             fi
             echo "Exporting latest saved OpenROAD checkpoint: $odb"
-            printf '%s\\n' "$odb" > pdn_debug_render/source_checkpoint.txt
+            printf '%s\n' "$odb" > pdn_debug_render/source_checkpoint.txt
             cat > render_checkpoint.tcl <<'TCL'
           read_db $::env(ODB_FILE)
           write_def pdn_debug_render/checkpoint.def
@@ -185,7 +192,7 @@ jobs:
             --project-root "$GITHUB_WORKSPACE" \
             --output-gds pdn_debug_render/actual_layout.gds \
             --output-svg pdn_debug_render/actual_layout.svg
-          python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/actual_layout.svg', write_to='pdn_debug_render/actual_layout.png', scale=2)"
+          python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/actual_layout.svg', write_to='pdn_debug_render/actual_layout.png', scale=1)"
 
       - name: Upload PDN debug render
         if: always()
