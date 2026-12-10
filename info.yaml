@@ -43,8 +43,6 @@ project:
     - "modules/mux/sram/SramMergeIf.vhdl"
     - "modules/mux/sram/SramMuxIf.vhdl"
     - "modules/mux/sram/SramCrossoverIf.vhdl"
-    - "modules/serialif/spconverter.vhdl"
-    - "modules/serialif/HostSerialIf.vhdl"
     - "modules/SerialMemory/SerialInstructionIf.vhdl"
     - "modules/SerialMemory/SerialMemoryMasterIf.vhdl"
     - "modules/bank/AccumulatorIf.vhdl"
