@@ -176,6 +176,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
             -w "$GITHUB_WORKSPACE" \
             -e ODB_FILE="$GITHUB_WORKSPACE/$odb" \
+            -e GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
             --entrypoint /bin/bash \
             ghcr.io/librelane/librelane:3.0.14 \
             -lc '
@@ -186,7 +187,7 @@ jobs:
               fi
               test -n "$OR_BIN"
               echo "Using OpenROAD: $OR_BIN"
-              "$OR_BIN" -no_init -exit /work/render_checkpoint.tcl
+              "$OR_BIN" -no_init -exit "$GITHUB_WORKSPACE/render_checkpoint.tcl"
             '
 
       - name: Upload PDN debug render
