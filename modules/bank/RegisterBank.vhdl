@@ -321,14 +321,17 @@ begin
                 taa => maa,
                 tai => mai,
                 tao => mao,
-                tbw => mbw,
-                tba => mba,
-                tbi => mbi,
-                tbo => mbo,
+
+                tbw => saw,
+                tba => saa,
+                tbi => sai,
+                tbo => sao,
+
                 saw => m0w,
                 saa => m0a,
                 sai => m0i,
                 sao => m0o,
+
                 sbw => s0w,
                 sba => s0a,
                 sbi => s0i,
@@ -337,18 +340,21 @@ begin
         muxifb : entity work.SramCrossoverIf
             port map(
                 sel => rotint,
-                taw => saw,
-                taa => saa,
-                tai => sai,
-                tao => sao,
+                taw => mbw,
+                taa => mba,
+                tai => mbi,
+                tao => mbo,
+
                 tbw => sbw,
                 tba => sba,
                 tbi => sbi,
                 tbo => sbo,
+
                 saw => m1w,
                 saa => m1a,
                 sai => m1i,
                 sao => m1o,
+
                 sbw => s1w,
                 sba => s1a,
                 sbi => s1i,
