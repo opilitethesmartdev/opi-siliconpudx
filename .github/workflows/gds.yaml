@@ -147,6 +147,38 @@ jobs:
           tools-repo: opilitethesmartdev/tt-support-tools-gds-vhdl-patch
           tools-ref: fix/skip-postcts-odb-0445
 
+      # The composite action uploads GDS_logs on failure, but the normal
+      # GDS renderer only runs after a successful hardening flow. Render the
+      # last saved OpenROAD checkpoint separately so PDN failures still leave
+      # a visual artifact.
+      - name: Render last saved OpenROAD checkpoint
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p pdn_debug_render
+          odb="$(find runs/wokwi -type f -name '*.odb' 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$odb" ]; then
+            echo "No saved OpenROAD database found." | tee pdn_debug_render/README.txt
+            exit 0
+          fi
+
+          echo "Rendering checkpoint: $odb"
+          printf '%s\n' "$odb" > pdn_debug_render/source_odb.txt
+          cat > /tmp/render_checkpoint.tcl <<'TCL'
+          read_db $::env(ODB_FILE)
+          save_image -web -width 2400 pdn_debug_render/last_openroad_checkpoint.png
+          TCL
+          ODB_FILE="$odb" openroad -no_init -exit /tmp/render_checkpoint.tcl
+
+      - name: Upload PDN debug render
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdn_debug_render
+          path: pdn_debug_render/
+          if-no-files-found: warn
+
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
