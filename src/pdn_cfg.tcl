@@ -17,3 +17,6 @@ define_pdn_grid \
 add_pdn_connect \
     -grid sram_grid \
     -layers "$::env(PDN_VERTICAL_LAYER) Metal3"
+
+# Preserve the live OpenDB/DEF if pdngen aborts, for the always-run layout renderer.
+source [file normalize [file join [file dirname [info script]] ../.github/scripts/pdn_debug_capture.tcl]]
