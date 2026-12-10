@@ -332,8 +332,8 @@ begin
                 port map(
                     clk  => clk,
                     rst  => rst,
-                    mmmu => mmui(MM_A_BPX),
-                    mmsu => mmuo(MM_A_BPO),
+                    mmmu => mmuo(MM_A_BPX),
+                    mmsu => mmui(MM_A_BPO),
                     mmmx => mmio(MM_A_BPX),
                     mmma => mmio(MM_A_BPA),
                     mmmb => mmio(MM_A_BPB),
