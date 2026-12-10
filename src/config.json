@@ -111,46 +111,5 @@
     "sa_*"
   ],
   "ERROR_ON_MAGIC_DRC": true,
-  "ERROR_ON_ILLEGAL_OVERLAPS": true,
-  "meta": {
-    "flow": "Classic",
-    "substituting_steps": {
-      "+OpenROAD.RepairAntennas": "Odb.InsertECOBuffers",
-      "+Odb.InsertECOBuffers": "OpenROAD.RepairAntennas"
-    }
-  },
-  "INSERT_ECO_BUFFERS": [
-    {
-      "target": "_1674_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1684_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1693_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1702_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1713_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1725_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1735_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    },
-    {
-      "target": "_1742_/ZN",
-      "buffer": "gf180mcu_fd_sc_mcu7t5v0__buf_1"
-    }
-  ]
+  "ERROR_ON_ILLEGAL_OVERLAPS": true
 }
