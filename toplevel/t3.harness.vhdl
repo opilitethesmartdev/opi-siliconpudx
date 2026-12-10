@@ -174,7 +174,7 @@ begin
     rx <= ui_in(7);
     en <= ui_in(1);
 
-    pin_i <= ui_in(6 downto 2);
+    pin_i <= '0' & ui_in(6 downto 2);
 
     uio_out <= dmo;
     uio_oe <= doe;
