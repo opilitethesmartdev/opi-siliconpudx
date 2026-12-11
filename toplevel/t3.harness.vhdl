@@ -103,7 +103,6 @@ begin
             rst     => rst,
             en      => en,
             o       => o,
-            ten     => ten,
             doe     => doe,
             dmo     => dmo,
             dmi     => dmi,
