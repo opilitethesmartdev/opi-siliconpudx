@@ -145,7 +145,7 @@ jobs:
         with:
           pdk: gf180mcuD
           tools-repo: opilitethesmartdev/tt-support-tools-gds-vhdl-patch
-          tools-ref: experiment/gf180-rt-max-metal3
+          tools-ref: fix/skip-postcts-odb-0445
 
       # Render the actual saved physical layout, not a hand-drawn macro-placement schematic.
       # If pdngen itself fails, pdn_debug_capture.tcl writes the live database and DEF
