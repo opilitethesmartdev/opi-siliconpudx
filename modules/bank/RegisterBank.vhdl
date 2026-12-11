@@ -163,6 +163,10 @@ architecture rtl of RegisterBank is
 
     -- Internal state controls
         signal rotint : std_ulogic;
+        signal amms, bmms : std_ulogic;
+        signal amma, bmma : std_ulogic;
+        signal ammi, bmmi : std_ulogic;
+        signal mmasliceff : std_ulogic;
 begin 
     -- Signal primitives
         fdelay : entity work.n_delay
@@ -175,6 +179,25 @@ begin
                 i   => phasef,
                 o   => phasestillf
         ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
+
+        arif_mm_dff_a : process(rst, clk) begin
+            if rst = '1' then amms <= '0'; ammi <= '0';
+            elsif falling_edge(clk) then ammi <= amma; amms <= ammi;
+            end if;
+        end process arif_mm_dff_a;
+
+        arif_mm_dff_b : process(rst, clk) begin
+            if rst = '1' then bmmi <= '0'; bmms <= '0';
+            elsif falling_edge(clk) then bmmi <= bmma; bmms <= bmmi;
+            end if;
+        end process arif_mm_dff_b;
+
+        mmaslice_seq : process(rst, clk) begin
+            if rst = '1' then           mmasliceff <= '0';
+            elsif rising_edge(clk) then mmasliceff <= and addr(WORDWIDTH-1 downto MMIOD);
+            end if;
+        end process mmaslice_seq;
+
     
     -- Secondary Interface
         ff: process(rst, clk)
@@ -385,12 +408,12 @@ begin
 
     -- SRAM Phase Arbiter
         arb : process(all)
-            variable mmaslice, amms, bmms : std_ulogic;
+            variable mmaslice : std_ulogic;
         begin
             -- Defaults
                 mmaslice := '0';
-                amms := '0';
-                bmms := '0';
+                amma <= '0';
+                bmma <= '0';
                 
                 mmapa <= (others => '0');
                 mmbpa <= (others => '0');
@@ -419,10 +442,10 @@ begin
 
             case phase.o is
                 when a =>
-                    amms := and addr_a(WORDWIDTH-1 downto MMIOD);
-                    bmms := and addr_b(WORDWIDTH-1 downto MMIOD);
+                    amma <= and addr_a(WORDWIDTH-1 downto MMIOD);
+                    bmma <= and addr_b(WORDWIDTH-1 downto MMIOD);
 
-                    if amms = '1' then
+                    if (amms or ammi) = '1' then
                         mmapa <= addr_a(MMIOD-1 downto 0);
                         dout_a <= mmapo;
                     else
@@ -432,7 +455,7 @@ begin
                         dout_a <= mao;
                     end if;
 
-                    if bmms = '1' then
+                    if (bmms or bmmi) = '1' then
                         mmbpa <= addr_b(MMIOD-1 downto 0);
                         dout_b <= mmbpo;
                     else
@@ -444,7 +467,7 @@ begin
                 when e =>
                     mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
 
-                    if mmaslice = '1' then
+                    if (mmaslice or mmasliceff) = '1' then
                         mmmc <= rw;
                         mmma <= addr(MMIOD-1 downto 0);
                         mmmi <= din;

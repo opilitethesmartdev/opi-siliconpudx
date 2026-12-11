@@ -205,3 +205,9 @@ BPO: Bitwise Output
 STM: Status from Master
 STP: Status from Peripherals
 MSL: Memory Space Latch
+
+## Status From Peripherals
+```
+<-7-><-6-><-5-><-4-><-3-><-2-><-1-><-0->
+[TXR][RXA]--------------------[o 1][o 0]
+```
