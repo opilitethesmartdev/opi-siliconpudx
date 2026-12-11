@@ -18,7 +18,27 @@ module tb ();
   reg rst_n;
   reg ena;
   reg [7:0] ui_in;
-  reg [7:0] uio_in;
+  wire [7:0] uio_in;
+  wire [7:0] memory_data;
+  wire [7:0] memory_oe;
+  wire [15:0] memory_request_count;
+  wire [15:0] memory_request_addr0;
+  wire [15:0] memory_request_addr1;
+
+  // The host ROM drives the shared bus only during the three data-byte cycles.
+  assign uio_in = (|memory_oe) ? memory_data : 8'h00;
+
+  SerialMemorySlaveIf memory_host (
+      .clk(clk),
+      .rst(~rst_n),
+      .master_oe(uio_oe),
+      .dsi(uio_out),
+      .doe(memory_oe),
+      .dso(memory_data),
+      .request_count(memory_request_count),
+      .request_addr0(memory_request_addr0),
+      .request_addr1(memory_request_addr1)
+  );
   wire [7:0] uo_out;
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
