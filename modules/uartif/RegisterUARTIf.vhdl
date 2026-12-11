@@ -97,7 +97,7 @@ begin
             cmd <= cmdff;
             p <= pff;
 
-            exc <= "00";
+            exc <= (others => '0');
             exa <= (others => '0');
             exi <= (others => '0');
 
@@ -117,7 +117,7 @@ begin
                     rx_ack <= '1';
                     rxn(0) <= rx_o;
 
-                    cmdv <= '1' when rx_o(UWW-1 downto 3) = "01011";
+                    cmdv <= '1' when rx_o(UWW-1 downto 3) = "01011" and (xor rx_o(1 downto 0)) = '1';
                     cmd <= rx_o(0) when cmdv = '1';
                 when wa  =>
                 when la  =>
@@ -131,25 +131,23 @@ begin
                     rxn(2) <= rx_o;
                 when fd  =>
                     p <= '1';
-                    case rxff(0) is
-                        when x"5A" =>
-                            exc  <= "10" when pff = '1';
-                            exa <= unsigned(rxff(1)) when pff = '1';
-                        when x"5B" =>
-                            exc  <= "01";
-                            exa <= unsigned(rxff(1));
-                            exi    <= rxff(2);
-                        when others =>
-                    end case;
+                    if rxff(0)(0) = '0' then
+                        exc <= rxff(0)(2 downto 0) when pff = '1';
+                        exa <= unsigned(rxff(1)) when pff = '1';
+                    else
+                        exc <= rxff(0)(2 downto 0);
+                        exa <= unsigned(rxff(1));
+                        exi <= rxff(2);
+                    end if;
                 when rd  =>
                     p <= '0';
-                    case rxff(0) is
-                        when x"5A" =>
-                            txn <= exo;
-                        when x"5B" =>
-                            txn <= x"FF";
-                        when others =>
-                    end case;
+                    if rxff(0)(0) = '0' then
+                        exc <= rxff(0)(2 downto 0) when pff = '1';
+                        exa <= unsigned(rxff(1)) when pff = '1';
+                        txn <= exo;
+                    else
+                        txn <= rxff(2);
+                    end if;
                 when wt  =>
                 when tx  =>
                     tx_en <= '1';

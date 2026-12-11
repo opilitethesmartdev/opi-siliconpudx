@@ -381,7 +381,7 @@ begin
             variable mmaslice : std_ulogic;
         begin
             -- Defaults
-                mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
+                mmaslice := '0';
 
                 maw <= '0';
                 maa <= (others => '0');
@@ -403,7 +403,7 @@ begin
                 dout_b <= (others => '0');
                 dout <= (others => '0');
                 iso <= (others => '0');
-
+                exo <= (others => '0');
 
             case phase.o is
                 when a =>
@@ -418,6 +418,8 @@ begin
                     dout_a <= mao;
                     dout_b <= mbo;
                 when e =>
+                    mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
+                    
                     if mmaslice = '1' then
                         mmmc <= rw;
                         mmma <= addr(MMIOD-1 downto 0);
