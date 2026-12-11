@@ -301,6 +301,9 @@ begin
                     muoo(MM_A_UXO(i)) <= mmuo(MM_A_UXO(i));
                 end generate uart;
 
+                mmoo(MM_A_UTX) <= mmio(MM_A_UTX);
+                muoo(MM_A_UTX) <= mmuo(MM_A_UTX);
+
                 mmii(MM_A_URX) <= mmoi(MM_A_URX);
                 mmui(MM_A_URX) <= muoi(MM_A_URX);
 
@@ -311,6 +314,7 @@ begin
                 mmii(MM_A_STP)(WORDWIDTH-1 downto 2) 
                     <= mmoi(MM_A_STP)(WORDWIDTH-1 downto 2);
                 mmui(MM_A_STP) <= muoi(MM_A_STP) or enu;
+
         -- Memory Mapped Modules
             bitwise_mmm : entity work.BitwiseOperationsEngine
                 port map(

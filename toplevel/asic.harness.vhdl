@@ -285,8 +285,8 @@ begin
                     mmuc     => uart_mmuc
                 );
 
-            mmoi(MM_A_STP) <= uart_mmstp & "000" & x"0";
-            muoi(MM_A_STP) <= uart_mustp or uart_mmsu(0);
+            mmoi(MM_A_STP) <= uart_mmstp & uart_mmsu(1) & "00" & x"0";
+            muoi(MM_A_STP) <= uart_mustp or (or uart_mmsu);
 
             mmoi(MM_A_URX) <= uart_mmmi;
             muoi(MM_A_URX) <= uart_mmsu(1);

@@ -168,7 +168,7 @@ code   cmd
 ## Memory Mapped IO
 MMIO Address map
 ```
-     | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
+     | <0/8><1/9><2/A><3/B><4/C><5/D><6/E><7/F>
 0xE0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
 0xE8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
 0xF0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]

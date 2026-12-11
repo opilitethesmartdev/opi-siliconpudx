@@ -195,7 +195,7 @@ begin
             port map(
                 clk => clk,
                 rst => rst,
-                en  => en,
+                en  => pinup,
                 i   => pinio(3 downto 0),
                 o   => pin_o
             );
