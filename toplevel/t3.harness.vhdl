@@ -84,7 +84,6 @@ architecture rtl of t3_harness is
     signal pin_o : std_ulogic_vector(GPSMI_W-1 downto 0);
     signal pin_i : std_ulogic_vector(GPSMI_W-1 downto 0);
 
-    signal ten :  std_ulogic;
     signal doe :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal dmi :  std_ulogic_vector(SM_W-1 downto 0);
@@ -165,14 +164,13 @@ begin
             sh  => t3ps
     );
 
-
     rst <= not rst_n;
 
-    uo_out <= '0' & tx & pin_o(3 downto 0) & o;
+    uo_out <= tx & pin_o(5 downto 0) & (or o);
     rx <= ui_in(7);
     en <= ui_in(1);
 
-    pin_i <= '0' & ui_in(6 downto 2);
+    pin_i <= "0" & ui_in(6 downto 2);
 
     uio_out <= dmo;
     uio_oe <= doe;
