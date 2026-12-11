@@ -39,7 +39,6 @@ COMPILE_ARGS    += -DUNIT_DELAY=\#1
 VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v
 VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v
 VERILOG_SOURCES += $(PWD)/saad_macros.v
-VERILOG_SOURCES += $(PWD)/serial_memory_slave.v
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 
@@ -48,7 +47,8 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
-# Include the testbench sources:
+# Include the testbench and host-memory model in both RTL and GL simulations:
+VERILOG_SOURCES += $(PWD)/serial_memory_slave.v
 VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
