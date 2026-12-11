@@ -30,13 +30,13 @@ entity MMuartIf is
         tx_fin : in  std_ulogic;
 
         -- MMIO Interface
-        mmstp : out std_ulogic;
+        mmstp : out std_ulogic_vector(1 downto 0);
         mustp : out std_ulogic;
 
         mmmu : in std_ulogic;
         mmmo : in std_ulogic_vector(WORDWIDTH-1 downto 0);
 
-        mmsu : out std_ulogic_vector(1 downto 0); --[rxav][txfn]
+        mmsu : out std_ulogic;
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         msui : in std_ulogic;
 
@@ -47,26 +47,29 @@ entity MMuartIf is
 end entity MMuartIf;
 
 architecture rtl of MMuartIf is
-    signal tx_rdy_u : std_ulogic;
-    signal rxu : std_ulogic;
+    signal txu, rxu : std_ulogic;
 begin
-    rxav_dl : process(rst, clk) begin
-        if rst = '1' then           rxu <= '0';
-        elsif rising_edge(clk) then rxu <= msui;
-        end if;
-    end process rxav_dl;
-
-    rdyedge : entity work.edger
+    txrdyedge : entity work.edger
         generic map(
             polarity => "dual"
         )
         port map(
             clk => clk,
             rst => rst,
-            i   => tx_rdy,
-            o   => tx_rdy_u
+            i   => rx_av,
+            o   => rxu
     );
 
+    rxavedge : entity work.edger
+        generic map(
+            polarity => "rising"
+        )
+        port map(
+            clk => clk,
+            rst => rst,
+            i   => tx_rdy,
+            o   => txu
+    );
 
     cfgff : process(rst, clk)
     begin
@@ -79,16 +82,14 @@ begin
         end if;
     end process cfgff;
 
-
     rx_ack <= msui;
-    mmsu(1) <= rx_av or rxu;
     mmmi <= rx_o;
 
-    mmstp <= tx_rdy;
-    mustp <= tx_rdy_u;
+    mmstp <= tx_rdy & rx_av;
+    mustp <= txu or tx_fin or rxu;
 
     tx_en <= mmmu;
     tx_i <= mmmo;
 
-    mmsu(0) <= tx_fin;
+    mmsu <= rxu;
 end architecture rtl;

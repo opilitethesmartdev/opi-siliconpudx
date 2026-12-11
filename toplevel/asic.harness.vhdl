@@ -122,11 +122,11 @@ architecture rtl of asic_harness is
 
     -- UART MMIO Interface
         signal ticks      : std_ulogic_vector(DIVW - 1 downto 0);
-        signal uart_mmstp :  std_ulogic;
+        signal uart_mmstp :  std_ulogic_vector(1 downto 0);
         signal uart_mustp :  std_ulogic;
         signal uart_mmmu  :  std_ulogic;
         signal uart_mmmo  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-        signal uart_mmsu  :  std_ulogic_vector(1 downto 0);
+        signal uart_mmsu  :  std_ulogic;
         signal uart_mmmi  :  std_ulogic_vector(WORDWIDTH-1 downto 0);
         signal uart_mmmc  :  reg_array_t(0 to 2);
         signal uart_mmuc  :  std_ulogic;
@@ -284,11 +284,11 @@ begin
                     msui     => muoo(MM_A_URX)
                 );
 
-            mmoi(MM_A_STP) <= uart_mmstp & uart_mmsu(1) & "00" & x"0";
-            muoi(MM_A_STP) <= uart_mustp or (or uart_mmsu);
+            mmoi(MM_A_STP) <= uart_mmstp & "00" & x"0";
+            muoi(MM_A_STP) <= uart_mustp;
 
             mmoi(MM_A_URX) <= uart_mmmi;
-            muoi(MM_A_URX) <= uart_mmsu(1);
+            muoi(MM_A_URX) <= uart_mmsu;
 
             uart_mmmo <= mmoo(MM_A_UTX);
             uart_mmmu <= muoo(MM_A_UTX);
