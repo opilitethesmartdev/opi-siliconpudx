@@ -21,6 +21,9 @@ module tb ();
   wire [7:0] uio_in;
   wire [7:0] memory_data;
   wire [7:0] memory_oe;
+  wire [7:0] uo_out;
+  wire [7:0] uio_out;
+  wire [7:0] uio_oe;
   wire [15:0] memory_request_count;
   wire [15:0] memory_request_addr0;
   wire [15:0] memory_request_addr1;
@@ -39,9 +42,6 @@ module tb ();
       .request_addr0(memory_request_addr0),
       .request_addr1(memory_request_addr1)
   );
-  wire [7:0] uo_out;
-  wire [7:0] uio_out;
-  wire [7:0] uio_oe;
 `ifdef GL_TEST
   wire VPWR = 1'b1;
   wire VGND = 1'b0;
