@@ -157,6 +157,7 @@ begin
                                     reg_din(index) <= not reg_dout(index);
                                 when "110" =>
                                     reg_din(index) <= not reg_dout(index);
+                                when others =>
                             end case;
                         when x"2" => temp <= (others => '0');
                             reg_cmd  <= "01";
@@ -175,6 +176,7 @@ begin
 
                                 when "110" =>
                                     reg_din(index) <= tempff(index);
+                                when others =>
                             end case;
                         when others =>
                     end case;                
