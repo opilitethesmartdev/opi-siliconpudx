@@ -11,20 +11,20 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 - Pointer indirection:
   - Integrated address resolution interface
   - up to two levels of indirection (pointer to pointer to value)
-- 64 internal registers
-  - Mirrored SRAM for parallel indirection of both parameters
-- 16 bits of instructions
-- External program loading from host
+- 8-bit dual register space (MMIO-based indirect access and direct switchover)
+- 16-bit instruction depth
+- External memory interface
 - MMIO: Memory-mapped IO
-  - Interfacing with free pins (GPIO)
+  - GPSMI: General Purpose Serial MMIO Interface
+  - UART
+  - Bitwise Operations Engine
+
+
 
 ## To be implemented (post emulation):
 - MMIO extensions
-  - UART
   - Interrupts
-  - Boolean & arithmetic operations
   - Possibly some cool extension modules (Timers, MAC, ReLU)
-- External (persistent) storage (replacing the internal storage)
 - Adjustment to ASIC constraints
 
 ## ISA
@@ -128,23 +128,24 @@ izb  reg   lit
 mss  ---   ---
 ```
 
-## Host UART Interface
-Originally meant only for usage on the FPGA, the interface supports standard 115200 baud 8N1 UART, with the following protocol spec:
-```
-[LEN][B1][B2]...[Bn]
-```
-where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
+## Register UART Interface
+The RegisterUARTIf supports interaction with the Register bank through standard 115200 baud 8N1 UART, with the following protocol spec:
 
-In Host Communication Mode, it can be used as following:
 ```
-[02][FA][XX]                        read register
-[03][FB][XX][YY]                    write register
-[03][FC][XX][XX]                    read instruction
-[07][FD][XX][XX][YY][YY][YY][YY]    write instruction
+[0101][1XXX]
+(0x5)
 ```
-where `[XX]` represents an address byte and `[YY]` represents a data byte.
+where `[XXX]` represents the Register Bank command:
+```
+[SEL][RD][WR]
+  |    |   |___ Write operation
+  |    |
+  |    |_______ Read operation
+  |
+  |____________ Select (either current master bank with MMIO or current slave bank)
+```
 
-When running, the processor can interact through UART freely through MMIO (to be confirmed)
+When running, the processor can interact through UART freely through MMIO, and this interface is disabled
 
 ## Command representations
 The instruction formal allows us up to 16 different instructions, of which 15 are usable (`ndf` is reserved).
@@ -193,7 +194,7 @@ RSO: Secondary RegBank Out
 ### UART 
 URX UART Received data
 UTX UART Transmit data
-UFx UART Ticks set (3 bytes)
+UFx UART Ticks set (3 bytes) (defaults to 234 ~ 115200 @ 27 MHz)
 
 ### Bitwise Operations
 BPX: Bitwise Operation
