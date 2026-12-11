@@ -48,7 +48,14 @@ end entity MMuartIf;
 
 architecture rtl of MMuartIf is
     signal tx_rdy_u : std_ulogic;
+    signal rxu : std_ulogic;
 begin
+    rxav_dl : process(rst, clk) begin
+        if rst = '1' then           rxu <= '0';
+        elsif rising_edge(clk) then rxu <= msui;
+        end if;
+    end process rxav_dl;
+
     rdyedge : entity work.edger
         generic map(
             polarity => "dual"
@@ -74,7 +81,7 @@ begin
 
 
     rx_ack <= msui;
-    mmsu(1) <= rx_av;
+    mmsu(1) <= rx_av or rxu;
     mmmi <= rx_o;
 
     mmstp <= tx_rdy;
