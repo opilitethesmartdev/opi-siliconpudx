@@ -1,47 +1,33 @@
-# Sample testbench for a Tiny Tapeout project
+# Gate-level functional test
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+The gate-level test runs a short instruction program from a test-only serial
+memory model connected to the TinyTapeout bidirectional user-I/O bus.
 
-## Setting up
+The program is:
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+| Address | Instruction | Effect |
+|---:|---|---|
+| `0x0000` | `wrr 0xC8, 0xA5` | Writes `0xA5` to GPSMI output channel 0 (MMIO address `0x08`) |
+| `0x0002` | `stp` | Stops the processor |
 
-## How to run
+The test checks:
 
-To run the RTL simulation:
+- Both instruction fetch addresses and the number of fetches.
+- No simultaneous processor/host drive of the shared memory bus.
+- The GPSMI start bit and all eight data bits, LSB first.
+- The processor status output after `stp`.
+- No further instruction fetches after stopping.
 
-```sh
-make -B
-```
+## Host model note
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+The GL action currently uses Icarus Verilog, which cannot instantiate the
+VHDL implementation in `host/memoryif/SerialMemorySlaveIf.vhdl`. Therefore
+`serial_memory_slave.v` is a test-only Verilog behavioral translation of
+that slave's address/data state sequence and request/acknowledge behavior.
+Because the current TinyTapeout wrapper does not expose the master's `ten`
+signal, the adapter recognizes the two address cycles through `uio_oe`.
+The actual shared data bus and processor outputs are still exercised through
+the top-level TinyTapeout pins.
 
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+This adapter should be replaced with the actual host implementation once the
+serial-memory interface is made directly usable by the GL testbench.
