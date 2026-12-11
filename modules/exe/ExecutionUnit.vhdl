@@ -56,10 +56,12 @@ begin
         variable merged   : std_ulogic_vector(PARAMW * 2 - 1 downto 0);
         variable local    : std_ulogic_vector(WORDWIDTH - 1 downto 0);
         variable localbit : std_ulogic;
+        variable index    : integer;
     begin
         merged := ins_i.param0 & ins_i.param1;
         local := (others => '0');
         localbit := '0';
+        index := 0;
         
         pc_cmd <= "00";
         pc_ovr <= (others => '0');
@@ -132,7 +134,48 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0);
                         when x"1" =>
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0);
+
+                            temp <= reg_dout;
+                            reg_din <= reg_dout;
+
+                            index := to_integer(unsigned(ins_i.param1(2 downto 0)));
+
+                            case ins_i.param1(WORDWIDTH-1 downto WORDWIDTH-3) is
+                                when "000" =>
+                                    reg_din(index) <= '0';
+                                when "010" =>
+                                    reg_din(index) <= '0';
+
+                                when "001" =>
+                                    reg_din(index) <= '1';
+                                when "011" =>
+                                    reg_din(index) <= '1';
+
+                                when "100" =>
+                                    reg_din(index) <= not reg_dout(index);
+                                when "110" =>
+                                    reg_din(index) <= not reg_dout(index);
+                            end case;
                         when x"2" => temp <= (others => '0');
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0);
+
+                            reg_din <= tempff;
+
+                            index := to_integer(unsigned(ins_i.param1(2 downto 0)));
+
+                            case ins_i.param1(WORDWIDTH-1 downto WORDWIDTH-3) is
+                                when "010" =>
+                                    reg_din(index) <= '1';
+
+                                when "011" =>
+                                    reg_din(index) <= '0';
+
+                                when "110" =>
+                                    reg_din(index) <= tempff(index);
+                            end case;
                         when others =>
                     end case;                
                 when izb =>    
@@ -141,7 +184,7 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            localbit := reg_dout(to_integer(unsigned(ins_i.param0(2 downto 0))));
+                            localbit := reg_dout(to_integer(unsigned(ins_i.param1(2 downto 0))));
                             pc_cmd <= "01" when localbit = '0' else "10";
                         when others =>
                     end case;

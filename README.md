@@ -54,7 +54,7 @@ mss        // hardware miss, only used by external memory controller
 ```
 wrr A, B   // override register A to value B
 
-bop A, B   // bit operation on bit b B of register A
+bop A, B   // bit operation on bit B of register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
