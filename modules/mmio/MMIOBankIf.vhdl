@@ -35,7 +35,14 @@ entity MMIOBankIf is
         mmui : in std_ulogic_vector(2**MMIOD-1 downto 0);
 
         mm_o : out reg_array_t(0 to 2**MMIOD-1);
-        mmuo : out std_ulogic_vector(2**MMIOD-1 downto 0)
+        mmuo : out std_ulogic_vector(2**MMIOD-1 downto 0);
+
+        -- Parallel Read Interface
+        mmapa : in  unsigned(MMIOD-1 downto 0);
+        mmapo : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        mmbpa : in  unsigned(MMIOD-1 downto 0);
+        mmbpo : out std_ulogic_vector(WORDWIDTH-1 downto 0)
     );
 end entity MMIOBankIf;
 
@@ -52,6 +59,9 @@ begin
             if rw = "10" then
                 mmmo <= mm(to_integer(addr));
             end if;
+
+            mmapo <= mm(to_integer(mmapa));
+            mmbpo <= mm(to_integer(mmbpa));
         end if;
     end process seq_mr;
     

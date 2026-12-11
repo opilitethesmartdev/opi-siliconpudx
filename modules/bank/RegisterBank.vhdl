@@ -50,6 +50,13 @@ entity RegisterBank is
         mmma : out unsigned(MMIOD-1 downto 0);
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         mmmo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        
+        -- MMIO Parallel Read Interface
+        mmapa : out unsigned(MMIOD-1 downto 0);
+        mmapo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        mmbpa : out unsigned(MMIOD-1 downto 0);
+        mmbpo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
         -- SRAM Access (master)
             ms0w0 : out std_ulogic;
@@ -378,10 +385,15 @@ begin
 
     -- SRAM Phase Arbiter
         arb : process(all)
-            variable mmaslice : std_ulogic;
+            variable mmaslice, amms, bmms : std_ulogic;
         begin
             -- Defaults
                 mmaslice := '0';
+                amms := '0';
+                bmms := '0';
+                
+                mmapa <= (others => '0');
+                mmbpa <= (others => '0');
 
                 maw <= '0';
                 maa <= (others => '0');
@@ -407,19 +419,31 @@ begin
 
             case phase.o is
                 when a =>
-                    maw <= '0';
-                    maa <= addr_a;
-                    mai <= (others => '0');
+                    amms := and addr_a(WORDWIDTH-1 downto MMIOD);
+                    bmms := and addr_b(WORDWIDTH-1 downto MMIOD);
 
-                    mbw <= '0';
-                    mba <= addr_b;
-                    mbi <= (others => '0');
+                    if amms = '1' then
+                        mmapa <= addr_a(MMIOD-1 downto 0);
+                        dout_a <= mmapo;
+                    else
+                        maw <= '0';
+                        maa <= addr_a;
+                        mai <= (others => '0');
+                        dout_a <= mao;
+                    end if;
 
-                    dout_a <= mao;
-                    dout_b <= mbo;
+                    if bmms = '1' then
+                        mmbpa <= addr_b(MMIOD-1 downto 0);
+                        dout_b <= mmbpo;
+                    else
+                        mbw <= '0';
+                        mba <= addr_b;
+                        mbi <= (others => '0');
+                        dout_b <= mbo;
+                    end if;
                 when e =>
                     mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
-                    
+
                     if mmaslice = '1' then
                         mmmc <= rw;
                         mmma <= addr(MMIOD-1 downto 0);
