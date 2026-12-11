@@ -38,6 +38,7 @@ entity MMuartIf is
 
         mmsu : out std_ulogic_vector(1 downto 0); --[rxav][txfn]
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
+        msui : in std_ulogic;
 
         mmmc : in reg_array_t(0 to 2);
         mmuc : in std_ulogic
@@ -72,7 +73,7 @@ begin
     end process cfgff;
 
 
-    rx_ack <= rx_av;
+    rx_ack <= msui;
     mmsu(1) <= rx_av;
     mmmi <= rx_o;
 

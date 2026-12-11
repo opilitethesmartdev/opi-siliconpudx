@@ -282,7 +282,8 @@ begin
                     mmsu     => uart_mmsu,
                     mmmi     => uart_mmmi,
                     mmmc     => uart_mmmc,
-                    mmuc     => uart_mmuc
+                    mmuc     => uart_mmuc,
+                    msui     => muoo(MM_A_URX)
                 );
 
             mmoi(MM_A_STP) <= uart_mmstp & uart_mmsu(1) & "00" & x"0";

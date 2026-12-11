@@ -323,6 +323,7 @@ begin
 
                 mmii(MM_A_URX) <= mmoi(MM_A_URX);
                 mmui(MM_A_URX) <= muoi(MM_A_URX);
+                muoo(MM_A_URX) <= mmuo(MM_A_URX);
 
             -- STATUS
                 mmoo(MM_A_STM) <= mmio(MM_A_STM);

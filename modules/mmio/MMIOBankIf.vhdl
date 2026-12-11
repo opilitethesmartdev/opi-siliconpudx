@@ -92,10 +92,15 @@ begin
                     mmuo(i) <= '0';
                 elsif rising_edge(clk) then
                     mm_o(i) <= (others => '0');
-                    mmuo(i) <= '0';
 
                     if mmui(i) = '1' then
                         mm(i) <= mm_i(i);
+                    end if;
+
+                    if rw = "01" and to_integer(addr) = i then
+                        mmuo(i) <= '1';
+                    else
+                        mmuo(i) <= '0';
                     end if;
                 end if;
             end process si;
