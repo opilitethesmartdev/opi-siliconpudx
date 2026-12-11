@@ -88,8 +88,9 @@ async def test_serial_memory_program(dut):
     assert int(dut.uo_out.value) & 0x01, "STP did not set the processor status output"
 
     # Confirm the core remains stopped rather than immediately restarting.
-    await ClockCycles(dut.clk, 30)
-    bus_state(dut)
+    for _ in range(30):
+        await tick(dut)
+        bus_state(dut)
     assert int(dut.memory_request_count.value) == 2, (
         "processor fetched additional instructions after STP"
     )
