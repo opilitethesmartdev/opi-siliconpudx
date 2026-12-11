@@ -169,26 +169,15 @@ code   cmd
 MMIO Address map
 ```
      | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
-0xC0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[WJL][WJH]
-0xC8 | [G0O][G1O][G2O][G3O][G4O][G5O][WIL][WIH]
-0xD0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[WDE]
-0xD8 | [IM0][IM1][IQV][IQP][DVA][DVB](DVO)(DVR)
-0xE0 | [TM0][TM1][TM2][TM3][TM4][UTX](URX)[RNG]
-0xE8 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
-0xF0 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-0xF8 | [JPH][JPS][STM](STP)[MSL][UF0][UF1][UF2]
+0xE0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
+0xE8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
+0xF0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]
+0xF8 | [BPX][BPA][BPB](BPO)[RNG][STM](STP)[MSL]
 ```
 
 ### GPSMI 
 GxI: GPSMI In Interface
 GxO: GPSMI Out Interface
-
-### Watchdog
-WDE: Watchdog enable
-WJL: Watchdog no-jump limit (low  byte)
-WJH: Watchdog no-jump limit (high byte)
-WIL: Watchdog identical command limit (low byte)
-WIH: Watchdog identical command limit (high byte)
 
 ### T3 
 T3A: TTT Command byte A
@@ -201,30 +190,10 @@ RSA: Secondary RegBank Address
 RSI: Secondary RegBank In
 RSO: Secondary RegBank Out
 
-### Interrupt Interface
-IM0:
-IM1:
-IQP: Interrupt assign placeholder
-IQV: Interrupt assign vector
-
-### Jump Placeholder Interface
-JPH: Jump Placeholder (select)
-JPS: Jump Placeholder set
-
-### Hardware Timer
-TMx: Timer Limit (5 bytes)
-TCx: Timer Current (5 bytes)
-
 ### UART 
 URX UART Received data
 UTX UART Transmit data
 UFx UART Ticks set (3 bytes)
-
-### Machine Learning
-MLX: ML Operation
-MLA: ML Parameter A
-MLB: ML Parameter B
-MLx: ML Output (4 bytes)
 
 ### Bitwise Operations
 BPX: Bitwise Operation
@@ -234,5 +203,5 @@ BPO: Bitwise Output
 
 ### General Purpose
 STM: Status from Master
-STP: Status from Peripheral
+STP: Status from Peripherals
 MSL: Memory Space Latch

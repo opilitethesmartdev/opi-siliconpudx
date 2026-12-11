@@ -294,11 +294,11 @@ begin
             uart_mmmo <= mmoo(MM_A_UTX);
             uart_mmmu <= muoo(MM_A_UTX);
 
-            uart : for i in 1 to MM_A_UXO'length-1 generate
-                uart_mmmc(i-1) <= mmoo(MM_A_UXO(i));
+            uart : for i in 0 to MM_A_UXO'length-1 generate
+                uart_mmmc(i) <= mmoo(MM_A_UXO(i));
             end generate;
 
-            uart_mmuc <= or muoo(MM_A_UXO(3) downto MM_A_UXO(1));
+            uart_mmuc <= or muoo(MM_A_UXO(2) downto MM_A_UXO(0));
 
         -- T3
             t3_ma <= mmoo(MM_A_T3A);

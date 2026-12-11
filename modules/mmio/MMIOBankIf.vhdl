@@ -14,11 +14,7 @@ use work.instruction_pkg.all;
 entity MMIOBankIf is
     generic(
         DIRCFG : std_ulogic_vector(0 to 2**MMIOD-1)
-                  := x"03FF_DDFC_FD07_E0EF"
-                  --:= "0000 0011 1111 1111 
-                  --    1101 1101 1111 1100 
-                  --    1111 1101 0000 0111 
-                  --    1110 0000 1110 1111";
+                  := x"40FF_B7E7"
     );
     port (
         clk : in std_ulogic;
