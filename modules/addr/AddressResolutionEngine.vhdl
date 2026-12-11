@@ -55,9 +55,9 @@ begin
         sn <= s;
         case s is
             when nop => sn <= set when en = '1' else nop;
-            when set => sn <= res;-- when cd > 0   else set;
+            when set => sn <= res when cd > 1 else push;
             when res => sn <= push when cd = i_d else res;
-            when push => sn <= fin;--when cd = i_d + 1 else res;
+            when push => sn <= fin;
             when fin => sn <= nop when en = '0' else fin;
         end case;
     end process fsm;
@@ -81,7 +81,7 @@ begin
             when push =>       
                 addr <= unsigned(din(WORDWIDTH - 1 downto 0));  
                  
-                cdn <= cd + 1;
+                --cdn <= cd + 1;
 
                 opn <= din;
             when fin => 

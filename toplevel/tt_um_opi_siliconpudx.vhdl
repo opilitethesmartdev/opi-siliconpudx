@@ -131,7 +131,6 @@ begin
             rst     => rst_s,
             en      => en,
             o       => o,
-            ten     => ten,
             doe     => doe,
             dmo     => dmo,
             dmi     => dmi,

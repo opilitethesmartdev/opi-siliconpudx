@@ -39,11 +39,24 @@ entity RegisterBank is
         mmso : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         mmsu : out std_ulogic;
 
+        -- External Access
+        exc : in  std_ulogic_vector(2 downto 0);
+        exa : in  unsigned(WORDWIDTH - 1 downto 0); 
+        exi : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        exo : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
         -- MMIO Passthrough
         mmmc : out std_ulogic_vector(1 downto 0);
         mmma : out unsigned(MMIOD-1 downto 0);
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         mmmo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+        
+        -- MMIO Parallel Read Interface
+        mmapa : out unsigned(MMIOD-1 downto 0);
+        mmapo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
+
+        mmbpa : out unsigned(MMIOD-1 downto 0);
+        mmbpo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
         -- SRAM Access (master)
             ms0w0 : out std_ulogic;
@@ -150,6 +163,10 @@ architecture rtl of RegisterBank is
 
     -- Internal state controls
         signal rotint : std_ulogic;
+        signal amms, bmms : std_ulogic;
+        signal amma, bmma : std_ulogic;
+        signal ammi, bmmi : std_ulogic;
+        signal mmasliceff : std_ulogic;
 begin 
     -- Signal primitives
         fdelay : entity work.n_delay
@@ -162,6 +179,25 @@ begin
                 i   => phasef,
                 o   => phasestillf
         ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
+
+        arif_mm_dff_a : process(rst, clk) begin
+            if rst = '1' then amms <= '0'; ammi <= '0';
+            elsif falling_edge(clk) then ammi <= amma; amms <= ammi;
+            end if;
+        end process arif_mm_dff_a;
+
+        arif_mm_dff_b : process(rst, clk) begin
+            if rst = '1' then bmmi <= '0'; bmms <= '0';
+            elsif falling_edge(clk) then bmmi <= bmma; bmms <= bmmi;
+            end if;
+        end process arif_mm_dff_b;
+
+        mmaslice_seq : process(rst, clk) begin
+            if rst = '1' then           mmasliceff <= '0';
+            elsif rising_edge(clk) then mmasliceff <= and addr(WORDWIDTH-1 downto MMIOD);
+            end if;
+        end process mmaslice_seq;
+
     
     -- Secondary Interface
         ff: process(rst, clk)
@@ -375,7 +411,12 @@ begin
             variable mmaslice : std_ulogic;
         begin
             -- Defaults
-                mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
+                mmaslice := '0';
+                amma <= '0';
+                bmma <= '0';
+                
+                mmapa <= (others => '0');
+                mmbpa <= (others => '0');
 
                 maw <= '0';
                 maa <= (others => '0');
@@ -397,22 +438,36 @@ begin
                 dout_b <= (others => '0');
                 dout <= (others => '0');
                 iso <= (others => '0');
-
+                exo <= (others => '0');
 
             case phase.o is
                 when a =>
-                    maw <= '0';
-                    maa <= addr_a;
-                    mai <= (others => '0');
+                    amma <= and addr_a(WORDWIDTH-1 downto MMIOD);
+                    bmma <= and addr_b(WORDWIDTH-1 downto MMIOD);
 
-                    mbw <= '0';
-                    mba <= addr_b;
-                    mbi <= (others => '0');
+                    if (amms or ammi) = '1' then
+                        mmapa <= addr_a(MMIOD-1 downto 0);
+                        dout_a <= mmapo;
+                    else
+                        maw <= '0';
+                        maa <= addr_a;
+                        mai <= (others => '0');
+                        dout_a <= mao;
+                    end if;
 
-                    dout_a <= mao;
-                    dout_b <= mbo;
+                    if (bmms or bmmi) = '1' then
+                        mmbpa <= addr_b(MMIOD-1 downto 0);
+                        dout_b <= mmbpo;
+                    else
+                        mbw <= '0';
+                        mba <= addr_b;
+                        mbi <= (others => '0');
+                        dout_b <= mbo;
+                    end if;
                 when e =>
-                    if mmaslice = '1' then
+                    mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
+
+                    if (mmaslice or mmasliceff) = '1' then
                         mmmc <= rw;
                         mmma <= addr(MMIOD-1 downto 0);
                         mmmi <= din;
@@ -423,7 +478,7 @@ begin
                         mai <= din;
                         dout <= mao;
                     end if;
-                when others => -- d / f
+                when f =>
                     if isc(2) = '1' then
                         maw <= '1' when isc(1 downto 0) = "01" else '0';
                         maa <= isa;
@@ -434,6 +489,26 @@ begin
                         saa <= isa;
                         sai <= isi;
                         iso <= sao;
+                    end if;
+                when others => -- d
+                    mmaslice := and exa(WORDWIDTH-1 downto MMIOD);
+                    if exc(2) = '1' then
+                        if mmaslice = '1' then
+                            mmmc <= exc(1 downto 0);
+                            mmma <= exa(MMIOD-1 downto 0);
+                            mmmi <= exi;
+                            exo <= mmmo;
+                        else
+                            maw <= '1' when exc(1 downto 0) = "01" else '0';
+                            maa <= exa;
+                            mai <= exi;
+                            exo <= mao;
+                        end if;
+                    else
+                        saw <= '1' when exc(1 downto 0) = "01" else '0';
+                        saa <= exa;
+                        sai <= exi;
+                        exo <= sao;
                     end if;
             end case;
         end process arb;

@@ -29,7 +29,7 @@ entity fpga_top is
 
         -- IOs
         gpsmi_o : out std_ulogic_vector(GPSMI_W-2 downto 0);
-        gpsmi_i : in  std_ulogic_vector(GPSMI_W-2 downto 0)
+        gpsmi_i : in  std_ulogic_vector(GPSMI_W-1 downto 0)
 
     );
 end entity fpga_top;
@@ -39,7 +39,6 @@ architecture rtl of fpga_top is
     signal ena_s :  std_ulogic;
     signal sln, sel_s :  std_ulogic;
 
-    signal ten :  std_ulogic;
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal moe :  std_ulogic_vector(SM_W-1 downto 0);
     signal soe :  std_ulogic_vector(SM_W-1 downto 0);
@@ -68,7 +67,7 @@ begin
         slsync : entity work.sync2
             port map(
                 clk => clk,
-                rst => rst,
+                rst => rst_s,
                 i   => sln,
                 o   => sel_s
         ); sln <= not sl;
@@ -80,31 +79,30 @@ begin
                 clk => clk,
                 rst => rst_s,
                 en  => sel_s,
-                ten => ten,
                 dmo => dmo,
                 doe => soe,
                 dmi => dmi,
-                rx  => rx1,
-                tx  => tx1
+                rx  => rx0,
+                tx  => tx0
             );
 
         harness : entity work.fpga_harness
             port map(
                 clk     => clk,
-                rst     => rst,
+                rst     => rst_s,
                 en      => ena_s,
                 o       => o,
-                ten     => ten,
                 doe     => moe,
                 dmo     => dmo,
                 dmi     => dmi,
-                rx      => rx0,
-                tx      => tx0,
+                rx      => rx1,
+                tx      => tx1,
                 pin_o   => pin_o,
                 pin_i   => (others => '0'),
                 gpsmi_o => gpsmi_o,
                 gpsmi_i => gpsmi_i
             );
+
     -- UART Mux
         mux : entity work.UartMuxIf
             port map(
@@ -116,7 +114,6 @@ begin
                 rx_1 => rx1,
                 tx_1 => tx1
         );
-
     
     leds <= not(ena_s & sel_s & rst_s & pin_o(2 downto 0));
     

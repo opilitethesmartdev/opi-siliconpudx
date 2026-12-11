@@ -11,20 +11,20 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 - Pointer indirection:
   - Integrated address resolution interface
   - up to two levels of indirection (pointer to pointer to value)
-- 64 internal registers
-  - Mirrored SRAM for parallel indirection of both parameters
-- 16 bits of instructions
-- External program loading from host
+- 8-bit dual register space (MMIO-based indirect access and direct switchover)
+- 16-bit instruction depth
+- External memory interface
 - MMIO: Memory-mapped IO
-  - Interfacing with free pins (GPIO)
+  - GPSMI: General Purpose Serial MMIO Interface
+  - UART
+  - Bitwise Operations Engine
+
+
 
 ## To be implemented (post emulation):
 - MMIO extensions
-  - UART
   - Interrupts
-  - Boolean & arithmetic operations
   - Possibly some cool extension modules (Timers, MAC, ReLU)
-- External (persistent) storage (replacing the internal storage)
 - Adjustment to ASIC constraints
 
 ## ISA
@@ -54,7 +54,7 @@ mss        // hardware miss, only used by external memory controller
 ```
 wrr A, B   // override register A to value B
 
-bop A, B   // bit operation on bit b B of register A
+bop A, B   // bit operation on bit B of register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
@@ -128,23 +128,24 @@ izb  reg   lit
 mss  ---   ---
 ```
 
-## Host UART Interface
-Originally meant only for usage on the FPGA, the interface supports standard 115200 baud 8N1 UART, with the following protocol spec:
-```
-[LEN][B1][B2]...[Bn]
-```
-where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
+## Register UART Interface
+The RegisterUARTIf supports interaction with the Register bank through standard 115200 baud 8N1 UART, with the following protocol spec:
 
-In Host Communication Mode, it can be used as following:
 ```
-[02][FA][XX]                        read register
-[03][FB][XX][YY]                    write register
-[03][FC][XX][XX]                    read instruction
-[07][FD][XX][XX][YY][YY][YY][YY]    write instruction
+[0101][1XXX]
+(0x5)
 ```
-where `[XX]` represents an address byte and `[YY]` represents a data byte.
+where `[XXX]` represents the Register Bank command:
+```
+[SEL][RD][WR]
+  |    |   |___ Write operation
+  |    |
+  |    |_______ Read operation
+  |
+  |____________ Select (either current master bank with MMIO or current slave bank)
+```
 
-When running, the processor can interact through UART freely through MMIO (to be confirmed)
+When running, the processor can interact through UART freely through MMIO, and this interface is disabled
 
 ## Command representations
 The instruction formal allows us up to 16 different instructions, of which 15 are usable (`ndf` is reserved).
@@ -168,27 +169,16 @@ code   cmd
 ## Memory Mapped IO
 MMIO Address map
 ```
-     | <-0-><-1-><-2-><-3-><-4-><-5-><-6-><-7->
-0x00 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[WJL][WJH]
-0x08 | [G0O][G1O][G2O][G3O][G4O][G5O][WIL][WIH]
-0x10 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[WDE]
-0x18 | [IM0][IM1][IQV][IQP][DVA][DVB](DVO)(DVR)
-0x20 | [TM0][TM1][TM2][TM3][TM4][UTX](URX)[RNG]
-0x28 | (TC0)(TC1)(TC2)(TC3)(TC4)[MLX][MLA][MLB]
-0x30 | [BPX][BPA][BPB](BPO)(ML0)(ML1)(ML2)(ML3)
-0x38 | [JPH][JPS][STM](STP)[MSL][UF0][UF1][UF2]
+     | <0/8><1/9><2/A><3/B><4/C><5/D><6/E><7/F>
+0xE0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
+0xE8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
+0xF0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]
+0xF8 | [BPX][BPA][BPB](BPO)[RNG][STM](STP)[MSL]
 ```
 
 ### GPSMI 
 GxI: GPSMI In Interface
 GxO: GPSMI Out Interface
-
-### Watchdog
-WDE: Watchdog enable
-WJL: Watchdog no-jump limit (low  byte)
-WJH: Watchdog no-jump limit (high byte)
-WIL: Watchdog identical command limit (low byte)
-WIH: Watchdog identical command limit (high byte)
 
 ### T3 
 T3A: TTT Command byte A
@@ -201,30 +191,10 @@ RSA: Secondary RegBank Address
 RSI: Secondary RegBank In
 RSO: Secondary RegBank Out
 
-### Interrupt Interface
-IM0:
-IM1:
-IQP: Interrupt assign placeholder
-IQV: Interrupt assign vector
-
-### Jump Placeholder Interface
-JPH: Jump Placeholder (select)
-JPS: Jump Placeholder set
-
-### Hardware Timer
-TMx: Timer Limit (5 bytes)
-TCx: Timer Current (5 bytes)
-
 ### UART 
 URX UART Received data
 UTX UART Transmit data
-UFx UART Ticks set (3 bytes)
-
-### Machine Learning
-MLX: ML Operation
-MLA: ML Parameter A
-MLB: ML Parameter B
-MLx: ML Output (4 bytes)
+UFx UART Ticks set (3 bytes) (defaults to 234 ~ 115200 @ 27 MHz)
 
 ### Bitwise Operations
 BPX: Bitwise Operation
@@ -234,5 +204,11 @@ BPO: Bitwise Output
 
 ### General Purpose
 STM: Status from Master
-STP: Status from Peripheral
+STP: Status from Peripherals
 MSL: Memory Space Latch
+
+## Status From Peripherals
+```
+<-7-><-6-><-5-><-4-><-3-><-2-><-1-><-0->
+[TXR][RXA]--------------------[o 1][o 0]
+```
