@@ -28,7 +28,7 @@ entity fpga_host is
 end entity fpga_host;
 
 architecture rtl of fpga_host is
-    constant WORDDEPTH : natural := 8;
+    constant WORDDEPTH : natural := 10;
     constant WORDWIDTH : natural := 24;
 
     signal req_en  :  std_ulogic;
@@ -76,6 +76,7 @@ begin
         );
 
         smemif : entity work.SramMemoryIf
+            generic map(AW => WORDDEPTH)
             port map(
                 clk      => clk,
                 rst      => rst,
