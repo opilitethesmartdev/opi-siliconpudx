@@ -13,7 +13,7 @@
 module SerialMemorySlaveIf (
     input  wire       clk,
     input  wire       rst,
-    input  wire       ten,
+    input  wire [7:0] master_oe,
     input  wire [7:0] dsi,
     output reg  [7:0] doe,
     output reg  [7:0] dso,
@@ -52,9 +52,14 @@ module SerialMemorySlaveIf (
                 d = 24'h000000;
                 next_state = IDL;
             end
+            // The TT wrapper does not export the host VHDL 'ten' signal.
+            // Its address phase is observable as master_oe=8'hFF, so capture
+            // the first address byte on that start indication (IDL/A0 merged).
             IDL: begin
-                if (ten)
-                    next_state = A0;
+                if (master_oe == 8'hFF) begin
+                    a[7:0] = dsi;
+                    next_state = A1;
+                end
             end
             A0: begin
                 a[7:0] = dsi;
