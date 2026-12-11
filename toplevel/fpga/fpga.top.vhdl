@@ -39,7 +39,6 @@ architecture rtl of fpga_top is
     signal ena_s :  std_ulogic;
     signal sln, sel_s :  std_ulogic;
 
-    signal ten :  std_ulogic;
     signal dmo :  std_ulogic_vector(SM_W-1 downto 0);
     signal moe :  std_ulogic_vector(SM_W-1 downto 0);
     signal soe :  std_ulogic_vector(SM_W-1 downto 0);
@@ -80,7 +79,6 @@ begin
                 clk => clk,
                 rst => rst_s,
                 en  => sel_s,
-                ten => ten,
                 dmo => dmo,
                 doe => soe,
                 dmi => dmi,
@@ -94,7 +92,6 @@ begin
                 rst     => rst_s,
                 en      => ena_s,
                 o       => o,
-                ten     => ten,
                 doe     => moe,
                 dmo     => dmo,
                 dmi     => dmi,

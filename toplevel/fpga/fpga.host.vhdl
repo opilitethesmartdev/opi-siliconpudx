@@ -17,7 +17,6 @@ entity fpga_host is
         en  : in std_ulogic;
 
         -- Memory Interface
-        ten  : in  std_ulogic;
         dmo  : in  std_ulogic_vector(SM_W - 1 downto 0);
         doe  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmi  : out std_ulogic_vector(SM_W - 1 downto 0);
@@ -67,7 +66,6 @@ begin
             port map(
                 clk     => clk,
                 rst     => rst,
-                ten     => ten,
                 doe     => doe,
                 dso     => dmi,
                 dsi     => dmo,

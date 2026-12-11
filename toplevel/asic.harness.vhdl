@@ -22,7 +22,6 @@ entity asic_harness is
         o  : out std_ulogic_vector(1 downto 0);
 
         -- Memory Interface
-        ten  : out std_ulogic;
         doe  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
@@ -215,7 +214,6 @@ begin
                 rst     => rst,
                 en      => ens,
                 o       => o,
-                ten     => ten,
                 doe     => doe,
                 dmo     => dmo,
                 dmi     => dmi,

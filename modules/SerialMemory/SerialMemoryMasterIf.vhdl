@@ -17,7 +17,6 @@ entity SerialMemoryMasterIf is
         rst : in std_ulogic;
 
         -- Memory Interface
-        ten  : out std_ulogic;
         doe  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
@@ -35,21 +34,12 @@ architecture rtl of SerialMemoryMasterIf is
         signal s, sn : s_t;
 
     -- State signals
-        signal sen : std_ulogic;
+        --signal sen : std_ulogic;
 
     -- Data flipflops
-        signal i_addr : unsigned(SM_AW - 1 downto 0);
+        signal a, aff : unsigned(SM_AW - 1 downto 0);
         signal so, soff : std_ulogic_vector(SM_W*3-1 downto 0);
 begin
-    -- Data FF process
-        seq : process(rst, clk)
-        begin
-            if rst = '1' then
-                i_addr <= (others => '0');
-            elsif rising_edge(clk) then
-                i_addr <= addr when sen = '0' else i_addr;
-            end if;
-        end process seq;
     -- FSM Processes
         ff: process(rst, clk)
         begin
@@ -57,10 +47,12 @@ begin
                 s <= res;
 
                 soff <= (others => '0');
+                aff <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
                 soff <= so;
+                aff <= a;
             end if;
         end process ff;
         
@@ -85,24 +77,30 @@ begin
         begin
             addrslice := (others => '0');
 
+            so <= soff;
+            a <= aff;
+
             doe <= (others => '0');
             dmo <= (others => '0');
             dso <= (others => '0');
-            so <= soff;
 
             case s is
                 when res =>
                     so <= (others => '0');
                 when idl =>
+                    doe <= (others => cmd(1));
+                    dmo <= (others => cmd(1));
+
+                    a <= addr;
                 when a0  =>
                     doe <= (others => '1');
 
-                    addrslice := std_ulogic_vector(addr);
+                    addrslice := std_ulogic_vector(aff);
                     dmo <= addrslice(SM_W-1 downto 0);
                 when a1  =>
                     doe <= (others => '1');
 
-                    addrslice := std_ulogic_vector(addr);
+                    addrslice := std_ulogic_vector(aff);
                     dmo <= addrslice(SM_W*2-1 downto SM_W);
                 when w   =>
                 when d0  =>
@@ -117,8 +115,4 @@ begin
                 when others =>
             end case;
         end process main;
-
-    -- Combinatorial logic
-        sen <= '1' when cmd(1) = '1' else '0' when s = res or s = idl or s = fin else '1';
-        ten <= sen;
 end architecture rtl;

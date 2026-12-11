@@ -17,7 +17,6 @@ entity SerialMemorySlaveIf is
         rst : in std_ulogic;
 
         -- Memory Interface
-        ten  : in std_ulogic;
         doe  : out std_ulogic_vector(SM_W - 1 downto 0);
         dso  : out std_ulogic_vector(SM_W - 1 downto 0);
         dsi  : in std_ulogic_vector(SM_W - 1 downto 0);
@@ -60,7 +59,7 @@ begin
         begin
             case s is
                 when res => sn <= idl;
-                when idl => sn <= a0 when ten = '1' else idl;
+                when idl => sn <= a0 when (and dsi) = '1' else idl;
                 when a0  => sn <= a1;
                 when a1  => sn <= p;
                 when p   => sn <= d0;
