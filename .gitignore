@@ -6,3 +6,4 @@ kicad
 *.q*
 output_files
 db
+src/generated.vhdl

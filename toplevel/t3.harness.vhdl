@@ -168,9 +168,10 @@ begin
 
     uo_out <= tx & pin_o(5 downto 0) & (or o);
     rx <= ui_in(7);
-    en <= ui_in(1);
 
-    pin_i <= "0" & ui_in(6 downto 2);
+    pin_i <= ui_in(6 downto 1);
+    
+    en <= ui_in(0);
 
     uio_out <= dmo;
     uio_oe <= doe;
