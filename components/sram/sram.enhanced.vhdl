@@ -71,6 +71,10 @@ architecture macro of esram is
         );
     end component;
 begin
+    -- Synthesis placeholders only: LibreLane rebinds these macro PG pins to VPWR/VGND.
+    vdd <= '1';
+    vss <= '0';
+
     dp : if IS_DP = true generate
         sram : DP8TRBlock_128x8
             port map(
