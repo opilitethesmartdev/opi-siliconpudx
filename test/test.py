@@ -8,13 +8,25 @@ from cocotb.triggers import ClockCycles, RisingEdge, Timer
 
 async def tick(dut):
     await RisingEdge(dut.clk)
-    # Allow the gate-level combinational paths to settle after the active edge.
+    # Allow gate-level combinational paths to settle after the active edge.
     await Timer(2, unit="ns")
 
 
+def resolved_int(signal, description):
+    value = signal.value
+    assert value.is_resolvable, f"{description} contains X/Z: {value}"
+    return int(value)
+
+
+def resolved_bit(signal, index, description):
+    value = signal.value[index]
+    assert value.is_resolvable, f"{description}[{index}] contains X/Z: {value}"
+    return int(value)
+
+
 def bus_state(dut):
-    master_oe = int(dut.uio_oe.value)
-    host_oe = int(dut.memory_oe.value)
+    master_oe = resolved_int(dut.uio_oe, "processor memory-bus OE")
+    host_oe = resolved_int(dut.memory_oe, "host memory-bus OE")
     assert master_oe in (0x00, 0xFF), (
         f"unexpected processor memory-bus drive mask 0x{master_oe:02X}"
     )
@@ -46,13 +58,14 @@ async def test_serial_memory_program(dut):
     # input is not the core's run control.
     dut.ui_in.value = 0x01
 
-    # GPSMI output 0 is uo_out[1]. It emits a high start bit followed by
-    # the byte LSB-first. Check the memory bus on every observed cycle.
+    # GPSMI output 0 is uo_out[1]. Its frame is a high start bit followed by
+    # the byte LSB-first. Only inspect that pin: unrelated output bits may be
+    # legitimately unresolved in a gate-level simulation.
     start_seen = False
     for _ in range(1000):
         await tick(dut)
         bus_state(dut)
-        if int(dut.uo_out.value) & 0x02:
+        if resolved_bit(dut.uo_out, 1, "GPSMI0 output") == 1:
             start_seen = True
             break
 
@@ -62,7 +75,7 @@ async def test_serial_memory_program(dut):
     for _ in range(8):
         await tick(dut)
         bus_state(dut)
-        received.append((int(dut.uo_out.value) >> 1) & 1)
+        received.append(resolved_bit(dut.uo_out, 1, "GPSMI0 output"))
 
     expected = [(0xA5 >> bit) & 1 for bit in range(8)]
     assert received == expected, (
@@ -70,27 +83,29 @@ async def test_serial_memory_program(dut):
         "(0xA5, LSB-first)"
     )
 
-    # The wrr instruction advances the PC by two byte-addressed units.
-    # The following STP must be fetched from address 2 and stop execution.
+    # The next instruction must be fetched from byte address 2 and stop.
+    stopped = False
     for _ in range(1000):
         await tick(dut)
         bus_state(dut)
-        if int(dut.memory_request_count.value) >= 2 and (int(dut.uo_out.value) & 0x01):
-            break
+        if resolved_int(dut.memory_request_count, "memory request count") >= 2:
+            if resolved_bit(dut.uo_out, 0, "processor status") == 1:
+                stopped = True
+                break
 
-    count = int(dut.memory_request_count.value)
-    first = int(dut.memory_request_addr0.value)
-    second = int(dut.memory_request_addr1.value)
+    count = resolved_int(dut.memory_request_count, "memory request count")
+    first = resolved_int(dut.memory_request_addr0, "first fetch address")
+    second = resolved_int(dut.memory_request_addr1, "second fetch address")
 
+    assert stopped, "processor did not reach the STP status state"
     assert count == 2, f"expected exactly two instruction fetches, observed {count}"
     assert first == 0x0000, f"first instruction fetched from 0x{first:04X}, expected 0x0000"
     assert second == 0x0002, f"STP fetched from 0x{second:04X}, expected 0x0002"
-    assert int(dut.uo_out.value) & 0x01, "STP did not set the processor status output"
 
     # Confirm the core remains stopped rather than immediately restarting.
     for _ in range(30):
         await tick(dut)
         bus_state(dut)
-    assert int(dut.memory_request_count.value) == 2, (
+    assert resolved_int(dut.memory_request_count, "memory request count") == 2, (
         "processor fetched additional instructions after STP"
     )
