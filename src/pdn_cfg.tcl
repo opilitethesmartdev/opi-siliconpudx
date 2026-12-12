@@ -11,7 +11,7 @@ define_pdn_grid \
         } \
     -name sram_grid_horizontal_pins \
     -starts_with POWER \
-    -grid_over_pg_pins \
+    -grid_over_boundary \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
 add_pdn_connect \
@@ -44,7 +44,7 @@ add_pdn_stripe \
 
 add_pdn_connect \
     -grid sram_grid_vertical_pins \
-    -layers "$::env(PDN_HORIZONTAL_LAYER) Metal3"
+    -layers "Metal3_PIN_hor $::env(PDN_HORIZONTAL_LAYER)"
 
 # Preserve the live OpenDB/DEF if pdngen aborts, for the always-run layout renderer.
 source [file normalize [file join [file dirname [info script]] ../.github/scripts/pdn_debug_capture.tcl]]
