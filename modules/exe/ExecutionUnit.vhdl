@@ -26,11 +26,6 @@ entity ExecutionUnit is
         reg_addr : out unsigned(WORDWIDTH - 1 downto 0); 
         reg_din  : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
         reg_dout : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        
-        -- Accumulator interface
-        acc_rw : out std_ulogic_vector(1 downto 0); --[read][write]; xor = en; and = soft rst
-        acc_di : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
-        acc_do : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- Current instruction
         ins_i : in inst_rec_t
@@ -43,7 +38,10 @@ architecture rtl of ExecutionUnit is
 begin
     phaseff: process(clk)
     begin
-        if rising_edge(clk) then
+        if rst = '1' then
+            phase <= (others => '0');
+            tempff <= (others => '0');
+        elsif rising_edge(clk) then
             if en = '1' then
                 phase <= phase + 1;
                 tempff <= temp;
@@ -55,9 +53,15 @@ begin
     end process phaseff;
 
     main: process(all)
-        variable merged : std_ulogic_vector(PARAMW * 2 - 1 downto 0);
+        variable merged   : std_ulogic_vector(PARAMW * 2 - 1 downto 0);
+        variable local    : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+        variable localbit : std_ulogic;
+        variable index    : integer;
     begin
         merged := ins_i.param0 & ins_i.param1;
+        local := (others => '0');
+        localbit := '0';
+        index := 0;
         
         pc_cmd <= "00";
         pc_ovr <= (others => '0');
@@ -67,9 +71,6 @@ begin
         reg_din  <= (others => '0');
         
         temp <= tempff;
-
-        acc_rw  <= "00";
-        acc_di <= (others => '0');
 
         if en = '1' then
             case ins_i.cmd is
@@ -99,9 +100,6 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
@@ -115,9 +113,6 @@ begin
                             reg_cmd  <= "10";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                         when x"1" =>
-                            reg_cmd  <= "10";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
-                        when x"2" =>
                             reg_cmd  <= "01";
                             reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
                             reg_din  <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
@@ -126,15 +121,80 @@ begin
                 when wrr =>
                     case phase is
                         when x"0" => pc_cmd <= "10";
+                            reg_addr <= unsigned(ins_i.param0);
+                        when x"1" =>
                             reg_cmd  <= "01";
-                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
+                            reg_addr <= unsigned(ins_i.param0);
                             reg_din  <= ins_i.param1;
+                        when others =>
+                    end case;
+                when bop =>
+                    case phase is
+                        when x"0" => pc_cmd <= "10";
+                            reg_cmd  <= "10";
+                            reg_addr <= unsigned(ins_i.param0);
+                        when x"1" =>
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0);
+
+                            temp <= reg_dout;
+                            reg_din <= reg_dout;
+
+                            index := to_integer(unsigned(ins_i.param1(2 downto 0)));
+
+                            case ins_i.param1(WORDWIDTH-1 downto WORDWIDTH-3) is
+                                when "000" =>
+                                    reg_din(index) <= '0';
+                                when "010" =>
+                                    reg_din(index) <= '0';
+
+                                when "001" =>
+                                    reg_din(index) <= '1';
+                                when "011" =>
+                                    reg_din(index) <= '1';
+
+                                when "100" =>
+                                    reg_din(index) <= not reg_dout(index);
+                                when "110" =>
+                                    reg_din(index) <= not reg_dout(index);
+                                when others =>
+                            end case;
+                        when x"2" => temp <= (others => '0');
+                            reg_cmd  <= "01";
+                            reg_addr <= unsigned(ins_i.param0);
+
+                            reg_din <= tempff;
+
+                            index := to_integer(unsigned(ins_i.param1(2 downto 0)));
+
+                            case ins_i.param1(WORDWIDTH-1 downto WORDWIDTH-3) is
+                                when "010" =>
+                                    reg_din(index) <= '1';
+
+                                when "011" =>
+                                    reg_din(index) <= '0';
+
+                                when "110" =>
+                                    reg_din(index) <= tempff(index);
+                                when others =>
+                            end case;
+                        when others =>
+                    end case;                
+                when izb =>    
+                    case phase is
+                        when x"0" =>
+                            reg_cmd  <= "10";
+                            reg_addr <= unsigned(ins_i.param0(WORDWIDTH - 1 downto 0));
+                        when x"1" =>
+                            localbit := reg_dout(to_integer(unsigned(ins_i.param1(2 downto 0))));
+                            pc_cmd <= "01" when localbit = '0' else "10";
                         when others =>
                     end case;
                 when mss =>
                 when others =>
                     case phase is
                         when x"0" => pc_cmd <= "10";
+                        when x"3" => temp <= (others => '0');
                         when others =>
                     end case;
             end case;

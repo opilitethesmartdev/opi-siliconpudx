@@ -20,7 +20,6 @@ entity ext_sram is
         clk : in std_ulogic;
         en  : in std_ulogic;
         wren : in std_ulogic;
-        mask : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
         addr : in unsigned(WORDDEPTH - 1 downto 0);
         din  : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
         dout : out std_ulogic_vector(WORDWIDTH - 1 downto 0)

@@ -13,13 +13,11 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity UartRxIf is
-    generic(
-        CLK_HZ : natural := 27_000_000;
-        BAUD   : natural := 115200
-    );
     port (
         clk: in std_ulogic;
         rst: in std_ulogic;
+        
+        ticks : in std_ulogic_vector(DIVW-1 downto 0);
 
         -- UART Input
         rx: in std_ulogic;
@@ -71,14 +69,11 @@ begin
     
     -- Clock divider
         clkif : entity work.UartClkIf
-            generic map(
-                CLK_HZ => CLK_HZ,
-                BAUD   => BAUD
-            )
             port map(
                 clk => clk,
                 rst => rst,
                 en  => rx_en,
+                ticks => ticks,
                 cx => open,
                 cy => cd
         );

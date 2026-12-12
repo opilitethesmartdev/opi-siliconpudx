@@ -32,8 +32,7 @@ package instruction_pkg is
         jmp, 
         stp,         
         wrr,          
-        tgb,         
-        plb,  
+        bop,  
         izb,
         mss
         );
@@ -49,7 +48,7 @@ package instruction_pkg is
     type program_arr_t is array(natural range<>) of std_ulogic_vector(IBWIDTH - 1 downto 0);
 
     type cmd_array_t is array (0 to 2**ICMDW-1) of command_t;
-    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,tgb,plb,izb,mss,others => ndf);
+    constant COMMANDS : cmd_array_t := (ndf,nop,inc,dec,isz,jmp,stp,wrr,bop,izb,mss,others => ndf);
 
     function inst2cmd ( i : std_ulogic_vector(INSTW - 1 downto 0) ) 
         return command_t;
@@ -105,10 +104,9 @@ package body instruction_pkg is
                 when jmp => return std_ulogic_vector(to_unsigned(5, ICMDW));
                 when stp => return std_ulogic_vector(to_unsigned(6, ICMDW));
                 when wrr => return std_ulogic_vector(to_unsigned(7, ICMDW));
-                when tgb => return std_ulogic_vector(to_unsigned(8, ICMDW));
-                when plb => return std_ulogic_vector(to_unsigned(9, ICMDW));
-                when izb => return std_ulogic_vector(to_unsigned(10, ICMDW));
-                when mss => return std_ulogic_vector(to_unsigned(11, ICMDW));
+                when bop => return std_ulogic_vector(to_unsigned(8, ICMDW));
+                when izb => return std_ulogic_vector(to_unsigned(9, ICMDW));
+                when mss => return std_ulogic_vector(to_unsigned(10, ICMDW));
             end case;
     end function;
     

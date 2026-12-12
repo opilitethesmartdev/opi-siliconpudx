@@ -19,8 +19,7 @@ entity AddressResolutionEngine is
         en  : in std_ulogic;
 
         -- Register singular access
-        rd : out std_ulogic;
-        addr : out unsigned(REGD - 1 downto 0);        
+        addr : out unsigned(WORDWIDTH - 1 downto 0);        
         din : in std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- Input/Output
@@ -56,16 +55,15 @@ begin
         sn <= s;
         case s is
             when nop => sn <= set when en = '1' else nop;
-            when set => sn <= res;-- when cd > 0   else set;
-            when res => sn <= push when cd = i_d else res;
-            when push => sn <= fin;--when cd = i_d + 1 else res;
+            when set => sn <= res when i_d > 1 else push;
+            when res => sn <= push when cd = i_d-1 else res;
+            when push => sn <= fin;
             when fin => sn <= nop when en = '0' else fin;
         end case;
     end process fsm;
 
     main : process(all)
     begin
-        rd <= '0';
         addr <= (others => '0');
         cdn <= cd;
         opn <= op;
@@ -73,20 +71,17 @@ begin
         case s is
             when nop => 
             when set =>
-                rd <= '1';
-                addr <= unsigned(i_p(REGD - 1 downto 0));
+                addr <= unsigned(i_p(WORDWIDTH - 1 downto 0));
 
                 cdn <= cd + 1;
             when res =>
-                rd <= '1';
-                addr <= unsigned(din(REGD - 1 downto 0));
+                addr <= unsigned(din(WORDWIDTH - 1 downto 0));
                 
                 cdn <= cd + 1;
-            when push =>        
-                rd <= '1';      
-                addr <= unsigned(din(REGD - 1 downto 0));  
+            when push =>       
+                addr <= unsigned(din(WORDWIDTH - 1 downto 0));  
                  
-                cdn <= cd + 1;
+                --cdn <= cd + 1;
 
                 opn <= din;
             when fin => 

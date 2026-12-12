@@ -1,15 +1,15 @@
 {
-  "meta": {
-    "flow": "Classic",
-    "substituting_steps": {
-      "KLayout.Render": null
-    }
-  },
   "//": "Only export pin area in LEF (without any connected nets)",
   "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 40,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "RUN_POST_GRT_RESIZER_TIMING": 1,
+  "KLAYOUT_DRC_RUNSET": "pdk_dir::libs.tech/klayout/tech/drc/gf180mcu.drc",
+  "KLAYOUT_DRC_DEFINES": {
+    "variant": "gf180mcuD",
+    "decks": "all,-antenna,-density"
+  },
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
@@ -57,20 +57,22 @@
     }
   },
   "PDN_MACRO_CONNECTIONS": [
-    ".*dp_sram VPWR VGND vdd vss"
+    ".*sram VPWR VGND vdd vss"
   ],
-  "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
+  "RUN_KLAYOUT_XOR": 1,
+  "RUN_KLAYOUT_DRC": 1,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
   "LEFT_MARGIN_MULT": 6,
   "RIGHT_MARGIN_MULT": 6,
   "FP_SIZING": "absolute",
-  "GRT_ALLOW_CONGESTION": 1,
+  "GRT_ALLOW_CONGESTION": 0,
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
-  "FP_PDN_VPITCH": 38.87,
+  "FP_PDN_VPITCH": 153.6,
+  "PDN_HORIZONTAL_HALO": 1.0,
+  "PDN_VERTICAL_HALO": 1.0,
   "RUN_CTS": 1,
   "FP_PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
@@ -84,6 +86,9 @@
   "MAGIC_EXT_ABSTRACT": true,
   "MAGIC_EXT_ABSTRACT_CELLS": [
     "gf180mcu_fd_sc_mcu7t5v0__.*"
+  ],
+  "EXTRA_EXCLUDED_CELLS": [
+    "gf180mcu_fd_sc_mcu7t5v0__dly*"
   ],
   "MAGIC_DRC_USE_GDS": false,
   "MAGIC_GDS_FLATGLOB": [
@@ -113,6 +118,8 @@
     "xdec32_*",
     "sa_*"
   ],
-  "ERROR_ON_MAGIC_DRC": false,
-  "ERROR_ON_ILLEGAL_OVERLAPS": false
+  "ERROR_ON_MAGIC_DRC": true,
+  "ERROR_ON_ILLEGAL_OVERLAPS": true,
+  "PL_TIMING_DRIVEN": 1
 }
+  

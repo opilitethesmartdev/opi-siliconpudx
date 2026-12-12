@@ -1,4 +1,9 @@
 modelsim
-gowin
+./gowin
 playground
 kicad
+*HGB
+*.q*
+output_files
+db
+src/generated.vhdl
