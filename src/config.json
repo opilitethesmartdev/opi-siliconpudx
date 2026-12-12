@@ -4,6 +4,12 @@
   "CLOCK_PERIOD": 40,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "RUN_POST_GRT_RESIZER_TIMING": 1,
+  "KLAYOUT_DRC_RUNSET": "pdk_dir::libs.tech/klayout/tech/drc/gf180mcu.drc",
+  "KLAYOUT_DRC_DEFINES": {
+    "variant": "gf180mcuD",
+    "decks": "all,-antenna,-density"
+  },
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
