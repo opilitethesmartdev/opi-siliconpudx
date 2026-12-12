@@ -1,22 +1,22 @@
 // Gate-level test model of host/memoryif/SerialMemorySlaveIf.vhdl.
 //
-// The GL test uses Icarus Verilog, so the host-side VHDL slave cannot be
-// instantiated directly. This is a cycle-equivalent Verilog translation of
-// its RES/IDL/A0/A1/P/D0/D1/D2 state machine, connected to a tiny ROM.
+// The TinyTapeout GL action uses Icarus Verilog, which cannot instantiate the
+// VHDL host slave directly. This model mirrors its RES/IDL/A0/A1/P/D0/D1/D2
+// state sequence and the one-cycle request/acknowledge response.
 //
-// The ROM program:
-//   0: wrr 0xC8, 0xA5  -- write 0xA5 to GPSMI output 0
-//   2: stp              -- stop after the write
+// The current master protocol starts a transaction by driving 8'hFF in IDL.
+// The slave detects that marker, then captures the low and high address bytes
+// in the following A0 and A1 cycles. The marker itself is NOT an address byte.
 //
-// The host drives the shared uio bus only during D0-D2. Address capture and
-// instruction bytes use the same low-byte-first protocol as the VHDL host.
+// ROM program:
+//   0x0000: wrr 0xC8, 0xA5 -- write 0xA5 to GPSMI output channel 0
+//   0x0002: stp             -- stop after the write
 module SerialMemorySlaveIf (
-    input  wire       clk,
-    input  wire       rst,
-    input  wire [7:0] master_oe,
-    input  wire [7:0] dsi,
-    output reg  [7:0] doe,
-    output reg  [7:0] dso,
+    input  wire        clk,
+    input  wire        rst,
+    input  wire [7:0]  dsi,
+    output reg  [7:0]  doe,
+    output reg  [7:0]  dso,
     output reg  [15:0] request_count,
     output reg  [15:0] request_addr0,
     output reg  [15:0] request_addr1
@@ -52,14 +52,10 @@ module SerialMemorySlaveIf (
                 d = 24'h000000;
                 next_state = IDL;
             end
-            // The TT wrapper does not export the host VHDL 'ten' signal.
-            // Its address phase is observable as master_oe=8'hFF, so capture
-            // the first address byte on that start indication (IDL/A0 merged).
             IDL: begin
-                if (master_oe == 8'hFF) begin
-                    a[7:0] = dsi;
-                    next_state = A1;
-                end
+                // The all-ones byte is a request marker, not address data.
+                if (&dsi)
+                    next_state = A0;
             end
             A0: begin
                 a[7:0] = dsi;
@@ -78,7 +74,7 @@ module SerialMemorySlaveIf (
             end
             D0: begin
                 doe = 8'hFF;
-                d = req_ack ? req_ins : 24'h0A0000;
+                d = req_ack ? req_ins : 24'h0A0000; // mss on a miss
                 dso = d[7:0];
                 next_state = D1;
             end
@@ -114,8 +110,8 @@ module SerialMemorySlaveIf (
             req_ack <= req_en;
             req_en_d <= req_en;
 
-            // Model the one-cycle host memory response and count each
-            // request edge, not both adjacent A1/P cycles.
+            // A1 and P are adjacent request-valid cycles for one transaction.
+            // Count only the rising edge of req_en.
             if (req_en) begin
                 req_ins <= rom[req_ad];
                 if (!req_en_d) begin
