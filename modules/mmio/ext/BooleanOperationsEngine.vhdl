@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------------
 -- Project		:	OPI-SiliconPUdx
 -- Authors		:	opilitethesmartdev
--- Description	:	Bitwise Operations MMIO-bound engine
+-- Description	:	Boolean Operations MMIO-bound engine
 ----------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -11,7 +11,7 @@ use work.core_pkg.all;
 use work.register_pkg.all;
 use work.instruction_pkg.all;
 
-entity BitwiseOperationsEngine is
+entity BooleanOperationsEngine is
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
@@ -26,9 +26,9 @@ entity BitwiseOperationsEngine is
         mmmq : out std_ulogic_vector(WORDWIDTH-1 downto 0) 
         
     );
-end entity BitwiseOperationsEngine;
+end entity BooleanOperationsEngine;
 
-architecture rtl of BitwiseOperationsEngine is
+architecture rtl of BooleanOperationsEngine is
     -- FSM Signals
         type s_t is (res, idl, op, wb);
         signal s, sn : s_t;

@@ -333,7 +333,7 @@ begin
                 mmui(MM_A_STP) <= muoi(MM_A_STP) or enu;
 
         -- Memory Mapped Modules
-            bitwise_mmm : entity work.BitwiseOperationsEngine
+            Boolean_mmm : entity work.BooleanOperationsEngine
                 port map(
                     clk  => clk,
                     rst  => rst,

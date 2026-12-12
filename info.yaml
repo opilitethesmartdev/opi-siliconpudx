@@ -52,7 +52,7 @@ project:
     - "modules/mmio/gpsmi/GPSMIIf.vhdl"
     - "modules/mmio/gpsmi/GPSMIConverter.vhdl"
     - "modules/mmio/t3/T3HandshakeIf.vhdl"
-    - "modules/mmio/ext/BitwiseOperationsEngine.vhdl"
+    - "modules/mmio/ext/BooleanOperationsEngine.vhdl"
     - "modules/mmio/ext/HardwareDivisionIf.vhdl"
     - "modules/uartif/MMuartIf.vhdl"
     - "modules/uartif/UARTIfMuxIf.vhdl"

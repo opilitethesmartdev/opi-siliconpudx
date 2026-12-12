@@ -17,7 +17,7 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 - MMIO: Memory-mapped IO
   - GPSMI: General Purpose Serial MMIO Interface
   - UART
-  - Bitwise Operations Engine
+  - Boolean Operations Engine
 
 
 
@@ -196,11 +196,11 @@ URX UART Received data
 UTX UART Transmit data
 UFx UART Ticks set (3 bytes) (defaults to 234 ~ 115200 @ 27 MHz)
 
-### Bitwise Operations
-BPX: Bitwise Operation
-BPA: Bitwise Parameter A
-BPB: Bitwise Parameter B
-BPO: Bitwise Output
+### Boolean Operations
+BPX: Boolean Operation
+BPA: Boolean Parameter A
+BPB: Boolean Parameter B
+BPO: Boolean Output
 
 ### General Purpose
 STM: Status from Master
