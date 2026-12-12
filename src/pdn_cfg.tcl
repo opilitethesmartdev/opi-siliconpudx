@@ -11,7 +11,7 @@ define_pdn_grid \
         } \
     -name sram_grid_horizontal_pins \
     -starts_with POWER \
-    -grid_over_boundary \
+    -grid_over_pg_pins \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
 add_pdn_connect \
@@ -30,7 +30,7 @@ define_pdn_grid \
         } \
     -name sram_grid_vertical_pins \
     -starts_with POWER \
-    -grid_over_pg_pins \
+    -grid_over_boundary \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
 # Boundary grids do not inherit the macro PG pin geometry. Add horizontal
