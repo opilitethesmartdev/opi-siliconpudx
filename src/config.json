@@ -111,5 +111,6 @@
     "sa_*"
   ],
   "ERROR_ON_MAGIC_DRC": true,
-  "ERROR_ON_ILLEGAL_OVERLAPS": true
+  "ERROR_ON_ILLEGAL_OVERLAPS": true,
+  "PL_TIMING_DRIVEN": 1
 }
