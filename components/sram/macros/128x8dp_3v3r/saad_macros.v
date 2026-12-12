@@ -74,7 +74,7 @@ module SP6TRBlock_512x32(a, d, we, clk, q);
 endmodule
 
 (* blackbox *)
-module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2,
+module DP8TRBlock_128x8(a1, d1, we1, clk1, q1, a2, d2, we2, clk2, q2
   `ifdef USE_POWER_PINS
     vdd,
     vss,
