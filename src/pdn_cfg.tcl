@@ -18,17 +18,19 @@ add_pdn_connect \
     -grid sram_grid_horizontal_pins \
     -layers "$::env(PDN_VERTICAL_LAYER) Metal3"
 
-# W-oriented SRAMs rotate those Metal3 PG pin shapes into vertical shapes.
-# Use the horizontal PDN layer so the power straps cross the rotated pins.
+# W-oriented SRAMs rotate their Metal3 PG pin shapes into vertical shapes.
+# OpenROAD's rotated-macro pattern uses a boundary grid: the pin geometry is
+# not a suitable grid region after the quarter-turn transformation.
 define_pdn_grid \
     -macro \
+    -orient {W} \
     -instances { \
         sram.esram_a.dp_sram \
         sram.esram_c.dp_sram \
         } \
     -name sram_grid_vertical_pins \
     -starts_with POWER \
-    -grid_over_pg_pins \
+    -grid_over_boundary \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
 add_pdn_connect \
