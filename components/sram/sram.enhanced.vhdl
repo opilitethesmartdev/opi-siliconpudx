@@ -41,8 +41,8 @@ architecture macro of esram is
     signal clk2 :  std_ulogic;
     signal q1   :  std_ulogic_vector(7 downto 0);
     signal q2   :  std_ulogic_vector(7 downto 0);
-    signal vdd  :  std_ulogic := '1';
-    signal vss  :  std_ulogic := '0';
+    signal vdd  :  std_ulogic;
+    signal vss  :  std_ulogic;
 
     component DP8TRBlock_128x8 is
         port(
