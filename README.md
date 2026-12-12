@@ -19,8 +19,6 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
   - UART
   - Boolean Operations Engine
 
-
-
 ## To be implemented (post emulation):
 - MMIO extensions
   - Interrupts
