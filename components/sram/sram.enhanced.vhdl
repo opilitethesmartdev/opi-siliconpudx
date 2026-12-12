@@ -56,8 +56,8 @@ architecture macro of esram is
             clk2 : in std_ulogic;
             q1  : out std_ulogic_vector(7 downto 0);
             q2  : out std_ulogic_vector(7 downto 0);
-            vdd : inout std_ulogic;
-            vss : inout std_ulogic
+            vdd : out std_ulogic;
+            vss : out std_ulogic
         );
     end component;
 
