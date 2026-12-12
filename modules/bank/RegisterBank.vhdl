@@ -402,7 +402,7 @@ begin
             port map(
                 clk         => clk,
                 rst         => rst,
-                phase_allow => phasef,
+                phase_allow => phasestillf,
                 trq         => rotate,
                 o           => rotint
         );
