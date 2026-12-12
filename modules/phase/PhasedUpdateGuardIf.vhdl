@@ -51,7 +51,7 @@ begin
                 when res => sn <= idl;
                 when idl => sn <= awa when trq = '1' else idl;
                 when awa => sn <= tog when phase_allow = '1' else awa;
-                when tog => sn <= res;
+                when tog => sn <= idl;
                 when others => sn <= s;
             end case;
         end process fsm;

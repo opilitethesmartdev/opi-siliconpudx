@@ -33,6 +33,7 @@ entity RegisterBank is
         dout_b : out std_ulogic_vector(WORDWIDTH - 1 downto 0);
 
         -- Secondary access
+        mmmu : in std_ulogic;
         mmsc : in  std_ulogic_vector(2 downto 0);
         mmsa : in  unsigned(WORDWIDTH - 1 downto 0); 
         mmsi : in  std_ulogic_vector(WORDWIDTH - 1 downto 0);
@@ -224,7 +225,7 @@ begin
         begin
             case ss is
                 when res => ssn <= idl;
-                when idl => ssn <= pc when (xor mmsc(1 downto 0)) = '1' else idl;
+                when idl => ssn <= pc when mmmu = '1' and (xor mmsc(1 downto 0)) = '1' else idl;
                 when pc  => ssn <= ww;-- when pcv = '1' else res;
                 when ww  => ssn <= fd when phase.o = d or phasestillf = '1' else ww;
                 when fd  => ssn <= rd when scff(1 downto 0) = "10"
@@ -401,7 +402,7 @@ begin
             port map(
                 clk         => clk,
                 rst         => rst,
-                phase_allow => phasef,
+                phase_allow => phasestillf,
                 trq         => rotate,
                 o           => rotint
         );

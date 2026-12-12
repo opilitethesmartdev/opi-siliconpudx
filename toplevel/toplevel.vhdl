@@ -227,6 +227,7 @@ begin
                 exa    => exa,
                 exi    => exi,
                 exo    => exo,
+                mmmu   => mmuo(MM_A_RSC),
                 mmsu   => mmui(MM_A_RSO),
                 mmmc   => mmmc,
                 mmma   => mmma,
@@ -333,7 +334,7 @@ begin
                 mmui(MM_A_STP) <= muoi(MM_A_STP) or enu;
 
         -- Memory Mapped Modules
-            bitwise_mmm : entity work.BitwiseOperationsEngine
+            Boolean_mmm : entity work.BooleanOperationsEngine
                 port map(
                     clk  => clk,
                     rst  => rst,
