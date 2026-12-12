@@ -93,7 +93,6 @@ begin
                     b <= mmmb;                
                 when op  =>
                     case xff is
-
                         -- Boolean operations
                         when x"00" => q <= aff and bff;
                         when x"01" => q <= aff or bff;
@@ -127,15 +126,16 @@ begin
                                 shift_right(signed(aff), to_integer(unsigned(bff(2 downto 0)))));
 
                         -- Reduction operations
-                        when x"0E" => q <= "0000000" & (or aff);
-                        when x"0F" => q <= "0000000" & (and aff);
-                        when x"10" => q <= "0000000" & (xor aff);
-                        when x"11" => q <= "0000000" & (not (or aff));
-                        when x"12" => q <= "0000000" & (not (and aff));
-                        when x"13" => q <= "0000000" & (not (xor aff));
+                        when x"0E" => q <= "00" & 
+                                           (or aff) & 
+                                           (and aff) & 
+                                           (xor aff) & 
+                                           (not (or aff)) & 
+                                           (not (and aff)) & 
+                                           (not (xor aff));
 
                         -- Count leading zeros
-                        when x"14" =>
+                        when x"0F" =>
                             if aff(7) = '1' then q <= x"00";
                             elsif aff(6) = '1' then q <= x"01";
                             elsif aff(5) = '1' then q <= x"02";
@@ -148,7 +148,7 @@ begin
                             end if;
 
                         -- Count trailing zeros
-                        when x"15" =>
+                        when x"10" =>
                             if aff(0) = '1' then q <= x"00";
                             elsif aff(1) = '1' then q <= x"01";
                             elsif aff(2) = '1' then q <= x"02";
@@ -161,7 +161,7 @@ begin
                             end if;
 
                         -- Population count
-                        when x"16" =>
+                        when x"11" =>
                             q <= std_ulogic_vector(
                                 resize(unsigned'("0000000" & aff(0)), 8) +
                                 resize(unsigned'("0000000" & aff(1)), 8) +
@@ -173,20 +173,20 @@ begin
                                 resize(unsigned'("0000000" & aff(7)), 8));
 
                         -- Bit reversal
-                        when x"17" =>
+                        when x"12" =>
                             q <= aff(0) & aff(1) & aff(2) & aff(3) &
                                 aff(4) & aff(5) & aff(6) & aff(7);
 
                         -- Nibble swap
-                        when x"18" =>
+                        when x"13" =>
                             q <= aff(3 downto 0) & aff(7 downto 4);
 
                         -- Sign extension
-                        when x"19" =>
+                        when x"14" =>
                             q <= (others => aff(7));
 
                         -- Count leading sign bits, excluding sign bit
-                        when x"1A" =>
+                        when x"15" =>
                             if aff(6) /= aff(7) then q <= x"00";
                             elsif aff(5) /= aff(7) then q <= x"01";
                             elsif aff(4) /= aff(7) then q <= x"02";
@@ -198,31 +198,30 @@ begin
                             end if;
 
                         -- Unsigned comparisons
-                        when x"1B" =>
+                        when x"16" =>
                             if unsigned(aff) < unsigned(bff) then q <= x"01"; end if;
 
-                        when x"1C" =>
+                        when x"17" =>
                             if unsigned(aff) > unsigned(bff) then q <= x"01"; end if;
 
-                        when x"1D" =>
+                        when x"18" =>
                             if unsigned(aff) <= unsigned(bff) then q <= x"01"; end if;
 
-                        when x"1E" =>
+                        when x"19" =>
                             if unsigned(aff) >= unsigned(bff) then q <= x"01"; end if;
 
                         -- Signed comparisons (two's complement)
-                        when x"1F" =>
+                        when x"1A" =>
                             if signed(aff) < signed(bff) then q <= x"01"; end if;
 
-                        when x"20" =>
+                        when x"1B" =>
                             if signed(aff) > signed(bff) then q <= x"01"; end if;
 
-                        when x"21" =>
+                        when x"1C" =>
                             if signed(aff) <= signed(bff) then q <= x"01"; end if;
 
-                        when x"22" =>
+                        when x"1D" =>
                             if signed(aff) >= signed(bff) then q <= x"01"; end if;
-
                         when others =>
                     end case;
                 when wb  =>
