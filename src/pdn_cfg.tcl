@@ -33,6 +33,15 @@ define_pdn_grid \
     -grid_over_boundary \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
+# Boundary grids do not inherit the macro PG pin geometry. Add horizontal
+# straps explicitly so they cross the rotated vertical Metal3 PG pin shapes.
+add_pdn_stripe \
+    -grid sram_grid_vertical_pins \
+    -layer "$::env(PDN_HORIZONTAL_LAYER)" \
+    -width "$::env(PDN_HWIDTH)" \
+    -pitch "$::env(PDN_HPITCH)" \
+    -offset "$::env(PDN_HOFFSET)"
+
 add_pdn_connect \
     -grid sram_grid_vertical_pins \
     -layers "$::env(PDN_HORIZONTAL_LAYER) Metal3"
