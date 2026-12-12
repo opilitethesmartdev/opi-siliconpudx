@@ -49,6 +49,7 @@ architecture rtl of RegisterUARTIf is
     -- Buffers
         signal rxn, rxff : uart_t(0 to 2);
         signal txn, txff : std_ulogic_vector(UWW-1 downto 0);
+        signal tmp, tmff : std_ulogic_vector(UWW-1 downto 0);
 begin
     -- FSM Processes
         ff: process(rst, clk)
@@ -60,6 +61,7 @@ begin
                 cmdff <= '0';
                 rxff  <= (others => (others => '0'));
                 txff  <= (others => '0');
+                tmff  <= (others => '0');
             elsif rising_edge(clk) then
                 s <= sn;
 
@@ -67,6 +69,7 @@ begin
                 cmdff <= cmd;
                 rxff  <= rxn;
                 txff  <= txn;
+                tmff  <= tmp;
             end if;
         end process ff;
         
@@ -94,6 +97,7 @@ begin
 
             rxn <= rxff;
             txn <= txff;
+            tmp <= tmff;
             cmd <= cmdff;
             p <= pff;
 
@@ -110,6 +114,7 @@ begin
                 when res =>
                     rxn <= (others => (others => '0'));
                     txn <= (others => '0');
+                    tmp <= (others => '0');
                     cmd <= '0';
                     p <= '0';
                 when idl =>
@@ -132,8 +137,9 @@ begin
                 when fd  =>
                     p <= '1';
                     if rxff(0)(0) = '0' then
-                        exc <= rxff(0)(2 downto 0) when pff = '1';
-                        exa <= unsigned(rxff(1)) when pff = '1';
+                        exc <= rxff(0)(2 downto 0);
+                        exa <= unsigned(rxff(1));
+                        tmp <= exo;
                     else
                         exc <= rxff(0)(2 downto 0);
                         exa <= unsigned(rxff(1));
@@ -142,9 +148,7 @@ begin
                 when rd  =>
                     p <= '0';
                     if rxff(0)(0) = '0' then
-                        exc <= rxff(0)(2 downto 0) when pff = '1';
-                        exa <= unsigned(rxff(1)) when pff = '1';
-                        txn <= exo;
+                        txn <= tmff;
                     else
                         txn <= rxff(2);
                     end if;
