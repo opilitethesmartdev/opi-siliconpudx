@@ -82,8 +82,8 @@ begin
                 clk2 => clk2,
                 q1   => q1,
                 q2   => q2,
-                vdd  => open,
-                vss  => open
+                vdd  => '1',
+                vss  => '0'
         );
     end generate dp;
 
