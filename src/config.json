@@ -1,5 +1,5 @@
 {
-  "//": "Only export pin area in LEF (without any connected nets). Signal routing is temporarily capped at Metal3 to test avoiding Via3 access on narrow SRAM Metal3 pins.",
+  "//": "Only export pin area in LEF (without any connected nets). Signal routing retains the normal Metal4 upper layer.",
   "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 40,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
@@ -118,6 +118,5 @@
   ],
   "ERROR_ON_MAGIC_DRC": true,
   "ERROR_ON_ILLEGAL_OVERLAPS": true,
-  "PL_TIMING_DRIVEN": 1,
-  "RT_MAX_LAYER": "Metal3"
+  "PL_TIMING_DRIVEN": 1
 }
