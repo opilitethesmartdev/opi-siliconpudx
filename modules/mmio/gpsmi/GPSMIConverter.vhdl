@@ -37,25 +37,26 @@ architecture rtl of GPSMIConverter is
     signal tb, fn, gpsmiii : std_ulogic;
 begin
     proc_out : if DIR = 1 generate
-        enff : entity work.sr_ff
+        enff : process(rst, clk) begin
+            if rst = '1' then tb <= '0';
+            elsif rising_edge(clk) then
+                if gpsmi_o_en = '1' then tb <= '1';
+                elsif fn = '1' then      tb <= '0';
+                end if;
+            end if;
+        end process enff;
+
+        dshift : entity work.n_shift
+            generic map(
+                DELAY => 1,
+                WIDTH => WORDWIDTH
+            )
             port map(
                 clk => clk,
-                s   => gpsmi_o_en,
-                r   => fn,
-                o   => tb
-        );    
-
-    dshift : entity work.n_shift
-        generic map(
-            DELAY => 1,
-            WIDTH => WORDWIDTH
-        )
-        port map(
-            clk => clk,
-            rst => rst,
-            i   => gpsmi_mm_i,
-            o   => gpsmiio
-    );
+                rst => rst,
+                i   => gpsmi_mm_i,
+                o   => gpsmiio
+        );
 
 
         p : process(rst, clk)
@@ -91,13 +92,14 @@ begin
     end generate proc_out;      
 
     proc_in : if DIR = 0 generate
-        enff : entity work.sr_ff
-            port map(
-                clk => clk,
-                s   => gpsmi_i,
-                r   => fn,
-                o   => tb
-        );
+        enff : process(rst, clk) begin
+            if rst = '1' then tb <= '0';
+            elsif rising_edge(clk) then
+                if gpsmi_i = '1' then tb <= '1';
+                elsif fn = '1' then      tb <= '0';
+                end if;
+            end if;
+        end process enff;
 
         inshift : entity work.n_shift1b
             generic map(
