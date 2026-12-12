@@ -1,22 +1,39 @@
 # GF180 SRAM-aware PDN configuration.
 source $::env(SCRIPTS_DIR)/openroad/common/pdn_cfg.tcl
 
+# N-oriented SRAMs have horizontal Metal3 PG pin shapes. The vertical PDN
+# layer crosses those shapes and provides the macro power connections.
 define_pdn_grid \
     -macro \
     -instances { \
-        sram.esram_a.dp_sram \
         sram.esram_b.dp_sram \
-        sram.esram_c.dp_sram \
         sram.esram_d.dp_sram \
         } \
-    -name sram_grid \
+    -name sram_grid_horizontal_pins \
     -starts_with POWER \
     -grid_over_pg_pins \
     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
 add_pdn_connect \
-    -grid sram_grid \
+    -grid sram_grid_horizontal_pins \
     -layers "$::env(PDN_VERTICAL_LAYER) Metal3"
+
+# W-oriented SRAMs rotate those Metal3 PG pin shapes into vertical shapes.
+# Use the horizontal PDN layer so the power straps cross the rotated pins.
+define_pdn_grid \
+    -macro \
+    -instances { \
+        sram.esram_a.dp_sram \
+        sram.esram_c.dp_sram \
+        } \
+    -name sram_grid_vertical_pins \
+    -starts_with POWER \
+    -grid_over_pg_pins \
+    -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
+
+add_pdn_connect \
+    -grid sram_grid_vertical_pins \
+    -layers "$::env(PDN_HORIZONTAL_LAYER) Metal3"
 
 # Preserve the live OpenDB/DEF if pdngen aborts, for the always-run layout renderer.
 source [file normalize [file join [file dirname [info script]] ../.github/scripts/pdn_debug_capture.tcl]]
