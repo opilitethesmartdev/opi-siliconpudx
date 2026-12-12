@@ -41,8 +41,6 @@ architecture macro of esram is
     signal clk2 :  std_ulogic;
     signal q1   :  std_ulogic_vector(7 downto 0);
     signal q2   :  std_ulogic_vector(7 downto 0);
-    signal vdd  :  std_ulogic;
-    signal vss  :  std_ulogic;
 
     component DP8TRBlock_128x8 is
         port(
@@ -56,8 +54,6 @@ architecture macro of esram is
             clk2 : in std_ulogic;
             q1  : out std_ulogic_vector(7 downto 0);
             q2  : out std_ulogic_vector(7 downto 0);
-            vdd : in std_ulogic;
-            vss : in std_ulogic
         );
     end component;
 
@@ -71,10 +67,6 @@ architecture macro of esram is
         );
     end component;
 begin
-    -- Synthesis placeholders only: LibreLane rebinds these macro PG pins to VPWR/VGND.
-    vdd <= '1';
-    vss <= '0';
-
     dp : if IS_DP = true generate
         sram : DP8TRBlock_128x8
             port map(
@@ -87,9 +79,7 @@ begin
                 clk1 => clk1,
                 clk2 => clk2,
                 q1   => q1,
-                q2   => q2,
-                vdd  => vdd,
-                vss  => vss
+                q2   => q2
         );
     end generate dp;
 
