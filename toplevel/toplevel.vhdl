@@ -227,6 +227,7 @@ begin
                 exa    => exa,
                 exi    => exi,
                 exo    => exo,
+                mmmu   => mmuo(MM_A_RSC),
                 mmsu   => mmui(MM_A_RSO),
                 mmmc   => mmmc,
                 mmma   => mmma,
