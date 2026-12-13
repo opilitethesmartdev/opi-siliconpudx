@@ -35,6 +35,32 @@ end entity ExecutionUnit;
 architecture rtl of ExecutionUnit is
     signal phase : unsigned(3 downto 0);
     signal temp, tempff  : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
+    -- Decode the command one cycle before execution phase 0. The execution
+    -- phase counter is at 15 during the first enabled cycle, so this register
+    -- is ready before any command-dependent output is used.
+    signal cmd_dec : std_ulogic_vector(10 downto 0);
+
+    cmd_decode : process(clk, rst)
+    begin
+        if rst = '1' then
+            cmd_dec <= "00000000001"; -- ndf
+        elsif rising_edge(clk) then
+            case ins_i.cmd is
+                when ndf => cmd_dec <= "00000000001";
+                when nop => cmd_dec <= "00000000010";
+                when inc => cmd_dec <= "00000000100";
+                when dec => cmd_dec <= "00000001000";
+                when isz => cmd_dec <= "00000010000";
+                when jmp => cmd_dec <= "00000100000";
+                when stp => cmd_dec <= "00001000000";
+                when wrr => cmd_dec <= "00010000000";
+                when bop => cmd_dec <= "00100000000";
+                when izb => cmd_dec <= "01000000000";
+                when mss => cmd_dec <= "10000000000";
+            end case;
+        end if;
+    end process cmd_decode;
 begin
     phaseff: process(clk)
     begin
@@ -73,17 +99,17 @@ begin
         temp <= tempff;
 
         if en = '1' then
-            case ins_i.cmd is
-                when ndf =>
-                when stp =>
-                when jmp =>    
+            case cmd_dec is
+                when "00000000001" => -- ndf
+                when "00001000000" => -- stp
+                when "00000100000" => -- jmp    
                     case phase is
                         when x"0" =>
                             pc_cmd <= "11";
                             pc_ovr <= resize(unsigned(merged), INSTD);
                         when others =>
                     end case;
-                when isz =>    
+                when "00000010000" => -- isz    
                     case phase is
                         when x"0" =>
                             reg_cmd  <= "10";
@@ -92,7 +118,7 @@ begin
                             pc_cmd <= "01" when reg_dout = ins_i.param1 else "10";
                         when others =>
                     end case;
-                when dec =>    
+                when "00000001000" => -- dec    
                     case phase is
                         when x"0" =>
                             pc_cmd <= "10";
@@ -105,7 +131,7 @@ begin
                             reg_din <= std_ulogic_vector(unsigned(reg_dout) - unsigned(ins_i.param1));
                         when others =>
                     end case;
-                when inc =>    
+                when "00000000100" => -- inc    
                     case phase is
                         when x"0" =>
                             pc_cmd <= "10";
@@ -118,7 +144,7 @@ begin
                             reg_din  <= std_ulogic_vector(unsigned(reg_dout) + unsigned(ins_i.param1));
                         when others =>
                     end case;
-                when wrr =>
+                when "00010000000" => -- wrr
                     case phase is
                         when x"0" => pc_cmd <= "10";
                             reg_addr <= unsigned(ins_i.param0);
@@ -128,7 +154,7 @@ begin
                             reg_din  <= ins_i.param1;
                         when others =>
                     end case;
-                when bop =>
+                when "00100000000" => -- bop
                     case phase is
                         when x"0" => pc_cmd <= "10";
                             reg_cmd  <= "10";
@@ -180,7 +206,7 @@ begin
                             end case;
                         when others =>
                     end case;                
-                when izb =>    
+                when "01000000000" => -- izb    
                     case phase is
                         when x"0" =>
                             reg_cmd  <= "10";
@@ -190,7 +216,7 @@ begin
                             pc_cmd <= "01" when localbit = '0' else "10";
                         when others =>
                     end case;
-                when mss =>
+                when "10000000000" => -- mss
                 when others =>
                     case phase is
                         when x"0" => pc_cmd <= "10";
