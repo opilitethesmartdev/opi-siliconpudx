@@ -7,3 +7,5 @@ kicad
 output_files
 db
 src/generated.vhdl
+src/*.cf
+src/*.v
