@@ -176,6 +176,7 @@ jobs:
         run: ./tt/tt_tool.py --create-user-config $TT_ARGS
 
       - name: Temporarily bypass timing-violation fatal checks for artwork experiment
+        if: github.ref == 'refs/heads/artwork/auto-metal4'
         shell: bash
         run: |
           python3 - <<'PY'
