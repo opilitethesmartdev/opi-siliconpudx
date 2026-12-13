@@ -331,5 +331,10 @@
     "*"
   ],
   "DESIGN_REPAIR_MAX_SLEW_PCT": 25,
-  "DESIGN_REPAIR_MAX_CAP_PCT": 20
+  "DESIGN_REPAIR_MAX_CAP_PCT": 20,
+  "CTS_CLK_BUFFERS": [
+    "gf180mcu_fd_sc_mcu7t5v0__clkbuf_4",
+    "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
+  ],
+  "//CTS_CLK_BUFFERS": "The GF180 clkbuf_2 cells show 3.3-3.8 ns output transition while driving 0.15-0.19 pF clock branches in signoff STA. Exclude that weak option from CTS; retain clkbuf_4/8 and the PDK clkbuf_16 root."
 }
