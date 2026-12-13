@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Place artwork from artwork/assets and artwork/text into free GF180 Metal4 space."""
+from __future__ import annotations
+import argparse
+from pathlib import Path
+import sys
+import klayout.db as kdb
+from PIL import Image, ImageDraw, ImageFont
+
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
+LAYER, DATATYPE = 46, 0
+TEXT_HEIGHT_UM, IMAGE_HEIGHT_UM = 4.0, 12.0
+FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
+
+def bitmap_region(bitmap: Image.Image, dbu: float, height_um: float) -> kdb.Region:
+    bitmap = bitmap.convert("L")
+    width, height = bitmap.size
+    scale = height_um / height / dbu
+    region = kdb.Region()
+    pixels = bitmap.load()
+    for row in range(height):
+        y0 = round((height - row - 1) * scale)
+        y1 = max(y0 + 1, round((height - row) * scale))
+        x = 0
+        while x < width:
+            while x < width and pixels[x, row] < 128:
+                x += 1
+            start = x
+            while x < width and pixels[x, row] >= 128:
+                x += 1
+            if x > start:
+                x0 = round(start * scale)
+                x1 = max(x0 + 1, round(x * scale))
+                region.insert(kdb.Box(x0, y0, x1, y1))
+    region.merge()
+    return region
+
+def text_bitmap(value: str) -> Image.Image:
+    font_path = next((p for p in FONT_PATHS if Path(p).is_file()), None)
+    if font_path is None:
+        raise RuntimeError("No supported sans-serif font found on runner")
+    font = ImageFont.truetype(font_path, 120)
+    scratch = Image.new("L", (8, 8), 0)
+    box = ImageDraw.Draw(scratch).textbbox((0, 0), value, font=font)
+    image = Image.new("L", (box[2] - box[0] + 8, box[3] - box[1] + 8), 0)
+    ImageDraw.Draw(image).text((4 - box[0], 4 - box[1]), value, fill=255, font=font)
+    return image.crop(image.getbbox())
+
+def discover_items(root: Path):
+    items = []
+    image_dir, text_dir = root / "assets", root / "text"
+    if image_dir.exists():
+        for path in sorted(image_dir.iterdir()):
+            if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES:
+                with Image.open(path) as source:
+                    rgba = source.convert("RGBA")
+                alpha = rgba.getchannel("A")
+                grey = rgba.convert("L")
+                mask = Image.new("L", rgba.size, 0)
+                mask.paste(grey, mask=alpha)
+                mask = mask.point(lambda p: 255 if p >= 128 else 0)
+                if mask.getbbox():
+                    items.append((f"image:{path.name}", mask, IMAGE_HEIGHT_UM))
+    if text_dir.exists():
+        for path in sorted(text_dir.glob("*.txt")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                value = line.strip()
+                if value and not value.startswith("#"):
+                    items.append((f"text:{path.name}:{number}:{value}", text_bitmap(value), TEXT_HEIGHT_UM))
+    items.sort(key=lambda item: item[1].width * item[1].height, reverse=True)
+    return items
+
+def candidate_positions(poly_box: kdb.Box, width: int, height: int):
+    xs = sorted({poly_box.left, poly_box.right - width, (poly_box.left + poly_box.right - width) // 2})
+    ys = sorted({poly_box.bottom, poly_box.top - height, (poly_box.bottom + poly_box.top - height) // 2})
+    for y in ys:
+        for x in xs:
+            if x >= poly_box.left and y >= poly_box.bottom and x + width <= poly_box.right and y + height <= poly_box.top:
+                yield x, y
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--gds", required=True, type=Path)
+    parser.add_argument("--input", type=Path, default=Path("artwork"))
+    parser.add_argument("--report", type=Path, default=Path("artwork-placement-report.txt"))
+    parser.add_argument("--clearance-um", type=float, default=0.60)
+    parser.add_argument("--layer", type=int, default=LAYER)
+    parser.add_argument("--datatype", type=int, default=DATATYPE)
+    args = parser.parse_args()
+    if not args.gds.is_file():
+        raise SystemExit(f"Final GDS not found: {args.gds}")
+    items = discover_items(args.input)
+    if not items:
+        print("No artwork assets found; leaving GDS unchanged.")
+        return 0
+    layout = kdb.Layout()
+    layout.read(str(args.gds))
+    layer_index = layout.layer(args.layer, args.datatype)
+    tops = [cell for cell in layout.top_cells() if not cell.bbox().empty()]
+    if not tops:
+        raise SystemExit("GDS has no non-empty top-level cell")
+    top = max(tops, key=lambda cell: cell.bbox().width() * cell.bbox().height())
+    dbu, bounds = layout.dbu, top.bbox()
+    original = kdb.Region(top.begin_shapes_rec(layer_index))
+    original.merge()
+    clearance = max(1, round(args.clearance_um / dbu))
+    free = kdb.Region(bounds)
+    free -= original.sized(clearance)
+    free.merge()
+    placed, failed = [], []
+    for name, bitmap, height_um in items:
+        if bitmap.height > 240:
+            new_width = max(1, round(bitmap.width * 240 / bitmap.height))
+            bitmap = bitmap.resize((new_width, 240), Image.Resampling.LANCZOS)
+        local = bitmap_region(bitmap, dbu, height_um)
+        if local.is_empty():
+            failed.append(f"{name}: rasterized to no geometry")
+            continue
+        box = local.bbox()
+        width, height = box.width(), box.height()
+        found = None
+        for polygon in free.each():
+            for x, y in candidate_positions(polygon.bbox(), width, height):
+                footprint = kdb.Region(kdb.Box(x, y, x + width, y + height))
+                if (footprint - free).is_empty():
+                    found = (x - box.left, y - box.bottom, footprint)
+                    break
+            if found:
+                break
+        if not found:
+            failed.append(f"{name}: no M4-free rectangle for {width * dbu:.2f} x {height * dbu:.2f} um")
+            continue
+        dx, dy, footprint = found
+        translated = local.transformed(kdb.Trans(dx, dy))
+        for polygon in translated.each():
+            top.shapes(layer_index).insert(polygon)
+        free -= footprint.sized(clearance)
+        free.merge()
+        placed.append(f"{name}: x={dx * dbu:.3f} um, y={dy * dbu:.3f} um, size={width * dbu:.3f} x {height * dbu:.3f} um")
+    final_region = kdb.Region(top.begin_shapes_rec(layer_index))
+    final_region.merge()
+    artwork_region = final_region - original
+    collision = artwork_region & original.sized(clearance)
+    if not collision.is_empty():
+        raise SystemExit(f"Clearance verification failed: {collision.count()} polygons")
+    report = [f"GDS: {args.gds}", f"Top cell: {top.name}",
+              f"Layer: {args.layer}/{args.datatype}", f"Clearance: {args.clearance_um:.3f} um",
+              f"Assets discovered: {len(items)}", f"Placed: {len(placed)}", f"Unplaced: {len(failed)}",
+              "", *placed, "", *[f"UNPLACED: {item}" for item in failed]]
+    args.report.write_text("\n".join(report) + "\n", encoding="utf-8")
+    print("\n".join(report))
+    if failed:
+        raise SystemExit("Artwork placement incomplete; see placement report.")
+    temporary = args.gds.with_suffix(".artwork.tmp.gds")
+    layout.write(str(temporary))
+    check = kdb.Layout()
+    check.read(str(temporary))
+    if not any(not cell.bbox().empty() for cell in check.top_cells()):
+        temporary.unlink(missing_ok=True)
+        raise SystemExit("Written GDS failed read-back validation")
+    temporary.replace(args.gds)
+    print(f"Updated final GDS: {args.gds}")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

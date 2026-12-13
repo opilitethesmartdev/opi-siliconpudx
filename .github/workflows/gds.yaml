@@ -147,6 +147,17 @@ jobs:
           tools-repo: opilitethesmartdev/tt-support-tools-gds-vhdl-patch
           tools-ref: fix/skip-postcts-odb-0445
 
+      - name: Place automatic Metal4 artwork
+        run: |
+          python3 -m pip install --break-system-packages klayout pillow
+          mapfile -t project_gds < <(find runs/wokwi/results/final/gds -maxdepth 1 -type f -name '*.gds' | sort)
+          if [ "${#project_gds[@]}" -ne 1 ]; then
+            printf 'Expected exactly one final project GDS, found %s\\n' "${#project_gds[@]}"
+            printf '%s\\n' "${project_gds[@]}"
+            exit 1
+          fi
+          python3 .github/scripts/place_m4_artwork.py --gds "${project_gds[0]}" --report artwork-placement-report.txt
+
       # Render the actual saved physical layout, not a hand-drawn macro-placement schematic.
       # If pdngen itself fails, pdn_debug_capture.tcl writes the live database and DEF
       # before propagating the original OpenROAD error.
