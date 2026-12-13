@@ -319,8 +319,8 @@
   "DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 45,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 35,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 0,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 0,
   "CTS_MAX_SLEW": 1,
   "CTS_SINK_CLUSTERING_SIZE": 5,
   "CTS_MAX_CAP": 0.1,
@@ -337,5 +337,5 @@
     "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
   ],
   "//CTS_CLK_BUFFERS": "The GF180 clkbuf_2 cells show 3.3-3.8 ns output transition while driving 0.15-0.19 pF clock branches in signoff STA. Exclude that weak option from CTS; retain clkbuf_4/8 and the PDK clkbuf_16 root.",
-  "//GF180_SIGNOFF_REPAIR": "Keep the pre-CTS repair margins at the known-stable 25/20 values; aggressive pre-CTS repair caused an excessive memory spike in run 692. Tighten only the post-global-route repair, where routed parasitics are available, to reduce residual all-corner max-slew and max-cap violations. Signoff checks remain enabled."
+  "//GF180_SIGNOFF_REPAIR": "Post-global-route repair must target the actual 3.0 ns max-transition and 0.20 pF max-cap limits. Positive repair margins are additional allowances, not stronger repair: run 693 at 45/35 left routed violations around 4.08 ns and 0.278 pF. Use zero margin here; retain the stable 25/20 pre-CTS repair settings and all-corner hard signoff checks."
 }
