@@ -9,6 +9,7 @@ import textwrap
 import io
 import klayout.db as kdb
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import yaml
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".gif", ".svg"}
 LAYER, DATATYPE = 46, 0
@@ -117,11 +118,90 @@ def candidate_positions(poly_box: kdb.Box, width: int, height: int):
             if x >= poly_box.left and y >= poly_box.bottom and x + width <= poly_box.right and y + height <= poly_box.top:
                 yield x, y
 
+def load_layout(path: Path, items):
+    if not path.is_file():
+        return [(name, bitmap, height, {"mode": "auto"}) for name, bitmap, height in items]
+    config = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(config, dict):
+        raise SystemExit("artwork/layout.yaml must contain a mapping")
+    defaults = config.get("defaults", {})
+    if not isinstance(defaults, dict):
+        raise SystemExit("layout defaults must be a mapping")
+    specs = config.get("items", [])
+    if not isinstance(specs, list):
+        raise SystemExit("layout items must be a list")
+    by_key = {}
+    for spec in specs:
+        if not isinstance(spec, dict):
+            raise SystemExit("Each layout item must be a mapping")
+        selector_count = sum(k in spec for k in ("file", "text", "qr"))
+        if selector_count != 1:
+            raise SystemExit(f"Each layout item needs exactly one selector: {spec}")
+        selector = ("image:" + spec["file"] if "file" in spec else
+                    "text-value:" + spec["text"] if "text" in spec else "qr")
+        if selector in by_key:
+            raise SystemExit(f"Duplicate layout selector: {selector}")
+        mode = spec.get("mode", defaults.get("mode", "auto"))
+        if mode not in ("auto", "manual", "near"):
+            raise SystemExit(f"Unsupported placement mode {mode!r} for {selector}")
+        if mode in ("manual", "near") and not all(k in spec for k in ("x", "y")):
+            raise SystemExit(f"{mode} placement for {selector} requires x and y in micrometres")
+        if "height_um" in spec and float(spec["height_um"]) <= 0:
+            raise SystemExit(f"height_um must be positive for {selector}")
+        by_key[selector] = {**defaults, **spec, "mode": mode}
+    configured, matched = [], set()
+    for name, bitmap, height in items:
+        selector = ("image:" + name.split(":", 1)[1] if name.startswith("image:") else
+                    "text-value:" + name.rsplit(":", 1)[1] if name.startswith("text:") else "qr")
+        spec = by_key.get(selector, {**defaults, "mode": defaults.get("mode", "auto")})
+        if selector in by_key:
+            matched.add(selector)
+        configured.append((name, bitmap, float(spec.get("height_um", height)), spec))
+    unknown = set(by_key) - matched
+    if unknown:
+        raise SystemExit("Layout selectors did not match discovered assets: " + ", ".join(sorted(unknown)))
+    configured.sort(key=lambda item: (0 if item[3]["mode"] in ("manual", "near") else 1,
+                                       -(item[1].width * item[1].height)))
+    return configured
+
+def find_position(free, bounds, width, height, dbu, spec):
+    mode = spec.get("mode", "auto")
+    def fits(x, y):
+        if x < bounds.left or y < bounds.bottom or x + width > bounds.right or y + height > bounds.top:
+            return False
+        footprint = kdb.Region(kdb.Box(x, y, x + width, y + height))
+        return (footprint - free).is_empty()
+    if mode == "manual":
+        x, y = round(float(spec["x"]) / dbu), round(float(spec["y"]) / dbu)
+        return (x, y) if fits(x, y) else None
+    if mode == "near":
+        target_x, target_y = round(float(spec["x"]) / dbu), round(float(spec["y"]) / dbu)
+        step = max(1, round(float(spec.get("near_step_um", 1.0)) / dbu))
+        radius = max(0, round(float(spec.get("near_radius_um", 50.0)) / dbu))
+        offsets = []
+        for oy in range(-radius, radius + 1, step):
+            for ox in range(-radius, radius + 1, step):
+                distance2 = ox * ox + oy * oy
+                if distance2 <= radius * radius:
+                    offsets.append((distance2, oy, ox))
+        offsets.sort()
+        for _, oy, ox in offsets:
+            x, y = target_x + ox, target_y + oy
+            if fits(x, y):
+                return x, y
+        return None
+    for polygon in free.each():
+        for x, y in candidate_positions(polygon.bbox(), width, height):
+            if fits(x, y):
+                return x, y
+    return None
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gds", required=True, type=Path)
     parser.add_argument("--input", type=Path, default=Path("artwork"))
     parser.add_argument("--report", type=Path, default=Path("artwork-placement-report.txt"))
+    parser.add_argument("--layout", type=Path, default=Path("artwork/layout.yaml"))
     parser.add_argument("--submission-dir", type=Path, default=Path("tt_submission"))
     parser.add_argument("--clearance-um", type=float, default=0.60)
     parser.add_argument("--layer", type=int, default=LAYER)
@@ -129,7 +209,7 @@ def main() -> int:
     args = parser.parse_args()
     if not args.gds.is_file():
         raise SystemExit(f"Final GDS not found: {args.gds}")
-    items = discover_items(args.input)
+    items = load_layout(args.layout, discover_items(args.input))
     if not items:
         print("No artwork assets found; leaving GDS unchanged.")
         return 0
@@ -148,7 +228,7 @@ def main() -> int:
     free -= original.sized(clearance)
     free.merge()
     placed, failed = [], []
-    for name, bitmap, height_um in items:
+    for name, bitmap, height_um, spec in items:
         # Long captions and wide images shrink proportionally to fit narrow M4 corridors.
         if bitmap.width:
             height_um = min(height_um, MAX_ITEM_WIDTH_UM * bitmap.height / bitmap.width)
@@ -164,32 +244,28 @@ def main() -> int:
             continue
         box = local.bbox()
         width, height = box.width(), box.height()
-        found = None
-        for polygon in free.each():
-            for x, y in candidate_positions(polygon.bbox(), width, height):
-                footprint = kdb.Region(kdb.Box(x, y, x + width, y + height))
-                if (footprint - free).is_empty():
-                    found = (x - box.left, y - box.bottom, footprint)
-                    break
-            if found:
-                break
-        if not found:
-            failed.append(f"{name}: no M4-free rectangle for {width * dbu:.2f} x {height * dbu:.2f} um")
+        position = find_position(free, bounds, width, height, dbu, spec)
+        if position is None:
+            mode = spec.get("mode", "auto")
+            failed.append(f"{name}: {mode} placement failed for {width * dbu:.2f} x {height * dbu:.2f} um")
             continue
-        dx, dy, footprint = found
+        x, y = position
+        footprint = kdb.Region(kdb.Box(x, y, x + width, y + height))
+        dx, dy = x - box.left, y - box.bottom
         translated = local.transformed(kdb.Trans(dx, dy))
         for polygon in translated.each():
             top.shapes(layer_index).insert(polygon)
         free -= footprint.sized(clearance)
         free.merge()
-        placed.append(f"{name}: x={dx * dbu:.3f} um, y={dy * dbu:.3f} um, size={width * dbu:.3f} x {height * dbu:.3f} um")
+        placed.append(f"{name}: mode={spec.get('mode', 'auto')}, x={x * dbu:.3f} um, y={y * dbu:.3f} um, size={width * dbu:.3f} x {height * dbu:.3f} um")
     final_region = kdb.Region(top.begin_shapes_rec(layer_index))
     final_region.merge()
     artwork_region = final_region - original
     collision = artwork_region & original.sized(clearance)
     if not collision.is_empty():
         raise SystemExit(f"Clearance verification failed: {collision.count()} polygons")
-    report = [f"GDS: {args.gds}", f"Top cell: {top.name}",
+    report = [f"GDS: {args.gds}", f"Top cell: {top.name}", f"Layout config: {args.layout}",
+              f"Origin: ({bounds.left * dbu:.3f}, {bounds.bottom * dbu:.3f}) um",
               f"Layer: {args.layer}/{args.datatype}", f"Clearance: {args.clearance_um:.3f} um",
               f"Assets discovered: {len(items)}", f"Placed: {len(placed)}", f"Unplaced: {len(failed)}",
               "", *placed, "", *[f"UNPLACED: {item}" for item in failed]]
