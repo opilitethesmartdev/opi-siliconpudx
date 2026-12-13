@@ -39,7 +39,7 @@ architecture rtl of ExecutionUnit is
     -- Decode the command one cycle before execution phase 0. The execution
     -- phase counter is at 15 during the first enabled cycle, so this register
     -- is ready before any command-dependent output is used.
-    signal cmd_reg : std_ulogic_vector(3 downto 0);
+    signal cmd_reg : command_t;
 
 begin
     cmd_reg_ff : process(clk, rst)
