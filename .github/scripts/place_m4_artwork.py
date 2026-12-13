@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 LAYER, DATATYPE = 46, 0
 TEXT_HEIGHT_UM, IMAGE_HEIGHT_UM, QR_HEIGHT_UM = 4.0, 12.0, 20.0
+MAX_ITEM_WIDTH_UM = 28.0
 FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
 
@@ -135,6 +136,9 @@ def main() -> int:
     free.merge()
     placed, failed = [], []
     for name, bitmap, height_um in items:
+        # Long captions and wide images shrink proportionally to fit narrow M4 corridors.
+        if bitmap.width:
+            height_um = min(height_um, MAX_ITEM_WIDTH_UM * bitmap.height / bitmap.width)
         if bitmap.height > 240:
             new_width = max(1, round(bitmap.width * 240 / bitmap.height))
             bitmap = bitmap.resize((new_width, 240), Image.Resampling.LANCZOS)
