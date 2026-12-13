@@ -168,14 +168,19 @@ code   cmd
 MMIO Address map
 ```
      | <0/8><1/9><2/A><3/B><4/C><5/D><6/E><7/F>
-0xE0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
-0xE8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
-0xF0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]
-0xF8 | [BPX][BPA][BPB](BPO)[RNG][STM](STP)[MSL]
+0xC0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
+0xC8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
+0xD0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]
+0xD8 | [BPX][BPA][BPB](BPO)[RNG][STM](STP)[MSL]
+0xE0 | [TL0][TL1][TL2][TL3][TL4][TL5][TL6](GIS)
+0xE8 | (TO0)(TO1)(TO2)(TO3)(TO4)(TO5)(TO6)[RNG]
+0xF0 | [AMX][AMA][AMB](AMR)(AM0)(AM1)(AM2)(AM3)
+0xF8 | [JOS][JP0][JP1](IS0)(IS1)[IQS][IQM][IQV]
 ```
 
 ### GPSMI 
 GxI: GPSMI In Interface
+GIS: GPSMI In Status
 GxO: GPSMI Out Interface
 
 ### T3 
@@ -192,7 +197,7 @@ RSO: Secondary RegBank Out
 ### UART 
 URX UART Received data
 UTX UART Transmit data
-UFx UART Ticks set (3 bytes) (defaults to 217 ~ 115200 @ 27 MHz)
+UFx UART Ticks set (3 bytes) (defaults to 217 ~ 115200 @ 25 MHz)
 
 ### Boolean Operations
 BPX: Boolean Operation
@@ -200,9 +205,31 @@ BPA: Boolean Parameter A
 BPB: Boolean Parameter B
 BPO: Boolean Output
 
+### Hardware Timer
+TLx: Timer Limit (IRQ Trigger)
+TOx: Timer Output (current)
+
+### Arithmetic and ML Unit
+AMX: Command
+AMA: Parameter A
+AMB: Parameter B
+AMR: optional remainder (for division)
+AMx: 32-bit output
+
+### Jump Override
+JOS: Jump Override (Identifier) Set / Activate
+JPx: Jump Override value set
+
+### Interrupts
+ISx: Interrupt status
+IQS: Interrupt slot
+IQM: Interrupt mask
+IQV: Interrupt vector
+
 ### General Purpose
 STM: Status from Master
 STP: Status from Peripherals
+RNG: Random Number Generator
 MSL: Memory Space Latch
 
 ## Status From Peripherals

@@ -15,7 +15,7 @@ package register_pkg is
 
         type reg_array_t is array(natural range<>) of std_ulogic_vector(WORDWIDTH - 1 downto 0);
     -- MMIO
-        constant MMIOD : natural := 5;
+        constant MMIOD : natural := 6;
 
         constant GPSMI_W : natural := 6;
     
