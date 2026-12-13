@@ -152,7 +152,7 @@ def load_layout(path: Path, items):
     configured, matched = [], set()
     for name, bitmap, height in items:
         selector = ("image:" + name.split(":", 1)[1] if name.startswith("image:") else
-                    "text-value:" + name.rsplit(":", 1)[1] if name.startswith("text:") else "qr")
+                    "text-value:" + name.split(":", 3)[-1] if name.startswith("text:") else "qr")
         spec = by_key.get(selector, {**defaults, "mode": defaults.get("mode", "auto")})
         if selector in by_key:
             matched.add(selector)
@@ -172,10 +172,10 @@ def find_position(free, bounds, width, height, dbu, spec):
         footprint = kdb.Region(kdb.Box(x, y, x + width, y + height))
         return (footprint - free).is_empty()
     if mode == "manual":
-        x, y = round(float(spec["x"]) / dbu), round(float(spec["y"]) / dbu)
+        x, y = bounds.left + round(float(spec["x"]) / dbu), bounds.bottom + round(float(spec["y"]) / dbu)
         return (x, y) if fits(x, y) else None
     if mode == "near":
-        target_x, target_y = round(float(spec["x"]) / dbu), round(float(spec["y"]) / dbu)
+        target_x, target_y = bounds.left + round(float(spec["x"]) / dbu), bounds.bottom + round(float(spec["y"]) / dbu)
         step = max(1, round(float(spec.get("near_step_um", 1.0)) / dbu))
         radius = max(0, round(float(spec.get("near_radius_um", 50.0)) / dbu))
         offsets = []
