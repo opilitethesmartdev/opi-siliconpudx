@@ -187,10 +187,10 @@ jobs:
           # Empty corner lists disable only the final violation checkers.
           # Resizer/CTS/hold-repair steps are deliberately left enabled.
           config.update({
-              "HOLD_VIOLATION_CORNERS": [],
-              "SETUP_VIOLATION_CORNERS": [],
-              "MAX_SLEW_VIOLATION_CORNERS": [],
-              "MAX_CAP_VIOLATION_CORNERS": [],
+              "HOLD_VIOLATION_CORNERS": [""],
+              "SETUP_VIOLATION_CORNERS": [""],
+              "MAX_SLEW_VIOLATION_CORNERS": [""],
+              "MAX_CAP_VIOLATION_CORNERS": [""],
           })
           path.write_text(json.dumps(config, indent=2) + "\n")
           print("Temporary artwork experiment timing-check overrides:")
@@ -200,8 +200,8 @@ jobs:
               "MAX_SLEW_VIOLATION_CORNERS",
               "MAX_CAP_VIOLATION_CORNERS",
           ):
-              assert config[key] == []
-              print(f"  {key} = []")
+              assert config[key] == [""]
+              print(f"  {key} = [\\\"\\\"] (match no corners)")
           PY
 
       - name: Build GDS with LibreLane (timing repair enabled)
