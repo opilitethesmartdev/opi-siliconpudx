@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 LAYER, DATATYPE = 46, 0
-TEXT_HEIGHT_UM, IMAGE_HEIGHT_UM = 4.0, 12.0
+TEXT_HEIGHT_UM, IMAGE_HEIGHT_UM, QR_HEIGHT_UM = 4.0, 12.0, 20.0
 FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
 
@@ -49,6 +49,17 @@ def text_bitmap(value: str) -> Image.Image:
 
 def discover_items(root: Path):
     items = []
+    qr_url_file = root / "qr_url.txt"
+    if qr_url_file.is_file():
+        import qrcode
+        url = qr_url_file.read_text(encoding="utf-8").strip()
+        if url:
+            qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_H,
+                               box_size=8, border=4)
+            qr.add_data(url)
+            qr.make(fit=True)
+            qr_image = qr.make_image(fill_color="black", back_color="white").convert("L")
+            items.append((f"qr:{url}", qr_image, QR_HEIGHT_UM))
     image_dir, text_dir = root / "assets", root / "text"
     if image_dir.exists():
         for path in sorted(image_dir.iterdir()):
@@ -57,17 +68,28 @@ def discover_items(root: Path):
                     rgba = source.convert("RGBA")
                 alpha = rgba.getchannel("A")
                 grey = rgba.convert("L")
-                mask = Image.new("L", rgba.size, 0)
-                mask.paste(grey, mask=alpha)
-                mask = mask.point(lambda p: 255 if p >= 128 else 0)
+                if alpha.getextrema()[0] < 250:
+                    mask = alpha.point(lambda a: 255 if a >= 128 else 0)
+                else:
+                    px = grey.load()
+                    w, h = grey.size
+                    border = [px[x, 0] for x in range(w)] + [px[x, h - 1] for x in range(w)]
+                    border += [px[0, y] for y in range(h)] + [px[w - 1, y] for y in range(h)]
+                    background = sum(border) / max(1, len(border))
+                    if background >= 128:
+                        mask = grey.point(lambda p: 255 if p < background - 24 else 0)
+                    else:
+                        mask = grey.point(lambda p: 255 if p > background + 24 else 0)
                 if mask.getbbox():
-                    items.append((f"image:{path.name}", mask, IMAGE_HEIGHT_UM))
+                    height = QR_HEIGHT_UM if path.name.lower().startswith("qr") else IMAGE_HEIGHT_UM
+                    items.append((f"image:{path.name}", mask, height))
     if text_dir.exists():
         for path in sorted(text_dir.glob("*.txt")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 value = line.strip()
                 if value and not value.startswith("#"):
-                    items.append((f"text:{path.name}:{number}:{value}", text_bitmap(value), TEXT_HEIGHT_UM))
+                    height = 8.0 if path.stem.lower() == "identity" else TEXT_HEIGHT_UM
+                    items.append((f"text:{path.name}:{number}:{value}", text_bitmap(value), height))
     items.sort(key=lambda item: item[1].width * item[1].height, reverse=True)
     return items
 

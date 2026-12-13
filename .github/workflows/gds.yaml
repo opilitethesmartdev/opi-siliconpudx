@@ -149,7 +149,7 @@ jobs:
 
       - name: Place automatic Metal4 artwork
         run: |
-          python3 -m pip install --break-system-packages klayout pillow
+          python3 -m pip install --break-system-packages klayout pillow qrcode
           mapfile -t project_gds < <(find runs/wokwi/results/final/gds -maxdepth 1 -type f -name '*.gds' | sort)
           if [ "${#project_gds[@]}" -ne 1 ]; then
             printf 'Expected exactly one final project GDS, found %s\\n' "${#project_gds[@]}"
@@ -157,6 +157,13 @@ jobs:
             exit 1
           fi
           python3 .github/scripts/place_m4_artwork.py --gds "${project_gds[0]}" --report artwork-placement-report.txt
+      - name: Upload artwork placement report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artwork-placement-report
+          path: artwork-placement-report.txt
+          if-no-files-found: warn
 
       # Render the actual saved physical layout, not a hand-drawn macro-placement schematic.
       # If pdngen itself fails, pdn_debug_capture.tcl writes the live database and DEF
