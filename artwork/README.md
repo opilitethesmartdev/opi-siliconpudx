@@ -1,16 +1,64 @@
 # Automatic Metal4 artwork
 
-The GDS workflow runs the artwork placer immediately after TinyTapeout stream-out. It reads the final project GDS, discovers every supported image in artwork/assets/ and every non-empty line in artwork/text/*.txt, converts them to Manhattan polygons, and inserts them into unused GF180MCU Metal4 (46/0).
+The GDS workflow runs the artwork placer after TinyTapeout stream-out. It discovers supported images in `artwork/assets/`, each non-empty line in `artwork/text/*.txt`, and the QR code in `artwork/qr_url.txt`. Assets are converted to Manhattan polygons on GF180MCU Metal4 (46/0).
 
 ## Add artwork
-- Put PNG, JPEG, BMP, TIFF, or WebP images in artwork/assets/.
-- Put UTF-8 text files in artwork/text/; one line is one independent inscription.
-- Transparent image backgrounds are preserved. Opaque pixels become M4.
+
+- Put PNG, JPEG, BMP, TIFF, WebP, GIF or SVG files in `artwork/assets/`.
+- Put UTF-8 text files in `artwork/text/`; one line is one independent inscription.
+- Transparent image backgrounds are preserved. Opaque images are converted using their border colour as the background estimate.
 - The runner uses DejaVu Sans Bold.
 
+## Control placement
+
+Edit `artwork/layout.yaml`. Coordinates are in micrometres relative to the lower-left corner of the actual GDS top-cell bounding box (not screenshot pixels).
+
+Each item is selected by exactly one key:
+
+- `file: cat.png` selects an image by filename.
+- `text: '"Who me?"'` selects a text inscription by its exact contents.
+- `qr: true` selects the generated QR code.
+
+Placement modes:
+
+- `auto`: choose a valid free region automatically (default).
+- `manual`: place at exactly `x`/`y`; fail the workflow if the requested rectangle is occupied or outside the die.
+- `near`: try the requested `x`/`y` first, then search outward for the closest valid location. It never silently falls back to a distant automatic location.
+
+Example:
+
+```yaml
+defaults:
+  mode: auto
+  near_radius_um: 50
+  near_step_um: 1
+
+items:
+  - file: cat.png
+    mode: manual
+    x: 80
+    y: 120
+    height_um: 18
+
+  - file: angry-french.png
+    mode: near
+    x: 900
+    y: 600
+    height_um: 24
+    near_radius_um: 75
+    near_step_um: 1
+
+  - text: '"Who me?"'
+    mode: near
+    x: 300
+    y: 80
+    height_um: 5
+```
+
+You can set `mode`, `near_radius_um`, and `near_step_um` under `defaults`, then override them per item. `height_um` controls the rendered height while preserving aspect ratio. The default heights are 12 µm for images, 20 µm for QR, 4 µm per wrapped text line, and 8 µm for identity text.
+
 ## Placement and safety
-Placement uses the actual hierarchical M4 geometry in the final GDS, not a guessed canvas or screenshot. Existing M4 polygons, including power stripes and routing, are obstacles. Each item must fit inside a clear rectangle; the script reserves 0.60 um clearance from existing M4 and other artwork. Existing polygons and all other layers remain unchanged.
 
-The workflow fails if any discovered item cannot be placed or if clearance verification fails. The report is saved as artwork-placement-report.txt and uploaded with the workflow artifacts. This geometric check does not replace GF180 DRC/LVS/TinyTapeout precheck.
+Placement uses the actual hierarchical M4 geometry in the final GDS. Existing routing and power stripes are immutable obstacles. The placer reserves the configured clearance (default 0.60 µm) from existing Metal4 and other artwork. The placement report records the requested mode and final coordinates.
 
-Defaults: images 12 um tall; text 4 um tall; layer/datatype 46/0; clearance 0.60 um.
+The workflow fails if any asset cannot be placed or clearance verification fails. This geometric check does not replace GF180 DRC/LVS/TinyTapeout precheck.
