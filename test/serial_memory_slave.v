@@ -9,8 +9,8 @@
 // in the following A0 and A1 cycles. The marker itself is NOT an address byte.
 //
 // ROM program:
-//   0x0000: wrr 0xC8, 0xA5 -- write 0xA5 to GPSMI output channel 0
-//   0x0002: stp             -- stop after the write
+//   0x0000: wrr 0xE8, 0xA5 -- write 0xA5 to GPSMI output channel 0
+//   0x0001: stp             -- stop after the write
 module SerialMemorySlaveIf (
     input  wire        clk,
     input  wire        rst,
@@ -128,7 +128,7 @@ module SerialMemorySlaveIf (
     initial begin
         for (i = 0; i < 65536; i = i + 1)
             rom[i] = 24'h010000; // nop
-        rom[16'h0000] = 24'h07C8A5; // wrr 0xC8, 0xA5
-        rom[16'h0002] = 24'h060000; // stp
+        rom[16'h0000] = 24'h07E8A5; // wrr 0xE8, 0xA5
+        rom[16'h0001] = 24'h060000; // stp
     end
 endmodule
