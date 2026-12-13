@@ -319,8 +319,8 @@
   "DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 40,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 45,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 35,
   "CTS_MAX_SLEW": 1,
   "CTS_SINK_CLUSTERING_SIZE": 5,
   "CTS_MAX_CAP": 0.1,
@@ -330,12 +330,12 @@
   "MAX_CAP_VIOLATION_CORNERS": [
     "*"
   ],
-  "DESIGN_REPAIR_MAX_SLEW_PCT": 50,
-  "DESIGN_REPAIR_MAX_CAP_PCT": 40,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 25,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 20,
   "CTS_CLK_BUFFERS": [
     "gf180mcu_fd_sc_mcu7t5v0__clkbuf_4",
     "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
   ],
   "//CTS_CLK_BUFFERS": "The GF180 clkbuf_2 cells show 3.3-3.8 ns output transition while driving 0.15-0.19 pF clock branches in signoff STA. Exclude that weak option from CTS; retain clkbuf_4/8 and the PDK clkbuf_16 root.",
-  "//GF180_SIGNOFF_REPAIR": "Increase post-placement and post-global-route repair margins so OpenROAD inserts stronger or additional buffers on SRAM-bound nets before all-corner max-slew and max-capacitance signoff. Keep both signoff checkers enabled."
+  "//GF180_SIGNOFF_REPAIR": "Keep the pre-CTS repair margins at the known-stable 25/20 values; aggressive pre-CTS repair caused an excessive memory spike in run 692. Tighten only the post-global-route repair, where routed parasitics are available, to reduce residual all-corner max-slew and max-cap violations. Signoff checks remain enabled."
 }
