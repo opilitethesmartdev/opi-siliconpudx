@@ -315,19 +315,21 @@
     "Metal4 819.85 527.30 820.97 542.94",
     "Metal4 842.41 527.30 843.53 542.94"
   ],
-  "//DESIGN_REPAIR": "Signoff slew/cap violations were on long (300-900 um) SRAM address/data and MMIO nets and on the clock tree. Buffer long wires, repair again after global routing with extra margin, and constrain CTS: leaf clusters within MAX_FANOUT_CONSTRAINT (10) and trunk buffers under MAX_CAPACITANCE_CONSTRAINT (0.2 pF).",
-  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
+  "//DESIGN_REPAIR": "Aggressive manufacturability experiment: target half the hard max-slew and max-cap limits during repair, split long SRAM/MMIO nets more aggressively, and use smaller CTS sink clusters. Hard signoff limits remain the unmodified GF180/TT SDC values; do not merge unless the enabled signoff checkers and setup/hold checks all pass.",
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 20,
-  "CTS_MAX_SLEW": 1.5,
-  "CTS_SINK_CLUSTERING_SIZE": 10,
-  "CTS_MAX_CAP": 0.15,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50,
+  "CTS_MAX_SLEW": 1,
+  "CTS_SINK_CLUSTERING_SIZE": 5,
+  "CTS_MAX_CAP": 0.1,
   "MAX_SLEW_VIOLATION_CORNERS": [
     "*"
   ],
   "MAX_CAP_VIOLATION_CORNERS": [
     "*"
-  ]
+  ],
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 50,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 50
 }
