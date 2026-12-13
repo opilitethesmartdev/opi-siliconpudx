@@ -1,0 +1,41 @@
+# Coordinates are in micrometres relative to the lower-left of the GDS top-cell bbox.
+# mode: auto | manual | near
+#
+# auto   = use any valid free Metal4 region.
+# manual = use exactly x/y; fail if the requested rectangle is occupied.
+# near   = try x/y first, then search outward for the closest valid location.
+#
+# near_radius_um and near_step_um can be set globally or per item.
+defaults:
+  mode: auto
+  near_radius_um: 50
+  near_step_um: 1
+
+items: []
+  # Examples (uncomment and adjust after adding the corresponding assets):
+  #
+  # - file: cat.png
+  #   mode: manual
+  #   x: 80
+  #   y: 120
+  #   height_um: 18
+  #
+  # - file: angry-french.png
+  #   mode: near
+  #   x: 900
+  #   y: 600
+  #   height_um: 24
+  #   near_radius_um: 75
+  #   near_step_um: 1
+  #
+  # - text: '"Who me?"'
+  #   mode: near
+  #   x: 300
+  #   y: 80
+  #   height_um: 5
+  #
+  # - qr: true
+  #   mode: manual
+  #   x: 700
+  #   y: 500
+  #   height_um: 20
