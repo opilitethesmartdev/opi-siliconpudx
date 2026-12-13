@@ -184,7 +184,7 @@ jobs:
 
           path = Path("src/user_config.json")
           config = json.loads(path.read_text())
-          # Empty corner lists disable only the final violation checkers.
+          # LibreLane's empty-string sentinel matches no corners, disabling only final checkers.
           # Resizer/CTS/hold-repair steps are deliberately left enabled.
           config.update({
               "HOLD_VIOLATION_CORNERS": [""],
@@ -201,7 +201,7 @@ jobs:
               "MAX_CAP_VIOLATION_CORNERS",
           ):
               assert config[key] == [""]
-              print(f"  {key} = [\\\"\\\"] (match no corners)")
+              print(f"  {key}: no corners (temporary)")
           PY
 
       - name: Build GDS with LibreLane (timing repair enabled)
