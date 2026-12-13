@@ -54,20 +54,22 @@ begin
         seli := t_a(WORDWIDTH-1);
         sel <= seli;
 
+        -- Both SRAM banks may receive the source address and data directly.
+        -- The inactive bank has write-enable low, and its read data is
+        -- discarded by the delayed bank-select mux below. Masking these buses
+        -- only inserted weak gates in front of the physically distant macro
+        -- pins; it was not required for functional isolation.
+        s0a <= t_a(WORDWIDTH-2 downto 0);
+        s1a <= t_a(WORDWIDTH-2 downto 0);
+        s0i <= t_i;
+        s1i <= t_i;
+
         if seli = '1' then
             s1w <= t_w;
-            s1a <= t_a(WORDWIDTH-2 downto 0);
-            s1i <= t_i;
             s0w <= '0';
-            s0a <= (others => '0');
-            s0i <= (others => '0');
         else
             s0w <= t_w;
-            s0a <= t_a(WORDWIDTH-2 downto 0);
-            s0i <= t_i;
             s1w <= '0';
-            s1a <= (others => '0');
-            s1i <= (others => '0');
         end if;
 
         t_o <= s1o when seld = '1' else s0o;
