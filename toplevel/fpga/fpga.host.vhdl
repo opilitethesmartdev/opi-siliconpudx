@@ -156,7 +156,7 @@ begin
             port map(
                 clk    => clk,
                 rst    => rst,
-                ticks  => std_ulogic_vector(to_unsigned(234, DIVW)),
+                ticks  => std_ulogic_vector(to_unsigned(217, DIVW)),
                 rx     => rx,
                 tx     => tx,
                 rx_av  => rx_av,

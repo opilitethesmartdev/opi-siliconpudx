@@ -19,7 +19,7 @@ entity UartClkIf is
         en  : in std_ulogic;
 
         ticks : in std_ulogic_vector(DIVW-1 downto 0)
-         := std_ulogic_vector(to_unsigned(234, DIVW));
+         := std_ulogic_vector(to_unsigned(217, DIVW));
 
         cx : out std_ulogic;
         cy : out std_ulogic
