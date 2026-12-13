@@ -13,7 +13,7 @@ use work.instruction_pkg.all;
 
 entity GPSMIConverter is
     generic(
-        DIR : natural := 0 -- 1=output;0=input
+        DIR : natural := 1 -- 1=output;0=input
     );
     port (
         clk : in std_ulogic;
@@ -72,12 +72,12 @@ begin
                         shift <= gpsmiio;
                         cnt <= cnt + 1;
                         gpsmi_o <= '1';
-                    elsif cnt < 8 then
+                    elsif cnt < 9 then
                         shift <= '0' & shift(WORDWIDTH-1 downto 1);
                         cnt <= cnt + 1;
                         gpsmi_o <= shift(0);
 
-                        fn <= '1' when cnt = 7 else '0';
+                        fn <= '1' when cnt = 8 else '0';
                     else
                         gpsmi_o <= '0';
                     end if;
