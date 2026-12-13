@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 import sys
 import shutil
+import textwrap
 import klayout.db as kdb
 from PIL import Image, ImageDraw, ImageFont
 
@@ -43,10 +44,12 @@ def text_bitmap(value: str) -> Image.Image:
     if font_path is None:
         raise RuntimeError("No supported sans-serif font found on runner")
     font = ImageFont.truetype(font_path, 120)
+    lines = textwrap.wrap(value, width=14, break_long_words=True, break_on_hyphens=False)
+    rendered = "\n".join(lines or [value])
     scratch = Image.new("L", (8, 8), 0)
-    box = ImageDraw.Draw(scratch).textbbox((0, 0), value, font=font)
+    box = ImageDraw.Draw(scratch).multiline_textbbox((0, 0), rendered, font=font, spacing=12)
     image = Image.new("L", (box[2] - box[0] + 8, box[3] - box[1] + 8), 0)
-    ImageDraw.Draw(image).text((4 - box[0], 4 - box[1]), value, fill=255, font=font)
+    ImageDraw.Draw(image).multiline_text((4 - box[0], 4 - box[1]), rendered, fill=255, font=font, spacing=12)
     return image.crop(image.getbbox())
 
 def discover_items(root: Path):
@@ -91,8 +94,10 @@ def discover_items(root: Path):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 value = line.strip()
                 if value and not value.startswith("#"):
-                    height = 8.0 if path.stem.lower() == "identity" else TEXT_HEIGHT_UM
-                    items.append((f"text:{path.name}:{number}:{value}", text_bitmap(value), height))
+                    bitmap = text_bitmap(value)
+                    line_count = max(1, len(textwrap.wrap(value, width=14, break_long_words=True, break_on_hyphens=False)))
+                    height = 8.0 if path.stem.lower() == "identity" else TEXT_HEIGHT_UM * line_count
+                    items.append((f"text:{path.name}:{number}:{value}", bitmap, height))
     items.sort(key=lambda item: item[1].width * item[1].height, reverse=True)
     return items
 
