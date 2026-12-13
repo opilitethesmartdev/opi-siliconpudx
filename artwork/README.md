@@ -1,3 +1,7 @@
+> [!CAUTION]
+> **TEMPORARY ARTWORK-EXPERIMENT OVERRIDE — RE-ENABLE TIMING CHECKS BEFORE MERGING.**
+> The current artwork branch disables only LibreLane's final hold, setup, max-slew, and max-cap violation checker corner lists so the physical layout can reach stream-out for artwork testing. Timing-repair stages remain enabled. This is not a valid signoff configuration and must not be merged into the production/submission branch as-is. Remove the temporary override and restore the normal checker defaults, then rerun the full GDS flow and verify timing checks are active before merging.
+
 # Automatic Metal4 artwork
 
 The GDS workflow runs the artwork placer after TinyTapeout stream-out. It discovers supported images in `artwork/assets/`, each non-empty line in `artwork/text/*.txt`, and the QR code in `artwork/qr_url.txt`. Assets are converted to Manhattan polygons on GF180MCU Metal4 (46/0).
