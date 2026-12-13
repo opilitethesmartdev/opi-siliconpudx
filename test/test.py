@@ -41,7 +41,7 @@ def bus_state(dut):
 
 @cocotb.test()
 async def test_serial_memory_program(dut):
-    """Fetch and execute wrr 0xC8,0xA5 followed by STP from host ROM."""
+    """Fetch and execute wrr 0xE8,0xA5 followed by STP from host ROM."""
     dut.clk.value = 0
     dut.rst_n.value = 0
     dut.ena.value = 0
@@ -83,7 +83,7 @@ async def test_serial_memory_program(dut):
         "(0xA5, LSB-first)"
     )
 
-    # The next instruction must be fetched from byte address 2 and stop.
+    # The next instruction must be fetched from address 1 and stop.
     stopped = False
     for _ in range(1000):
         await tick(dut)
@@ -100,7 +100,7 @@ async def test_serial_memory_program(dut):
     assert stopped, "processor did not reach the STP status state"
     assert count == 2, f"expected exactly two instruction fetches, observed {count}"
     assert first == 0x0000, f"first instruction fetched from 0x{first:04X}, expected 0x0000"
-    assert second == 0x0002, f"STP fetched from 0x{second:04X}, expected 0x0002"
+    assert second == 0x0001, f"STP fetched from 0x{second:04X}, expected 0x0001"
 
     # Confirm the core remains stopped rather than immediately restarting.
     for _ in range(30):
