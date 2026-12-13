@@ -165,6 +165,7 @@ architecture rtl of RegisterBank is
     -- Internal state controls
         signal rotint : std_ulogic;
         signal amms, bmms : std_ulogic;
+        signal ammsel, bmmsel : std_ulogic;
         signal amma, bmma : std_ulogic;
         signal ammi, bmmi : std_ulogic;
         signal mmasliceff : std_ulogic;
@@ -182,14 +183,20 @@ begin
         ); phasef <= '1' when phase.adv = '1' and phase.advp = f else '0';
 
         arif_mm_dff_a : process(rst, clk) begin
-            if rst = '1' then amms <= '0'; ammi <= '0';
-            elsif falling_edge(clk) then ammi <= amma; amms <= ammi;
+            if rst = '1' then amms <= '0'; ammi <= '0'; ammsel <= '0';
+            elsif falling_edge(clk) then
+                ammi <= amma;
+                amms <= ammi;
+                ammsel <= amma or ammi;
             end if;
         end process arif_mm_dff_a;
 
         arif_mm_dff_b : process(rst, clk) begin
-            if rst = '1' then bmmi <= '0'; bmms <= '0';
-            elsif falling_edge(clk) then bmmi <= bmma; bmms <= bmmi;
+            if rst = '1' then bmmi <= '0'; bmms <= '0'; bmmsel <= '0';
+            elsif falling_edge(clk) then
+                bmmi <= bmma;
+                bmms <= bmmi;
+                bmmsel <= bmma or bmmi;
             end if;
         end process arif_mm_dff_b;
 
@@ -451,7 +458,7 @@ begin
                     -- gating this address only adds a half-cycle path through the
                     -- MMIO read mux (falling-edge ammi -> mmapa -> mmapo register).
                     mmapa <= addr_a(MMIOD-1 downto 0);
-                    if (amms or ammi) = '1' then
+                    if ammsel = '1' then
                         dout_a <= mmapo;
                     else
                         maw <= '0';
@@ -463,7 +470,7 @@ begin
                     -- As above, the parallel MMIO read address may run
                     -- continuously; dout_b selects it only for MMIO accesses.
                     mmbpa <= addr_b(MMIOD-1 downto 0);
-                    if (bmms or bmmi) = '1' then
+                    if bmmsel = '1' then
                         dout_b <= mmbpo;
                     else
                         mbw <= '0';
