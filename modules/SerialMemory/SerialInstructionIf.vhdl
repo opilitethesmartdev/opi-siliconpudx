@@ -17,7 +17,6 @@ entity SerialInstructionIf is
         rst : in std_ulogic;
 
         -- Memory Interface
-        ten  : out std_ulogic;
         doe  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmo  : out std_ulogic_vector(SM_W - 1 downto 0);
         dmi  : in std_ulogic_vector(SM_W - 1 downto 0);
@@ -43,7 +42,6 @@ begin
         port map(
             clk  => clk,
             rst  => rst,
-            ten  => ten,
             doe  => doe,
             dmo  => dmo,
             dmi  => dmi,

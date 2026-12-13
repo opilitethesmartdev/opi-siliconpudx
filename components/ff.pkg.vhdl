@@ -87,6 +87,36 @@
         end process seq;
     end architecture rtl;
 
+-- Multi-bit D-En-FlipFlop
+
+    library ieee;
+    use ieee.std_logic_1164.all;
+    entity den_ffn is
+        generic(
+            W : natural := 8
+        );
+        port (
+            clk : in std_ulogic;
+            rst : in std_ulogic;
+            en  : in std_ulogic;
+
+            i : in std_ulogic_vector(W - 1 downto 0);
+            o : out std_ulogic_vector(W - 1 downto 0)
+        );
+    end entity den_ffn;
+
+    architecture rtl of den_ffn is
+    begin
+        seq : process(clk)
+        begin
+            if rst = '1' then
+                o <= (others => '0');
+            elsif rising_edge(clk) then
+                o <= i when en = '1';
+            end if;
+        end process seq;
+    end architecture rtl;
+
 -- S-R FlipFlop
     library ieee;
     use ieee.std_logic_1164.all;
@@ -512,7 +542,7 @@
     end entity n_delay;
 
     architecture bhv of n_delay is
-        signal shift : std_ulogic_vector(0 to DELAY) := (others => '0');
+        signal shift : std_ulogic_vector(0 to DELAY-1) := (others => '0');
     begin
         seq : process (clk, rst)
         begin
@@ -524,6 +554,7 @@
                     shift(1 to DELAY-1) <= shift(0 to DELAY-2);
                 elsif DELAY = 1 then
                     shift(1) <= i;
+                else
                 end if;
             end if;
         end process seq;
@@ -562,11 +593,11 @@
         o <= sync;
     end architecture bhv;
 
--- Two-stage long synchronizer
+-- Two-stage wide synchronizer
     library ieee;
     use ieee.std_logic_1164.all;
 
-    entity sync2l is
+    entity sync2w is
         generic(
             W : natural := 8
         );
@@ -577,9 +608,9 @@
             i : in  std_ulogic_vector(W-1 downto 0);
             o : out std_ulogic_vector(W-1 downto 0)
         );
-    end entity sync2l;
+    end entity sync2w;
 
-    architecture bhv of sync2l is
+    architecture bhv of sync2w is
         signal meta : std_ulogic_vector(W-1 downto 0) := (others => '0');
         signal sync : std_ulogic_vector(W-1 downto 0) := (others => '0');
     begin

@@ -5,26 +5,24 @@ Simple 8-bit microcontroller architecure based on the WDR Paper computer ISA, ex
 **Author: opilitethesmartdev**
 
 ## Features: 
-- Simplified ISA: 5 base commands + 4 additions 
+- Simplified ISA: 5 base commands + 3 additions 
   - Base ISA from the Matchstick PC (WDR Computer Club)
   - Extended for actual MCU use
 - Pointer indirection:
   - Integrated address resolution interface
   - up to two levels of indirection (pointer to pointer to value)
-- 64 internal registers
-  - Mirrored SRAM for parallel indirection of both parameters
-- 16 bits of instructions
-- External program loading from host
+- 8-bit dual register space (MMIO-based indirect access and direct switchover)
+- 16-bit instruction depth
+- External memory interface
 - MMIO: Memory-mapped IO
-  - Interfacing with free pins (GPIO)
+  - GPSMI: General Purpose Serial MMIO Interface
+  - UART
+  - Boolean Operations Engine
 
 ## To be implemented (post emulation):
 - MMIO extensions
-  - UART
   - Interrupts
-  - Boolean & arithmetic operations
   - Possibly some cool extension modules (Timers, MAC, ReLU)
-- External (persistent) storage (replacing the internal storage)
 - Adjustment to ASIC constraints
 
 ## ISA
@@ -54,8 +52,7 @@ mss        // hardware miss, only used by external memory controller
 ```
 wrr A, B   // override register A to value B
 
-tgb A, B   // toggle bit(s) B on register A
-plb A, B   // pulse  bit(s) B on register A
+bop A, B   // bit operation on bit B of register A
 
 izb A, B   // check if bit B of register A equals 0
            // (same behavior as isz)
@@ -124,29 +121,29 @@ stp  ---   ---
 ndf  ---   ---
 nop  ---   ---
 wrr  reg   lit
-tgb  lit   lit
-plb  lit   lit
+bop  reg   lit
 izb  reg   lit
 mss  ---   ---
 ```
 
-## Host UART Interface
-Originally meant only for usage on the FPGA, the interface supports standard 115200 baud 8N1 UART, with the following protocol spec:
-```
-[LEN][B1][B2]...[Bn]
-```
-where `[LEN]` cannot be bigger than the synthesized buffer size (8 by default).
+## Register UART Interface
+The RegisterUARTIf supports interaction with the Register bank through standard 115200 baud 8N1 UART, with the following protocol spec:
 
-In Host Communication Mode, it can be used as following:
 ```
-[02][FA][XX]                        read register
-[03][FB][XX][YY]                    write register
-[03][FC][XX][XX]                    read instruction
-[07][FD][XX][XX][YY][YY][YY][YY]    write instruction
+[0101][1XXX]
+(0x5)
 ```
-where `[XX]` represents an address byte and `[YY]` represents a data byte.
+where `[XXX]` represents the Register Bank command:
+```
+[SEL][RD][WR]
+  |    |   |___ Write operation
+  |    |
+  |    |_______ Read operation
+  |
+  |____________ Select (either current master bank with MMIO or current slave bank)
+```
 
-When running, the processor can interact through UART freely through MMIO (to be confirmed)
+When running, the processor can interact through UART freely through MMIO, and this interface is disabled
 
 ## Command representations
 The instruction formal allows us up to 16 different instructions, of which 15 are usable (`ndf` is reserved).
@@ -162,8 +159,54 @@ code   cmd
  0x5   jmp 
  0x6   stp 
  0x7   wrr 
- 0x8   tgb 
- 0x9   plb 
- 0xA   izb 
- 0xB   mss 
+ 0x8   bop 
+ 0x9   izb 
+ 0xA   mss 
+```
+
+## Memory Mapped IO
+MMIO Address map
+```
+     | <0/8><1/9><2/A><3/B><4/C><5/D><6/E><7/F>
+0xE0 | (G0I)(G1I)(G2I)(G3I)(G4I)(G5I)[UTX](URX)
+0xE8 | [G0O][G1O][G2O][G3O][G4O][G5O][UF0][UF1]
+0xF0 | [T3A][T3B](T3Q)[RSC][RSA][RSI](RSO)[UF2]
+0xF8 | [BPX][BPA][BPB](BPO)[RNG][STM](STP)[MSL]
+```
+
+### GPSMI 
+GxI: GPSMI In Interface
+GxO: GPSMI Out Interface
+
+### T3 
+T3A: TTT Command byte A
+T3B: TTT Command byte B
+T3Q: TTT Answer
+
+### Register Secondary Access
+RSC: Secondary RegBank Command
+RSA: Secondary RegBank Address
+RSI: Secondary RegBank In
+RSO: Secondary RegBank Out
+
+### UART 
+URX UART Received data
+UTX UART Transmit data
+UFx UART Ticks set (3 bytes) (defaults to 122 ~ 115200 @ 14 MHz)
+
+### Boolean Operations
+BPX: Boolean Operation
+BPA: Boolean Parameter A
+BPB: Boolean Parameter B
+BPO: Boolean Output
+
+### General Purpose
+STM: Status from Master
+STP: Status from Peripherals
+MSL: Memory Space Latch
+
+## Status From Peripherals
+```
+<-7-><-6-><-5-><-4-><-3-><-2-><-1-><-0->
+[TXR][RXA]--------------------[o 1][o 0]
 ```

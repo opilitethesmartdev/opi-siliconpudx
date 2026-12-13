@@ -1,47 +1,36 @@
-# Sample testbench for a Tiny Tapeout project
+# Gate-level functional test
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+The gate-level test executes a two-instruction program fetched from a host-side
+serial-memory model over the design's actual bidirectional memory pins.
 
-## Setting up
+| Address | Instruction | Effect |
+|---:|---|---|
+| `0x0000` | `wrr 0xC8, 0xA5` | Writes `0xA5` to GPSMI output channel 0 (MMIO address `0x08`) |
+| `0x0002` | `stp` | Stops the processor |
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+The test checks:
 
-## How to run
+- The serial request marker, address phases, and returned instruction bytes
+  indirectly through the recorded fetch addresses and execution result.
+- Both instruction fetch addresses and the exact fetch count.
+- No simultaneous processor/host drive of the shared memory bus.
+- The GPSMI start bit and all eight data bits, LSB first.
+- The processor status output after `stp`.
+- No further instruction fetches after stopping.
+- No X/Z values on the specific signals used as functional assertions.
 
-To run the RTL simulation:
+## Host model note
 
-```sh
-make -B
-```
+The TinyTapeout GL action uses Icarus Verilog, which cannot instantiate
+`host/memoryif/SerialMemorySlaveIf.vhdl` directly. Therefore
+`serial_memory_slave.v` is a test-only Verilog translation of that VHDL
+slave's state machine and request/acknowledge timing.
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+It follows the current protocol exactly: the master drives an all-ones marker
+in IDL; the slave detects that marker, then captures the low and high address
+bytes in A0 and A1. The marker is not treated as address data. The model
+returns the 24-bit ROM instruction over the shared bus during D0-D2.
 
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+This is still a behavioral translation, not mixed-language instantiation of
+the VHDL host implementation. The actual processor netlist, top-level bus
+pins, and observable GPSMI/status outputs are exercised by the GL test.

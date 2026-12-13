@@ -47,7 +47,8 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
-# Include the testbench sources:
+# Include the testbench and host-memory model in both RTL and GL simulations:
+VERILOG_SOURCES += $(PWD)/serial_memory_slave.v
 VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 

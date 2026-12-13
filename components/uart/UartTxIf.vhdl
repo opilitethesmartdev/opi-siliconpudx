@@ -13,13 +13,11 @@ use work.register_pkg.all;
 use work.instruction_pkg.all;
 
 entity UartTxIf is
-    generic(
-        CLK_HZ : natural := 27_000_000;
-        BAUD   : natural := 115200
-    );
     port (
         clk : in std_ulogic;
         rst : in std_ulogic;
+
+        ticks : in std_ulogic_vector(DIVW-1 downto 0);
 
         -- UART Output
         tx : out  std_ulogic;
@@ -27,7 +25,7 @@ entity UartTxIf is
         -- Application interface
         en  : in std_ulogic;
         i   : in std_ulogic_vector(UWW-1 downto 0);
-        ack : in std_ulogic;
+        rdy : out std_ulogic;
         fin : out std_ulogic
     );
 end entity UartTxIf;
@@ -59,14 +57,11 @@ begin
 
     -- Clock divider
         clkif : entity work.UartClkIf
-            generic map(
-                CLK_HZ => CLK_HZ,
-                BAUD   => BAUD
-            )
             port map(
                 clk => clk,
                 rst => rst,
                 en  => txen,
+                ticks => ticks,
                 cx => cx,
                 cy => open
         );
@@ -96,7 +91,7 @@ begin
                 when sb  => sn <= w4f when cff = (UWW+2)-1 else w4b;
                 when w4b => sn <= sb when cx = '1' else w4b;
                 when w4f => sn <= fn when cx = '1' else w4f;
-                when fn  => sn <= res when ack = '1' else fn;
+                when fn  => sn <= res;
                 when others => sn <= s;
             end case;
         end process fsm;
@@ -110,12 +105,14 @@ begin
             txen <= '0';
 
             fin <= '0';
+            rdy <= '0';
 
             case s is
                 when res => 
                     txn <= '1';
                     c <= (others => '0');
                 when nop => 
+                    rdy <= '1';
                 when ld  => txen <= '1';
                     id <= '1' & idly & '0'; -- start L | data | stop H; LSB
                 when sb  => txen <= '1';
