@@ -6,13 +6,15 @@ from pathlib import Path
 import sys
 import shutil
 import textwrap
+import io
 import klayout.db as kdb
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".gif", ".svg"}
 LAYER, DATATYPE = 46, 0
 TEXT_HEIGHT_UM, IMAGE_HEIGHT_UM, QR_HEIGHT_UM = 4.0, 12.0, 20.0
 MAX_ITEM_WIDTH_UM = 28.0
+ART_PIXEL_UM = 0.25
 FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
 
@@ -70,7 +72,13 @@ def discover_items(root: Path):
     if image_dir.exists():
         for path in sorted(image_dir.iterdir()):
             if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES:
-                with Image.open(path) as source:
+                if path.suffix.lower() == ".svg":
+                    import cairosvg
+                    rendered = cairosvg.svg2png(url=str(path), output_width=512)
+                    source_image = Image.open(io.BytesIO(rendered))
+                else:
+                    source_image = Image.open(path)
+                with source_image as source:
                     rgba = source.convert("RGBA")
                 alpha = rgba.getchannel("A")
                 grey = rgba.convert("L")
@@ -144,9 +152,12 @@ def main() -> int:
         # Long captions and wide images shrink proportionally to fit narrow M4 corridors.
         if bitmap.width:
             height_um = min(height_um, MAX_ITEM_WIDTH_UM * bitmap.height / bitmap.width)
-        if bitmap.height > 240:
-            new_width = max(1, round(bitmap.width * 240 / bitmap.height))
-            bitmap = bitmap.resize((new_width, 240), Image.Resampling.LANCZOS)
+        target_height = max(1, round(height_um / ART_PIXEL_UM))
+        target_width = max(1, round(bitmap.width * target_height / bitmap.height))
+        bitmap = bitmap.resize((target_width, target_height), Image.Resampling.LANCZOS)
+        bitmap = bitmap.point(lambda p: 255 if p >= 128 else 0)
+        if not name.startswith("qr:"):
+            bitmap = bitmap.filter(ImageFilter.MaxFilter(3))
         local = bitmap_region(bitmap, dbu, height_um)
         if local.is_empty():
             failed.append(f"{name}: rasterized to no geometry")
