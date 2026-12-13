@@ -2,7 +2,7 @@
   "//": "Only export pin area in LEF (without any connected nets). Signal routing retains the normal Metal4 upper layer.",
   "PL_TARGET_DENSITY_PCT": 60,
   "PL_WIRE_LENGTH_COEF": 0.05,
-  "CLOCK_PERIOD": 71.4286,
+  "CLOCK_PERIOD": 80,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
   "RUN_POST_GRT_RESIZER_TIMING": 1,
