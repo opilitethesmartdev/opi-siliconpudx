@@ -41,6 +41,7 @@ architecture rtl of ExecutionUnit is
     -- is ready before any command-dependent output is used.
     signal cmd_dec : std_ulogic_vector(10 downto 0);
 
+begin
     cmd_decode : process(clk, rst)
     begin
         if rst = '1' then
@@ -61,7 +62,7 @@ architecture rtl of ExecutionUnit is
             end case;
         end if;
     end process cmd_decode;
-begin
+
     phaseff: process(clk)
     begin
         if rst = '1' then
