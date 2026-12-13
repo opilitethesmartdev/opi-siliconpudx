@@ -1,6 +1,7 @@
 {
   "//": "Only export pin area in LEF (without any connected nets). Signal routing retains the normal Metal4 upper layer.",
   "PL_TARGET_DENSITY_PCT": 60,
+  "PL_WIRE_LENGTH_COEF": 0.05,
   "CLOCK_PERIOD": 40,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
@@ -315,9 +316,9 @@
     "Metal4 842.41 527.30 843.53 542.94"
   ],
   "//DESIGN_REPAIR": "Signoff slew/cap violations were on long (300-900 um) SRAM address/data and MMIO nets and on the clock tree. Buffer long wires, repair again after global routing with extra margin, and constrain CTS: leaf clusters within MAX_FANOUT_CONSTRAINT (10) and trunk buffers under MAX_CAPACITANCE_CONSTRAINT (0.2 pF).",
-  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 250,
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 250,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
   "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 20,
   "CTS_MAX_SLEW": 1.5,
