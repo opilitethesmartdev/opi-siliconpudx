@@ -1,6 +1,6 @@
 > [!CAUTION]
 > **TEMPORARY ARTWORK-EXPERIMENT OVERRIDE — RE-ENABLE TIMING CHECKS BEFORE MERGING.**
-> The current artwork branch sets LibreLane's hold, setup, max-slew, and max-cap checker corner lists to its documented empty-string no-corner sentinel so the physical layout can reach stream-out for artwork testing. Timing-repair stages remain enabled. This is not a valid signoff configuration and must not be merged into the production/submission branch as-is. Remove the temporary override and restore the normal checker defaults, then rerun the full GDS flow and verify timing checks are active before merging.
+> The current artwork branch sets LibreLane's hold, setup, max-slew, and max-cap checker corner lists to its documented empty-string no-corner sentinel so the physical layout can reach stream-out for artwork testing. Timing-repair stages remain enabled. The override step is additionally guarded so it runs only on `artwork/auto-metal4`; other branches use the normal checker defaults. This is not a valid signoff configuration. Before merging, remove the temporary override entirely, then rerun the full GDS flow and verify timing checks are active.
 
 # Automatic Metal4 artwork
 
