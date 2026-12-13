@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import sys
+import shutil
 import klayout.db as kdb
 from PIL import Image, ImageDraw, ImageFont
 
@@ -59,7 +60,8 @@ def discover_items(root: Path):
             qr.add_data(url)
             qr.make(fit=True)
             qr_image = qr.make_image(fill_color="black", back_color="white").convert("L")
-            items.append((f"qr:{url}", qr_image, QR_HEIGHT_UM))
+            qr_mask = qr_image.point(lambda p: 255 if p < 128 else 0)
+            items.append((f"qr:{url}", qr_mask, QR_HEIGHT_UM))
     image_dir, text_dir = root / "assets", root / "text"
     if image_dir.exists():
         for path in sorted(image_dir.iterdir()):
@@ -106,6 +108,7 @@ def main() -> int:
     parser.add_argument("--gds", required=True, type=Path)
     parser.add_argument("--input", type=Path, default=Path("artwork"))
     parser.add_argument("--report", type=Path, default=Path("artwork-placement-report.txt"))
+    parser.add_argument("--submission-dir", type=Path, default=Path("tt_submission"))
     parser.add_argument("--clearance-um", type=float, default=0.60)
     parser.add_argument("--layer", type=int, default=LAYER)
     parser.add_argument("--datatype", type=int, default=DATATYPE)
@@ -174,6 +177,12 @@ def main() -> int:
     print("\n".join(report))
     if failed:
         raise SystemExit("Artwork placement incomplete; see placement report.")
+    submission_gds = sorted(args.submission_dir.glob("*.gds"))
+    if len(submission_gds) != 1:
+        raise SystemExit(f"Expected one submission GDS in {args.submission_dir}, found {len(submission_gds)}")
+    submission_oas = submission_gds[0].with_suffix(".oas")
+    if not submission_oas.is_file():
+        raise SystemExit(f"Submission OASIS file not found: {submission_oas}")
     temporary = args.gds.with_suffix(".artwork.tmp.gds")
     layout.write(str(temporary))
     check = kdb.Layout()
@@ -181,8 +190,14 @@ def main() -> int:
     if not any(not cell.bbox().empty() for cell in check.top_cells()):
         temporary.unlink(missing_ok=True)
         raise SystemExit("Written GDS failed read-back validation")
+    oas_temporary = submission_oas.with_suffix(".artwork.tmp.oas")
+    check.write(str(oas_temporary))
+    # Replace both the LibreLane result and the TinyTapeout submission pair.
     temporary.replace(args.gds)
+    shutil.copy2(args.gds, submission_gds[0])
+    oas_temporary.replace(submission_oas)
     print(f"Updated final GDS: {args.gds}")
+    print(f"Updated submission GDS/OAS: {submission_gds[0]} / {submission_oas}")
     return 0
 
 if __name__ == "__main__":

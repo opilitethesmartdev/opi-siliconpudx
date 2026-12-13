@@ -157,6 +157,36 @@ jobs:
             exit 1
           fi
           python3 .github/scripts/place_m4_artwork.py --gds "${project_gds[0]}" --report artwork-placement-report.txt
+          # Rebuild the preview from the modified final GDS.
+          ./tt/tt_tool.py --create-png $TT_ARGS
+      - name: Refresh TinyTapeout submission artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          path: |
+            src/*
+            docs/*
+            tt_submission/*
+            info.yaml
+            LICENSE
+          overwrite: true
+      - name: Refresh GDS logs artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: GDS_logs
+          path: |
+            src/*
+            runs/wokwi/*
+          overwrite: true
+      - name: Refresh GDS preview artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gds_render
+          path: gds_render.png
+          overwrite: true
       - name: Upload artwork placement report
         if: always()
         uses: actions/upload-artifact@v7
