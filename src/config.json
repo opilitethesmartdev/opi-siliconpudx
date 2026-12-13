@@ -337,5 +337,17 @@
     "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
   ],
   "//CTS_CLK_BUFFERS": "The GF180 clkbuf_2 cells show 3.3-3.8 ns output transition while driving 0.15-0.19 pF clock branches in signoff STA. Exclude that weak option from CTS; retain clkbuf_4/8 and the PDK clkbuf_16 root.",
-  "//GF180_SIGNOFF_REPAIR": "Post-global-route repair must target the actual 3.0 ns max-transition and 0.20 pF max-cap limits. Positive repair margins are additional allowances, not stronger repair: run 693 at 45/35 left routed violations around 4.08 ns and 0.278 pF. Use zero margin here; retain the stable 25/20 pre-CTS repair settings and all-corner hard signoff checks."
+  "//GF180_SIGNOFF_REPAIR": "Post-global-route repair must target the actual 3.0 ns max-transition and 0.20 pF max-cap limits. Positive repair margins are additional allowances, not stronger repair: run 693 at 45/35 left routed violations around 4.08 ns and 0.278 pF. Use zero margin here; retain the stable 25/20 pre-CTS repair settings and all-corner hard signoff checks.",
+  "RSZ_CORNERS": [
+    "nom_tt_025C_3v30",
+    "nom_ss_125C_3v00",
+    "nom_ff_n40C_3v60",
+    "min_tt_025C_3v30",
+    "min_ss_125C_3v00",
+    "min_ff_n40C_3v60",
+    "max_tt_025C_3v30",
+    "max_ss_125C_3v00",
+    "max_ff_n40C_3v60"
+  ],
+  "//RSZ_CORNERS": "Explicitly run Resizer repairs at all nine GF180 STA corners. Run 699 passed DRC, LVS, setup and hold, but final all-corner max-slew and max-cap checks found violations absent from the default-corner repair metrics. Do not relax max-slew or max-cap signoff limits."
 }
