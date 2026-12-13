@@ -35,7 +35,22 @@ end entity ExecutionUnit;
 architecture rtl of ExecutionUnit is
     signal phase : unsigned(3 downto 0);
     signal temp, tempff  : std_ulogic_vector(WORDWIDTH - 1 downto 0);
+
+    -- Decode the command one cycle before execution phase 0. The execution
+    -- phase counter is at 15 during the first enabled cycle, so this register
+    -- is ready before any command-dependent output is used.
+    signal cmd_reg : command_t;
+
 begin
+    cmd_reg_ff : process(clk, rst)
+    begin
+        if rst = '1' then
+            cmd_reg <= ndf;
+        elsif rising_edge(clk) then
+            cmd_reg <= ins_i.cmd;
+        end if;
+    end process cmd_reg_ff;
+
     phaseff: process(clk)
     begin
         if rst = '1' then
@@ -73,8 +88,8 @@ begin
         temp <= tempff;
 
         if en = '1' then
-            case ins_i.cmd is
-                when ndf =>
+            case cmd_reg is
+                when ndf | nop => null;
                 when stp =>
                 when jmp =>    
                     case phase is

@@ -192,7 +192,7 @@ RSO: Secondary RegBank Out
 ### UART 
 URX UART Received data
 UTX UART Transmit data
-UFx UART Ticks set (3 bytes) (defaults to 234 ~ 115200 @ 27 MHz)
+UFx UART Ticks set (3 bytes) (defaults to 122 ~ 115200 @ 14 MHz)
 
 ### Boolean Operations
 BPX: Boolean Operation

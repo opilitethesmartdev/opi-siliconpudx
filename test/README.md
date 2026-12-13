@@ -1,9 +1,7 @@
 # Gate-level functional test
 
-The gate-level test runs a short instruction program from a test-only serial
-memory model connected to the TinyTapeout bidirectional user-I/O bus.
-
-The program is:
+The gate-level test executes a two-instruction program fetched from a host-side
+serial-memory model over the design's actual bidirectional memory pins.
 
 | Address | Instruction | Effect |
 |---:|---|---|
@@ -12,22 +10,27 @@ The program is:
 
 The test checks:
 
-- Both instruction fetch addresses and the number of fetches.
+- The serial request marker, address phases, and returned instruction bytes
+  indirectly through the recorded fetch addresses and execution result.
+- Both instruction fetch addresses and the exact fetch count.
 - No simultaneous processor/host drive of the shared memory bus.
 - The GPSMI start bit and all eight data bits, LSB first.
 - The processor status output after `stp`.
 - No further instruction fetches after stopping.
+- No X/Z values on the specific signals used as functional assertions.
 
 ## Host model note
 
-The GL action currently uses Icarus Verilog, which cannot instantiate the
-VHDL implementation in `host/memoryif/SerialMemorySlaveIf.vhdl`. Therefore
-`serial_memory_slave.v` is a test-only Verilog behavioral translation of
-that slave's address/data state sequence and request/acknowledge behavior.
-Because the current TinyTapeout wrapper does not expose the master's `ten`
-signal, the adapter recognizes the two address cycles through `uio_oe`.
-The actual shared data bus and processor outputs are still exercised through
-the top-level TinyTapeout pins.
+The TinyTapeout GL action uses Icarus Verilog, which cannot instantiate
+`host/memoryif/SerialMemorySlaveIf.vhdl` directly. Therefore
+`serial_memory_slave.v` is a test-only Verilog translation of that VHDL
+slave's state machine and request/acknowledge timing.
 
-This adapter should be replaced with the actual host implementation once the
-serial-memory interface is made directly usable by the GL testbench.
+It follows the current protocol exactly: the master drives an all-ones marker
+in IDL; the slave detects that marker, then captures the low and high address
+bytes in A0 and A1. The marker is not treated as address data. The model
+returns the 24-bit ROM instruction over the shared bus during D0-D2.
+
+This is still a behavioral translation, not mixed-language instantiation of
+the VHDL host implementation. The actual processor netlist, top-level bus
+pins, and observable GPSMI/status outputs are exercised by the GL test.

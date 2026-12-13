@@ -446,8 +446,12 @@ begin
                     amma <= and addr_a(WORDWIDTH-1 downto MMIOD);
                     bmma <= and addr_b(WORDWIDTH-1 downto MMIOD);
 
+                    -- Keep the MMIO read address independent of the MMIO select.
+                    -- The read data is ignored when the SRAM path is selected, so
+                    -- gating this address only adds a half-cycle path through the
+                    -- MMIO read mux (falling-edge ammi -> mmapa -> mmapo register).
+                    mmapa <= addr_a(MMIOD-1 downto 0);
                     if (amms or ammi) = '1' then
-                        mmapa <= addr_a(MMIOD-1 downto 0);
                         dout_a <= mmapo;
                     else
                         maw <= '0';
@@ -456,8 +460,10 @@ begin
                         dout_a <= mao;
                     end if;
 
+                    -- As above, the parallel MMIO read address may run
+                    -- continuously; dout_b selects it only for MMIO accesses.
+                    mmbpa <= addr_b(MMIOD-1 downto 0);
                     if (bmms or bmmi) = '1' then
-                        mmbpa <= addr_b(MMIOD-1 downto 0);
                         dout_b <= mmbpo;
                     else
                         mbw <= '0';
