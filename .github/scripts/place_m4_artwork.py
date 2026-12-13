@@ -257,7 +257,14 @@ def main() -> int:
             top.shapes(layer_index).insert(polygon)
         free -= footprint.sized(clearance)
         free.merge()
-        placed.append(f"{name}: mode={spec.get('mode', 'auto')}, x={x * dbu:.3f} um, y={y * dbu:.3f} um, size={width * dbu:.3f} x {height * dbu:.3f} um")
+        mode = spec.get("mode", "auto")
+        rel_x, rel_y = (x - bounds.left) * dbu, (y - bounds.bottom) * dbu
+        if mode in ("manual", "near"):
+            req_x, req_y = float(spec["x"]), float(spec["y"])
+            delta = f", requested=({req_x:.3f}, {req_y:.3f}) um, offset=({rel_x - req_x:+.3f}, {rel_y - req_y:+.3f}) um"
+        else:
+            delta = ""
+        placed.append(f"{name}: mode={mode}, x={rel_x:.3f} um, y={rel_y:.3f} um{delta}, size={width * dbu:.3f} x {height * dbu:.3f} um")
     final_region = kdb.Region(top.begin_shapes_rec(layer_index))
     final_region.merge()
     artwork_region = final_region - original
