@@ -320,7 +320,7 @@
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 800,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 45,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 0,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 35,
   "CTS_MAX_SLEW": 1,
   "CTS_SINK_CLUSTERING_SIZE": 5,
   "CTS_MAX_CAP": 0.1,
@@ -337,7 +337,7 @@
     "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
   ],
   "//CTS_CLK_BUFFERS": "The GF180 clkbuf_2 cells show 3.3-3.8 ns output transition while driving 0.15-0.19 pF clock branches in signoff STA. Exclude that weak option from CTS; retain clkbuf_4/8 and the PDK clkbuf_16 root.",
-  "//GF180_SIGNOFF_REPAIR": "Split post-GRT repair margins: 45% slew margin to over-repair the slow SRAM-facing nets (run 693 reduced max-SS slew violations from 1343 in run 699 to 101), but 0% capacitance margin because the 35% cap margin in run 693 left higher max-cap violations. Keep pre-GPL margins at 25/20 and all nine Resizer corners plus hard all-corner signoff checks.",
+  "//GF180_SIGNOFF_REPAIR": "Use a 35% post-GRT capacitance over-repair margin: OpenROAD repair_design margins are used to over-repair against estimated-to-routed parasitic differences, not to waive the final 0.20 pF limit. Run #693 at 45/35 left 20 max-cap violations; run #701 at 45/0 left 37. Keep the 45% slew margin, nine-corner Resizer repair, and all hard all-corner max-slew/max-cap signoff checks enabled.",
   "RSZ_CORNERS": [
     "nom_tt_025C_3v30",
     "nom_ss_125C_3v00",
