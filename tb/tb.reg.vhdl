@@ -30,11 +30,7 @@ architecture sim of tb_reg is
     signal dout_a :  std_ulogic_vector(WORDWIDTH-1 downto 0);
     signal addr_b :  unsigned(WORDWIDTH-1 downto 0);
     signal dout_b :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal mmsc   :  std_ulogic_vector(2 downto 0);
-    signal mmsa   :  unsigned(WORDWIDTH-1 downto 0);
-    signal mmsi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal mmso   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
-    signal mmsu   :  std_ulogic;
+
     signal mmmc   :  std_ulogic_vector(1 downto 0);
     signal mmma   :  unsigned(MMIOD-1 downto 0);
     signal mmmi   :  std_ulogic_vector(WORDWIDTH-1 downto 0);
@@ -58,11 +54,6 @@ begin
                 dout_a => dout_a,
                 addr_b => addr_b,
                 dout_b => dout_b,
-                mmsc   => mmsc,
-                mmsa   => mmsa,
-                mmsi   => mmsi,
-                mmso   => mmso,
-                mmsu   => mmsu,
                 mmmc   => mmmc,
                 mmma   => mmma,
                 mmmi   => mmmi,
