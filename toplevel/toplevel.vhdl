@@ -56,28 +56,7 @@ entity toplevel is
             ms1w1 : out std_ulogic;
             ms1a1 : out unsigned(6 downto 0);
             ms1i1 : out std_ulogic_vector(7 downto 0);
-            ms1o1 : in  std_ulogic_vector(7 downto 0);
-
-        -- SRAM Access (secondary)
-            ss0w0 : out std_ulogic;
-            ss0a0 : out unsigned(6 downto 0);
-            ss0i0 : out std_ulogic_vector(7 downto 0);
-            ss0o0 : in  std_ulogic_vector(7 downto 0);
-
-            ss0w1 : out std_ulogic;
-            ss0a1 : out unsigned(6 downto 0);
-            ss0i1 : out std_ulogic_vector(7 downto 0);
-            ss0o1 : in  std_ulogic_vector(7 downto 0);
-
-            ss1w0 : out std_ulogic;
-            ss1a0 : out unsigned(6 downto 0);
-            ss1i0 : out std_ulogic_vector(7 downto 0);
-            ss1o0 : in  std_ulogic_vector(7 downto 0);
-
-            ss1w1 : out std_ulogic;
-            ss1a1 : out unsigned(6 downto 0);
-            ss1i1 : out std_ulogic_vector(7 downto 0);
-            ss1o1 : in  std_ulogic_vector(7 downto 0)
+            ms1o1 : in  std_ulogic_vector(7 downto 0)
     );
 
 end entity toplevel;
@@ -210,7 +189,6 @@ begin
                 clk    => clk,
                 rst    => rst,
                 phase  => p,
-                rotate => mmuo(MM_A_MSL),
                 rw     => rm_cmd,
                 addr   => rm_addr,
                 din    => rm_i,
@@ -219,16 +197,10 @@ begin
                 dout_a => rp_dout_a,
                 addr_b => rp_addr_b,
                 dout_b => rp_dout_b,
-                mmsc   => mmio(MM_A_RSC)(2 downto 0),
-                mmsa   => unsigned(mmio(MM_A_RSA)),
-                mmsi   => mmio(MM_A_RSI),
-                mmso   => mmii(MM_A_RSO),
                 exc    => exc,
                 exa    => exa,
                 exi    => exi,
                 exo    => exo,
-                mmmu   => mmuo(MM_A_RSC),
-                mmsu   => mmui(MM_A_RSO),
                 mmmc   => mmmc,
                 mmma   => mmma,
                 mmmi   => mmmi,
@@ -252,23 +224,7 @@ begin
                     ms1w1  => ms1w1,
                     ms1a1  => ms1a1,
                     ms1i1  => ms1i1,
-                    ms1o1  => ms1o1,
-                    ss0w0  => ss0w0,
-                    ss0a0  => ss0a0,
-                    ss0i0  => ss0i0,
-                    ss0o0  => ss0o0,
-                    ss0w1  => ss0w1,
-                    ss0a1  => ss0a1,
-                    ss0i1  => ss0i1,
-                    ss0o1  => ss0o1,
-                    ss1w0  => ss1w0,
-                    ss1a0  => ss1a0,
-                    ss1i0  => ss1i0,
-                    ss1o0  => ss1o0,
-                    ss1w1  => ss1w1,
-                    ss1a1  => ss1a1,
-                    ss1i1  => ss1i1,
-                    ss1o1  => ss1o1
+                    ms1o1  => ms1o1
             );
     -- MMIO
         -- Bank
@@ -338,8 +294,6 @@ begin
                 port map(
                     clk  => clk,
                     rst  => rst,
-                    mmmu => mmuo(MM_A_BPX),
-                    mmsu => mmui(MM_A_BPO),
                     mmmx => mmio(MM_A_BPX),
                     mmma => mmio(MM_A_BPA),
                     mmmb => mmio(MM_A_BPB),

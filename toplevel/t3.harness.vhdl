@@ -48,28 +48,7 @@ entity t3_harness is
             ms1w1 : out std_ulogic;
             ms1a1 : out unsigned(6 downto 0);
             ms1i1 : out std_ulogic_vector(7 downto 0);
-            ms1o1 : in  std_ulogic_vector(7 downto 0);
-
-        -- SRAM Access (secondary)
-            ss0w0 : out std_ulogic;
-            ss0a0 : out unsigned(6 downto 0);
-            ss0i0 : out std_ulogic_vector(7 downto 0);
-            ss0o0 : in  std_ulogic_vector(7 downto 0);
-
-            ss0w1 : out std_ulogic;
-            ss0a1 : out unsigned(6 downto 0);
-            ss0i1 : out std_ulogic_vector(7 downto 0);
-            ss0o1 : in  std_ulogic_vector(7 downto 0);
-
-            ss1w0 : out std_ulogic;
-            ss1a0 : out unsigned(6 downto 0);
-            ss1i0 : out std_ulogic_vector(7 downto 0);
-            ss1o0 : in  std_ulogic_vector(7 downto 0);
-
-            ss1w1 : out std_ulogic;
-            ss1a1 : out unsigned(6 downto 0);
-            ss1i1 : out std_ulogic_vector(7 downto 0);
-            ss1o1 : in  std_ulogic_vector(7 downto 0)
+            ms1o1 : in  std_ulogic_vector(7 downto 0)
     );
 end entity t3_harness;
 
@@ -129,23 +108,7 @@ begin
                 ms1w1  => ms1w1,
                 ms1a1  => ms1a1,
                 ms1i1  => ms1i1,
-                ms1o1  => ms1o1,
-                ss0w0  => ss0w0,
-                ss0a0  => ss0a0,
-                ss0i0  => ss0i0,
-                ss0o0  => ss0o0,
-                ss0w1  => ss0w1,
-                ss0a1  => ss0a1,
-                ss0i1  => ss0i1,
-                ss0o1  => ss0o1,
-                ss1w0  => ss1w0,
-                ss1a0  => ss1a0,
-                ss1i0  => ss1i0,
-                ss1o0  => ss1o0,
-                ss1w1  => ss1w1,
-                ss1a1  => ss1a1,
-                ss1i1  => ss1i1,
-                ss1o1  => ss1o1
+                ms1o1  => ms1o1
     );
 
     t3if : entity work.T3HandshakeIf

@@ -65,23 +65,6 @@ architecture rtl of fpga_harness is
         signal ms1a1   :  unsigned(6 downto 0);
         signal ms1i1   :  std_ulogic_vector(7 downto 0);
         signal ms1o1   :  std_ulogic_vector(7 downto 0);
-        signal ss0w0   :  std_ulogic;
-        signal ss0a0   :  unsigned(6 downto 0);
-        signal ss0i0   :  std_ulogic_vector(7 downto 0);
-        signal ss0o0   :  std_ulogic_vector(7 downto 0);
-        signal ss0w1   :  std_ulogic;
-        signal ss0a1   :  unsigned(6 downto 0);
-        signal ss0i1   :  std_ulogic_vector(7 downto 0);
-        signal ss0o1   :  std_ulogic_vector(7 downto 0);
-        signal ss1w0   :  std_ulogic;
-        signal ss1a0   :  unsigned(6 downto 0);
-        signal ss1i0   :  std_ulogic_vector(7 downto 0);
-        signal ss1o0   :  std_ulogic_vector(7 downto 0);
-        signal ss1w1   :  std_ulogic;
-        signal ss1a1   :  unsigned(6 downto 0);
-        signal ss1i1   :  std_ulogic_vector(7 downto 0);
-        signal ss1o1   :  std_ulogic_vector(7 downto 0);
-    
 begin
     -- ASIC Entities
         asic : entity work.asic_harness
@@ -117,23 +100,7 @@ begin
                     ms1w1   => ms1w1,
                     ms1a1   => ms1a1,
                     ms1i1   => ms1i1,
-                    ms1o1   => ms1o1,
-                    ss0w0   => ss0w0,
-                    ss0a0   => ss0a0,
-                    ss0i0   => ss0i0,
-                    ss0o0   => ss0o0,
-                    ss0w1   => ss0w1,
-                    ss0a1   => ss0a1,
-                    ss0i1   => ss0i1,
-                    ss0o1   => ss0o1,
-                    ss1w0   => ss1w0,
-                    ss1a0   => ss1a0,
-                    ss1i0   => ss1i0,
-                    ss1o0   => ss1o0,
-                    ss1w1   => ss1w1,
-                    ss1a1   => ss1a1,
-                    ss1i1   => ss1i1,
-                    ss1o1   => ss1o1
+                    ms1o1   => ms1o1
             );
     
         sram : entity work.SramBank
@@ -154,23 +121,7 @@ begin
                 sbw1 => ms1w1,
                 sba1 => ms1a1,
                 sbi1 => ms1i1,
-                sbo1 => ms1o1,
-                scw0 => ss0w0,
-                sca0 => ss0a0,
-                sci0 => ss0i0,
-                sco0 => ss0o0,
-                scw1 => ss0w1,
-                sca1 => ss0a1,
-                sci1 => ss0i1,
-                sco1 => ss0o1,
-                sdw0 => ss1w0,
-                sda0 => ss1a0,
-                sdi0 => ss1i0,
-                sdo0 => ss1o0,
-                sdw1 => ss1w1,
-                sda1 => ss1a1,
-                sdi1 => ss1i1,
-                sdo1 => ss1o1
+                sbo1 => ms1o1
             ); 
     -- GPSMI converter
         gpsmio : entity work.GPSMIConverter

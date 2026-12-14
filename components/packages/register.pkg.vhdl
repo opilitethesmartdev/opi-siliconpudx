@@ -30,12 +30,6 @@ package register_pkg is
         constant MM_A_T3B : natural := 16#11#;
         constant MM_A_T3Q : natural := 16#12#;
 
-        constant MM_A_RSC : natural := 16#13#;
-        constant MM_A_RSA : natural := 16#14#;
-        constant MM_A_RSI : natural := 16#15#;
-        constant MM_A_RGS : addr_t(0 to 2) := (MM_A_RSC, MM_A_RSA, MM_A_RSI);
-        constant MM_A_RSO : natural := 16#16#;
-
         constant MM_A_UTX : natural := 16#06#;
         constant MM_A_URX : natural := 16#07#;
         constant MM_A_UXO : addr_t(0 to 2) := (16#0E#, 16#0F#, 16#17#);
@@ -48,5 +42,4 @@ package register_pkg is
         constant MM_A_RNG : natural := 16#1C#;
         constant MM_A_STM : natural := 16#1D#;
         constant MM_A_STP : natural := 16#1E#;
-        constant MM_A_MSL : natural := 16#1F#;
 end package register_pkg;
