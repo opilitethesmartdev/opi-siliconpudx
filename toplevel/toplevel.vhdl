@@ -109,13 +109,6 @@ architecture rtl of toplevel is
         signal mmio :  reg_array_t(0 to 2**MMIOD-1);
         signal mmui :  std_ulogic_vector(2**MMIOD-1 downto 0);
         signal mmuo :  std_ulogic_vector(2**MMIOD-1 downto 0);
-
-    -- MMIO Parallel Read Interface
-        signal mmapa : unsigned(MMIOD-1 downto 0);
-        signal mmapo : std_ulogic_vector(WORDWIDTH-1 downto 0);
-
-        signal mmbpa : unsigned(MMIOD-1 downto 0);
-        signal mmbpo : std_ulogic_vector(WORDWIDTH-1 downto 0);
   
 begin
     -- Signal primitives
@@ -205,10 +198,6 @@ begin
                 mmma   => mmma,
                 mmmi   => mmmi,
                 mmmo   => mmmo,
-                mmapa => mmapa,
-                mmapo => mmapo,
-                mmbpa => mmbpa,
-                mmbpo => mmbpo,
                     ms0w0  => ms0w0,
                     ms0a0  => ms0a0,
                     ms0i0  => ms0i0,
@@ -240,10 +229,6 @@ begin
                     mmui  => mmui,
                     mm_o  => mmio,
                     mmuo  => mmuo,
-                    mmapa => mmapa,
-                    mmapo => mmapo,
-                    mmbpa => mmbpa,
-                    mmbpo => mmbpo
             );
 
 

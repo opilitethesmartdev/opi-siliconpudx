@@ -43,13 +43,6 @@ entity RegisterBank is
         mmmi : out std_ulogic_vector(WORDWIDTH-1 downto 0);
         mmmo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
         
-        -- MMIO Parallel Read Interface
-        mmapa : out unsigned(MMIOD-1 downto 0);
-        mmapo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
-        mmbpa : out unsigned(MMIOD-1 downto 0);
-        mmbpo : in  std_ulogic_vector(WORDWIDTH-1 downto 0);
-
         -- SRAM Access (master)
             ms0w0 : out std_ulogic;
             ms0a0 : out unsigned(6 downto 0);
@@ -86,24 +79,9 @@ architecture rtl of RegisterBank is
         signal mbo :  std_ulogic_vector(WORDWIDTH-1 downto 0);
 
     -- Internal state controls
-        signal amms, bmms : std_ulogic;
-        signal amma, bmma : std_ulogic;
-        signal ammi, bmmi : std_ulogic;
         signal mmasliceff : std_ulogic;
 begin 
     -- Signal primitives
-        arif_mm_dff_a : process(rst, clk) begin
-            if rst = '1' then amms <= '0'; ammi <= '0';
-            elsif falling_edge(clk) then ammi <= amma; amms <= ammi;
-            end if;
-        end process arif_mm_dff_a;
-
-        arif_mm_dff_b : process(rst, clk) begin
-            if rst = '1' then bmmi <= '0'; bmms <= '0';
-            elsif falling_edge(clk) then bmmi <= bmma; bmms <= bmmi;
-            end if;
-        end process arif_mm_dff_b;
-
         mmaslice_seq : process(rst, clk) begin
             if rst = '1' then           mmasliceff <= '0';
             elsif rising_edge(clk) then mmasliceff <= and addr(WORDWIDTH-1 downto MMIOD);
@@ -154,12 +132,6 @@ begin
         begin
             -- Defaults
                 mmaslice := '0';
-                amma <= '0';
-                bmma <= '0';
-                
-                mmapa <= (others => '0');
-                mmbpa <= (others => '0');
-
                 maw <= '0';
                 maa <= (others => '0');
                 mai <= (others => '0');
@@ -178,34 +150,11 @@ begin
 
             case phase.o is
                 when a =>
-                    amma <= and addr_a(WORDWIDTH-1 downto MMIOD);
-                    bmma <= and addr_b(WORDWIDTH-1 downto MMIOD);
-
-                    -- Keep the MMIO read address independent of the MMIO select.
-                    -- The read data is ignored when the SRAM path is selected, so
-                    -- gating this address only adds a half-cycle path through the
-                    -- MMIO read mux (falling-edge ammi -> mmapa -> mmapo register).
-                    mmapa <= addr_a(MMIOD-1 downto 0);
-                    if (amms or ammi) = '1' then
-                        dout_a <= mmapo;
-                    else
-                        maw <= '0';
-                        maa <= addr_a;
-                        mai <= (others => '0');
-                        dout_a <= mao;
-                    end if;
-
-                    -- As above, the parallel MMIO read address may run
-                    -- continuously; dout_b selects it only for MMIO accesses.
-                    mmbpa <= addr_b(MMIOD-1 downto 0);
-                    if (bmms or bmmi) = '1' then
-                        dout_b <= mmbpo;
-                    else
-                        mbw <= '0';
-                        mba <= addr_b;
-                        mbi <= (others => '0');
-                        dout_b <= mbo;
-                    end if;
+                    -- Address resolution retains both independent SRAM read ports.
+                    maa <= addr_a;
+                    dout_a <= mao;
+                    mba <= addr_b;
+                    dout_b <= mbo;
                 when e =>
                     mmaslice := and addr(WORDWIDTH-1 downto MMIOD);
 

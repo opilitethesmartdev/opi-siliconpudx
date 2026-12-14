@@ -71,4 +71,4 @@ begin
             di1   => sbi1,
             do1   => sbo1
         );
-end architecture;end architecture;
+end architecture;
