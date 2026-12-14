@@ -151,7 +151,7 @@ jobs:
       # If pdngen itself fails, pdn_debug_capture.tcl writes the live database and DEF
       # before propagating the original OpenROAD error.
       - name: Render last OpenROAD layout
-        if: always()
+        if: always() && github.ref != 'refs/heads/manufacturing/4x2-two-sram'
         continue-on-error: true
         shell: bash
         run: |
@@ -195,7 +195,7 @@ jobs:
           python3 -c "import cairosvg; cairosvg.svg2png(url='pdn_debug_render/actual_layout.svg', write_to='pdn_debug_render/actual_layout.png', scale=1)"
 
       - name: Upload PDN debug render
-        if: always()
+        if: always() && github.ref != 'refs/heads/manufacturing/4x2-two-sram'
         uses: actions/upload-artifact@v7
         with:
           name: pdn_debug_render
