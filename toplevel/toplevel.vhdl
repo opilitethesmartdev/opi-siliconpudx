@@ -228,7 +228,7 @@ begin
                     mm_i  => mmii,
                     mmui  => mmui,
                     mm_o  => mmio,
-                    mmuo  => mmuo,
+                    mmuo  => mmuo
             );
 
 

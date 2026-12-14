@@ -35,8 +35,7 @@ entity MMIOBankIf is
         mmui : in std_ulogic_vector(2**MMIOD-1 downto 0);
 
         mm_o : out reg_array_t(0 to 2**MMIOD-1);
-        mmuo : out std_ulogic_vector(2**MMIOD-1 downto 0);
-
+        mmuo : out std_ulogic_vector(2**MMIOD-1 downto 0)
     );
 end entity MMIOBankIf;
 
